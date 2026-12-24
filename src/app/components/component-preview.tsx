@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Select, TextArea, TextInput } from "@/components/ui/field";
+import { Checkbox, CheckboxGroup, Select, TextArea, TextInput } from "@/components/ui/field";
 import { StatusBadge, type Status } from "@/components/ui/status-badge";
 
 const colleges = [
@@ -78,6 +78,16 @@ export function ComponentPreview() {
           <Select label="College" options={colleges} defaultValue="crc" disabled />
           <TextArea label="Why do you want to come?" hint="Two or three sentences is plenty." />
           <TextArea label="Project idea" error="Write at least one sentence." />
+          <TextArea label="With a limit" limit={20} value="Six words over the limit" readOnly />
+          <Checkbox label="I am 18 or older" />
+          <Checkbox label="I am 18 or older" required error="You need to be 18 or older." />
+          <CheckboxGroup
+            label="Colleges"
+            name="colleges"
+            options={colleges}
+            chosen={["crc"]}
+            onToggle={() => {}}
+          />
         </div>
       </Group>
 

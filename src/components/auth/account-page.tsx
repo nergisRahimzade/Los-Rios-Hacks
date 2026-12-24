@@ -5,14 +5,22 @@ import type { ReactNode } from "react";
 import { Sunrise } from "@/components/sponsor/sunrise";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { cx } from "@/lib/cx";
 import { auth, useSession, type Session } from "@/lib/auth";
 import { useAuthFlow, type AuthStep } from "./use-auth-flow";
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+type PanelProps = { title: string; wide?: boolean; children: ReactNode };
+
+function Panel({ title, wide, children }: PanelProps) {
   return (
     <section className="relative isolate flex-1 overflow-hidden px-5 pt-16 pb-40 sm:pt-24">
       <Sunrise />
-      <div className="mx-auto max-w-xl rounded-3xl border-4 border-gold bg-mist p-6 text-night sm:p-8">
+      <div
+        className={cx(
+          "mx-auto rounded-3xl border-4 border-gold bg-mist p-6 text-night sm:p-8",
+          wide ? "max-w-3xl" : "max-w-xl",
+        )}
+      >
         <h1 className="font-display text-3xl font-black">{title}</h1>
         <div className="mt-3">{children}</div>
       </div>
@@ -64,13 +72,13 @@ export function AccountPage({ step }: { step: AuthStep }) {
 }
 
 /** Shows its content to signed-in people, and the sign-up screens to everyone else. */
-export function SignedInOnly({ title, children }: { title: string; children: ReactNode }) {
+export function SignedInOnly({ title, wide, children }: PanelProps) {
   const session = useSession();
 
   if (session === undefined) return <Loading />;
   if (session === null) return <SignedOut step="sign-up" onSignedIn={() => {}} />;
   return (
-    <Panel title={title}>
+    <Panel title={title} wide={wide}>
       {children}
       <AccountNote session={session} />
     </Panel>

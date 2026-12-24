@@ -60,8 +60,9 @@ body {
   overflow-wrap: break-word;
 }
 
-/* Two rings, so focus shows on both dark and light sections. */
-:focus-visible {
+/* Two rings, so focus shows on both dark and light sections. Text that only scripts focus, such as
+   the heading of a new form step, doesn't need them. */
+:focus-visible:not([tabindex="-1"]) {
   outline: 3px solid var(--color-gold);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--color-night);
