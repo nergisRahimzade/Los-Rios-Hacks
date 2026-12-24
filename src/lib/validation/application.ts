@@ -55,21 +55,27 @@ export function shownQuestions(questions: Question[], answers: Answers) {
 const questionsIn = (step: Step, answers: Answers) =>
   step.groups.flatMap((group) => shownQuestions(group.questions, answers));
 
-function isAnswered(question: Question, answers: Answers) {
-  const value = textOf(answers, question.id);
+/** The answer without padding or options that no longer exist. Undefined when there's nothing left. */
+function cleanAnswer(question: Question, answers: Answers): Answer | undefined {
+  const text = textOf(answers, question.id).trim();
   switch (question.kind) {
-    case "checklist":
-      return listOf(answers, question.id).some((item) =>
-        question.options.some((option) => option.value === item),
-      );
+    case "checklist": {
+      const chosen = listOf(answers, question.id);
+      const values = question.options.map((option) => option.value);
+      const kept = values.filter((value) => chosen.includes(value));
+      return kept.length > 0 ? kept : undefined;
+    }
     case "select":
-      return question.options.some((option) => option.value === value);
+      return question.options.some((option) => option.value === text) ? text : undefined;
     case "confirm":
-      return value === "yes";
+      return text === "yes" ? text : undefined;
     default:
-      return value.trim() !== "";
+      return text || undefined;
   }
 }
+
+const isAnswered = (question: Question, answers: Answers) =>
+  cleanAnswer(question, answers) !== undefined;
 
 function findError(question: Question, answers: Answers): string | undefined {
   if (!isAnswered(question, answers)) return question.required;
@@ -127,22 +133,26 @@ export const isStarted = (step: Step, answers: Answers) =>
 /** Whether every step is complete, so the application can be submitted. */
 export const isReady = (answers: Answers) => steps.every((step) => isComplete(step, answers));
 
+/**
+ * What a submitted application should hold: the answers the hacker could see and check. A draft
+ * also keeps ones that are hidden now, such as a school name typed before choosing a listed school.
+ */
+export function cleanAnswers(answers: Answers): Answers {
+  const cleaned: Answers = {};
+  for (const question of steps.flatMap((step) => questionsIn(step, answers))) {
+    const answer = cleanAnswer(question, answers);
+    if (answer !== undefined) cleaned[question.id] = answer;
+  }
+  return cleaned;
+}
+
 /** The answer in words, or undefined when there isn't one. */
 export function describeAnswer(question: Question, answers: Answers): string | undefined {
-  if (question.kind === "confirm") return isAnswered(question, answers) ? "Yes" : "No";
-  if (!isAnswered(question, answers)) return undefined;
-  const value = textOf(answers, question.id);
-  switch (question.kind) {
-    case "select":
-      return question.options.find((option) => option.value === value)?.label;
-    case "checklist": {
-      const chosen = listOf(answers, question.id);
-      return question.options
-        .filter((option) => chosen.includes(option.value))
-        .map((option) => option.label)
-        .join(", ");
-    }
-    default:
-      return value.trim();
-  }
+  const answer = cleanAnswer(question, answers);
+  if (question.kind === "confirm") return answer ? "Yes" : "No";
+  if (question.kind !== "select" && question.kind !== "checklist") return answer?.toString();
+  return question.options
+    .filter((option) => [answer].flat().includes(option.value))
+    .map((option) => option.label)
+    .join(", ") || undefined;
 }

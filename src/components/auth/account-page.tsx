@@ -1,13 +1,35 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { createContext, use, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Sunrise } from "@/components/sponsor/sunrise";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { auth, useSession, type Session } from "@/lib/auth";
 import { useAuthFlow, type AuthStep } from "./use-auth-flow";
+import { useIsShowing } from "./use-is-showing";
+
+const PanelHeading = createContext<RefObject<HTMLHeadingElement | null> | undefined>(undefined);
+
+/**
+ * Signing in or out replaces the panel, along with the button that was just pressed. This moves
+ * keyboard and screen reader users to the new panel's title instead of back to the top.
+ */
+export function AccountPanels({ children }: { children: ReactNode }) {
+  const session = useSession();
+  const account = session && session.email;
+  const lastAccount = useRef(account);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const changed = lastAccount.current !== undefined && lastAccount.current !== account;
+    lastAccount.current = account;
+    if (changed && document.activeElement === document.body) heading.current?.focus();
+  }, [account]);
+
+  return <PanelHeading value={heading}>{children}</PanelHeading>;
+}
 
 type PanelProps = { title: string; wide?: boolean; children: ReactNode };
 
@@ -21,7 +43,13 @@ export function Panel({ title, wide, children }: PanelProps) {
           wide ? "max-w-3xl" : "max-w-xl",
         )}
       >
-        <h1 className="font-display text-3xl font-black">{title}</h1>
+        <h1
+          ref={use(PanelHeading)}
+          tabIndex={-1}
+          className="scroll-mt-40 font-display text-3xl font-black outline-none"
+        >
+          {title}
+        </h1>
         <div className="mt-3">{children}</div>
       </div>
     </section>
@@ -54,13 +82,13 @@ function AccountNote({ session }: { session: Session }) {
   );
 }
 
-/** A sign-in screen at its own address, for links in emails and direct visits. */
-export function AccountPage({ step }: { step: AuthStep }) {
+function AccountScreen({ step }: { step: AuthStep }) {
   const router = useRouter();
+  const isShowing = useIsShowing();
   const session = useSession();
 
   if (session === undefined) return <Loading />;
-  if (session === null) return <SignedOut step={step} onSignedIn={() => router.push("/apply")} />;
+  if (session === null) return <SignedOut step={step} onSignedIn={() => isShowing.current && router.push("/apply")} />;
   return (
     <Panel title="You’re signed in">
       <div className="mt-2 flex flex-wrap gap-3">
@@ -74,12 +102,18 @@ export function AccountPage({ step }: { step: AuthStep }) {
   );
 }
 
-/** Shows its content to signed-in people, and the account screens to everyone else. */
-export function SignedInOnly({
-  firstStep = "sign-up",
-  children,
-  ...panel
-}: PanelProps & { firstStep?: AuthStep }) {
+/** A sign-in screen at its own address, for links in emails and direct visits. */
+export function AccountPage({ step }: { step: AuthStep }) {
+  return (
+    <AccountPanels>
+      <AccountScreen step={step} />
+    </AccountPanels>
+  );
+}
+
+type SignedInOnlyProps = PanelProps & { firstStep?: AuthStep };
+
+function SignedInScreen({ firstStep = "sign-up", children, ...panel }: SignedInOnlyProps) {
   const session = useSession();
 
   if (session === undefined) return <Loading />;
@@ -89,5 +123,14 @@ export function SignedInOnly({
       {children}
       <AccountNote session={session} />
     </Panel>
+  );
+}
+
+/** Shows its content to signed-in people, and the account screens to everyone else. */
+export function SignedInOnly(props: SignedInOnlyProps) {
+  return (
+    <AccountPanels>
+      <SignedInScreen {...props} />
+    </AccountPanels>
   );
 }

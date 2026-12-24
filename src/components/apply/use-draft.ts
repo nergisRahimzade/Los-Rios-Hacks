@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applications } from "@/lib/application";
 import type { SavedApplication, SubmitResult } from "@/lib/application/types";
 import type { Answer, Answers } from "@/lib/validation/application";
+import { useOnShow } from "@/lib/use-on-show";
 
 const SAVE_DELAY = 500;
 
@@ -15,6 +16,8 @@ export function useDraft(email: string) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const loaded = useRef(false);
+  /** Goes up with each change made here, which outdates a copy that is still loading. */
+  const edits = useRef(0);
   const unsaved = useRef<Answers>({});
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Saves run one after another, so an older one can't land last. */
@@ -22,14 +25,23 @@ export function useDraft(email: string) {
 
   const load = useCallback(async () => {
     try {
+      const editsBefore = edits.current;
+      await lastSave.current;
       const saved = await applications.load(email);
-      if (loaded.current) return;
+      // Someone who kept working while this loaded has newer answers on screen.
+      if (edits.current !== editsBefore) return;
+      if (saved.submittedAt) {
+        // Show exactly what was sent.
+        unsaved.current = {};
+      } else if (saved.answers.email === undefined) {
+        // The account's email is the starting answer, and is saved with the first change.
+        unsaved.current = { email, ...unsaved.current };
+      }
       loaded.current = true;
-      // The account's email is the starting answer, and is saved with the first change.
-      if (saved.answers.email === undefined) unsaved.current = { email };
-      setApplication({ ...saved, answers: { email, ...saved.answers } });
+      setApplication({ ...saved, answers: { ...saved.answers, ...unsaved.current } });
     } catch {
-      setLoadFailed(true);
+      // What's already on screen still works without a refresh.
+      if (!loaded.current) setLoadFailed(true);
     }
   }, [email]);
 
@@ -52,9 +64,8 @@ export function useDraft(email: string) {
     });
   }, [email]);
 
-  useEffect(() => {
-    if (!loaded.current) void load();
-  }, [load]);
+  // Another tab may have changed the answers, and what's submitted has to match what's on screen.
+  useOnShow(load);
 
   // Leaving within the delay must not lose the last few letters.
   useEffect(() => {
@@ -71,6 +82,7 @@ export function useDraft(email: string) {
   }, [saveNow]);
 
   function setAnswer(id: string, answer: Answer) {
+    edits.current += 1;
     setApplication(
       (current) => current && { ...current, answers: { ...current.answers, [id]: answer } },
     );
@@ -93,6 +105,7 @@ export function useDraft(email: string) {
       return "failed";
     }
     if (result.status === "error") return result.code;
+    edits.current += 1;
     const { submittedAt } = result;
     setApplication((current) => current && { ...current, submittedAt, status: "received" });
   }
