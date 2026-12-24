@@ -29,5 +29,16 @@ const dateAndTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
 });
 
+const shortDateAndTime = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "America/Los_Angeles",
+});
+
+/** Turns a full ISO date into "Apr 24, 9:00 AM", for lists. */
+export const shortDateTimeLabel = (iso: string) => shortDateAndTime.format(new Date(iso));
+
 /** Turns a full ISO date into "April 24, 2027 at 9:00 AM". */
 export const dateTimeLabel = (iso: string) => dateAndTime.format(new Date(iso));
