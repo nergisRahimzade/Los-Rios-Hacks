@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { sponsorTiers, type Sponsor } from "../../../content/sponsors";
+import { ExternalLink } from "@/components/ui/external-link";
 import { cx } from "@/lib/cx";
 import { Rocks } from "./scenery";
 
@@ -88,10 +89,8 @@ function Underwater() {
 
 function SponsorLink({ sponsor, size }: { sponsor: Sponsor; size: string }) {
   return (
-    <a
+    <ExternalLink
       href={sponsor.url}
-      target="_blank"
-      rel="noopener noreferrer"
       className={cx(
         "relative grid place-items-center rounded-[2rem] border-4 border-glint bg-mist px-4 text-center font-display leading-tight font-black text-night transition duration-200 hover:-translate-y-1 hover:border-gold hover:bg-white",
         size,
@@ -104,8 +103,7 @@ function SponsorLink({ sponsor, size }: { sponsor: Sponsor; size: string }) {
       ) : (
         sponsor.name
       )}
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
+    </ExternalLink>
   );
 }
 
