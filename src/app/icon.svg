@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <clipPath id="badge"><circle cx="32" cy="32" r="30" /></clipPath>
+  <g clip-path="url(#badge)">
+    <path fill="#2f2f66" d="M0 0H64V64H0Z" />
+    <circle cx="32" cy="38" r="24" fill="#da8a80" />
+    <circle cx="32" cy="38" r="17" fill="#f0c886" />
+    <circle cx="32" cy="38" r="10" fill="#fdf6e8" />
+    <path fill="#5a9fb0" d="M0 40C11 34 21 34 32 40S53 46 64 40V64H0Z" />
+    <path fill="#acd8d8" d="M0 48C11 42 21 42 32 48S53 54 64 48V54C53 60 43 60 32 54S11 48 0 54Z" />
+  </g>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#2f2f66" stroke-width="4" />
+</svg>
