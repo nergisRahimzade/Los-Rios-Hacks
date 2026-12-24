@@ -4,7 +4,7 @@ import { Brush, Rocks, Tree } from "./scenery";
 const WIDTH = 1440;
 const HEIGHT = 810;
 
-/** The river starts under the bridge, where the sun comes up. */
+/** The river starts in the mountains, where the sun comes up. */
 const SOURCE = { x: 250, y: 262 };
 
 const riverAt = curve([
@@ -88,23 +88,48 @@ function waterDots() {
   return dotsPath(dots);
 }
 
-/** Sacramento's Tower Bridge, seen from the road. */
-function Bridge() {
+type PeakProps = {
+  x: number;
+  base: number;
+  height: number;
+  width: number;
+  color: string;
+  shade: string;
+};
+
+/** A mountain lit from the right, with a snowcap. `x` is the summit. */
+function Peak({ x, base, height, width, color, shade }: PeakProps) {
+  const left = x - width * 0.52;
+  const right = x + width * 0.48;
+  const top = base - height;
+  const snow = top + height * 0.34;
+  const snowLeft = x - width * 0.52 * 0.34;
+  const snowRight = x + width * 0.48 * 0.34;
+
   return (
-    <g transform={`translate(${SOURCE.x} ${SOURCE.y + 6})`}>
+    <g>
+      <path className={color} d={`M${left} ${base}L${x} ${top}L${right} ${base}Z`} />
       <path
-        className="fill-none stroke-night stroke-4"
-        d="M-130 0C-84-20-46-70-24-124M130 0C84-20 46-70 24-124"
+        className={shade}
+        d={`M${left} ${base}L${x} ${top}L${x - width * 0.04} ${top + height * 0.4}L${x + width * 0.05} ${top + height * 0.62}L${x - width * 0.06} ${base}Z`}
       />
       <path
-        className="stroke-night stroke-2"
-        d="M-100 0V-14M-76 0V-32M-54 0V-60M100 0V-14M76 0V-32M54 0V-60"
+        className="fill-mist"
+        d={`M${x} ${top}L${snowRight} ${snow}L${x + width * 0.09} ${snow - height * 0.05}L${x + width * 0.03} ${snow + height * 0.08}L${x - width * 0.05} ${snow - height * 0.03}L${x - width * 0.1} ${snow + height * 0.05}L${snowLeft} ${snow}Z`}
       />
-      <path className="fill-night" d="M-150-6H150V6H-150Z" />
-      <path className="fill-butter" d="M-34 6V-128H-18V6ZM18 6V-128H34V6Z" />
-      <path className="fill-butter" d="M-24-124H24V-108H-24ZM-24-88H24V-76H-24ZM-24-58H24V-48H-24Z" />
-      <path className="fill-orange" d="M-22 6V-128H-18V6ZM30 6V-128H34V6Z" />
-      <path className="fill-night" d="M-37-134H-15V-126H-37ZM15-134H37V-126H15Z" />
+    </g>
+  );
+}
+
+/** The range the river comes down from. The far peaks are paler. */
+function Mountains() {
+  return (
+    <g strokeLinejoin="round">
+      <Peak x={-10} base={290} height={170} width={330} color="fill-lilac" shade="fill-stone" />
+      <Peak x={420} base={290} height={150} width={340} color="fill-lilac" shade="fill-stone" />
+      <Peak x={620} base={290} height={96} width={300} color="fill-lilac" shade="fill-stone" />
+      <Peak x={118} base={290} height={196} width={330} color="fill-stone" shade="fill-dusk" />
+      <Peak x={322} base={290} height={128} width={260} color="fill-stone" shade="fill-dusk" />
     </g>
   );
 }
@@ -130,11 +155,11 @@ export function RiverScene() {
       <path className="fill-lilac" d={skyDots()} />
       <circle className="fill-mist" cx={SOURCE.x} cy={SOURCE.y - 30} r={92} />
 
+      <Mountains />
       <path
         className="fill-deep"
-        d="M0 214C90 190 150 236 250 246C420 262 520 214 690 220C860 226 960 186 1120 196C1260 204 1340 172 1440 180V810H0Z"
+        d="M0 268C90 252 170 262 250 262C420 266 540 238 690 236C860 234 960 198 1120 204C1260 210 1340 182 1440 188V810H0Z"
       />
-      <Bridge />
       <path
         className="fill-reed"
         d="M0 262C80 252 160 262 250 266C460 274 640 262 820 270C1040 280 1240 250 1440 262V810H0Z"
