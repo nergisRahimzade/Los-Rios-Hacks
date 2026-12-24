@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applications } from "@/lib/application";
 import type { SavedApplication, SubmitResult } from "@/lib/application/types";
 import type { Answer, Answers } from "@/lib/validation/application";
+import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 
 const SAVE_DELAY = 500;
@@ -23,13 +24,16 @@ export function useDraft(email: string) {
   /** Saves run one after another, so an older one can't land last. */
   const lastSave = useRef(Promise.resolve());
 
+  const begin = useLatest();
+
   const load = useCallback(async () => {
+    const isLatest = begin();
     try {
       const editsBefore = edits.current;
       await lastSave.current;
       const saved = await applications.load(email);
       // Someone who kept working while this loaded has newer answers on screen.
-      if (edits.current !== editsBefore) return;
+      if (edits.current !== editsBefore || !isLatest()) return;
       if (saved.submittedAt) {
         // Show exactly what was sent.
         unsaved.current = {};
@@ -41,9 +45,9 @@ export function useDraft(email: string) {
       setApplication({ ...saved, answers: { ...saved.answers, ...unsaved.current } });
     } catch {
       // What's already on screen still works without a refresh.
-      if (!loaded.current) setLoadFailed(true);
+      if (!loaded.current && isLatest()) setLoadFailed(true);
     }
-  }, [email]);
+  }, [begin, email]);
 
   const saveNow = useCallback(() => {
     clearTimeout(timer.current);

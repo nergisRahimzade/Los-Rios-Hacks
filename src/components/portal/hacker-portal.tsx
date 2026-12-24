@@ -12,6 +12,7 @@ import { usePeriod } from "@/lib/application/use-period";
 import type { SavedApplication } from "@/lib/application/types";
 import { useSession } from "@/lib/auth";
 import { dateLabel, dateTimeLabel, daysBetween } from "@/lib/sacramento-time";
+import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 import { useToday } from "@/lib/use-today";
 import { isComplete, isStarted, type Answers } from "@/lib/validation/application";
@@ -69,15 +70,15 @@ function Portal({ email }: { email: string }) {
   const [failed, setFailed] = useState(false);
   const [preview, setPreview] = useState<PreviewView>();
   const currentPeriod = usePeriod();
+  const begin = useLatest();
 
   const load = useCallback(async () => {
-    try {
-      setApplication(await applications.load(email));
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [email]);
+    const isLatest = begin();
+    const saved = await applications.load(email).catch(() => undefined);
+    if (!isLatest()) return;
+    if (saved) setApplication(saved);
+    setFailed(!saved);
+  }, [begin, email]);
 
   useOnShow(load);
 
