@@ -5,6 +5,9 @@
   /* Before dawn: page background, and text on light surfaces */
   --color-night: #2b2a6b;
 
+  /* Edge of the sunrise, between night and lilac */
+  --color-dusk: #4b3f8c;
+
   /* River */
   --color-deep: #1b5584;
   --color-river: #2f9db8;
@@ -23,6 +26,7 @@
   --color-reed: #2c7a59;
   --color-moss: #a8cf8e;
   --color-bark: #7a4636;
+  --color-stone: #8c89a8;
 
   /* Error text and borders. Coral is too light to read on mist. */
   --color-ember: #b42434;
@@ -87,6 +91,50 @@ body {
 @keyframes river-flow {
   from {
     stroke-dashoffset: 600;
+  }
+}
+
+/* Light moving down the hero river. Each path is measured as 100 units long. */
+.river-current {
+  fill: none;
+  stroke: var(--color-mist);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 17 1.2 28.8;
+  animation: river-current 12s linear infinite;
+}
+
+@keyframes river-current {
+  from {
+    stroke-dashoffset: 50;
+  }
+}
+
+.hero-float {
+  animation: hero-float 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes hero-float {
+  to {
+    translate: 0 -10px;
+  }
+}
+
+/* The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about-reveal {
+      animation: about-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes about-reveal {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
   }
 }
 
