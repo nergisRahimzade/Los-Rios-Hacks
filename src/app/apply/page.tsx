@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { SignedInOnly } from "@/components/auth/account-page";
 
 export const metadata: Metadata = { title: "Apply" };
 
 export default function ApplyPage() {
   return (
-    <PlaceholderPage title="Apply">
-      The hacker application will go here.
-    </PlaceholderPage>
+    <SignedInOnly title="Your application">
+      <p className="text-lg">Your account is ready. The application form will open here soon.</p>
+    </SignedInOnly>
   );
 }

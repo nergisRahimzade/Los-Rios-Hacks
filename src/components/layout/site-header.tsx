@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
+import { useApplyClick } from "@/components/auth/account-popup";
 import { cx } from "@/lib/cx";
 import { pageLinks, sectionLinks } from "./nav-links";
 import { River, riverOffset } from "./river";
@@ -16,6 +17,7 @@ export function SiteHeader() {
   // Remembers the page, so the browser's Back button closes the menu too.
   const [menuPage, setMenuPage] = useState<string | null>(null);
   const menuOpen = menuPage === pathname;
+  const handleApplyClick = useApplyClick();
   const menuButton = useRef<HTMLButtonElement>(null);
 
   const links = [
@@ -32,8 +34,11 @@ export function SiteHeader() {
   ];
   const columns = links.length + 1;
 
-  function followLink(href: string) {
+  function followLink(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    // The menu is about to hide its links, so give the popup a visible place to return focus to.
+    if (menuOpen) menuButton.current?.focus();
     setMenuPage(null);
+    if (href === "/apply") handleApplyClick(event);
     // The router ignores a link to the section already in the address bar, so scroll there here.
     if (pathname === "/" && href === `/${window.location.hash}`) {
       document.getElementById(href.slice(2))?.scrollIntoView();
@@ -92,7 +97,7 @@ export function SiteHeader() {
                 <Link
                   href={href}
                   aria-current={current}
-                  onClick={() => followLink(href)}
+                  onClick={(event) => followLink(event, href)}
                   className={linkClass(href, Boolean(current))}
                 >
                   {label}
@@ -123,7 +128,7 @@ export function SiteHeader() {
               <Link
                 href={href}
                 aria-current={current}
-                onClick={() => followLink(href)}
+                onClick={(event) => followLink(event, href)}
                 className={cx("my-1 block min-h-11", linkClass(href, Boolean(current)))}
               >
                 {label}
