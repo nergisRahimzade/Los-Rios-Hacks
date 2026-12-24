@@ -27,6 +27,7 @@ export function Dialog({
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -55,8 +56,12 @@ export function Dialog({
         if (loading) ref.current?.showModal();
         else onClose();
       }}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) requestClose();
+        // Dragging from inside, such as to select text, can also end on the backdrop.
+        if (event.target === event.currentTarget && pressedBackdrop.current) requestClose();
       }}
       className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-3xl border-4 border-gold bg-mist text-night backdrop:bg-night/80"
     >

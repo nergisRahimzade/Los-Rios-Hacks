@@ -70,7 +70,11 @@ export function SiteHeader() {
         >
           <Link
             href="/"
-            onClick={() => setMenuOpen(false)}
+            onClick={() => {
+              setMenuOpen(false);
+              // The router doesn't scroll when you're already on this page.
+              if (pathname === "/") window.scrollTo({ top: 0 });
+            }}
             className="rounded-full py-1 leading-none"
             style={{ translate: `0 ${riverOffset(0.5 / columns)}px` }}
           >

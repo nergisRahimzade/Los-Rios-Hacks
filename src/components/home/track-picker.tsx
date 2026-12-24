@@ -40,8 +40,15 @@ function FeatherShape({ selected }: { selected: boolean }) {
 }
 
 export function TrackPicker({ tracks }: { tracks: Track[] }) {
-  const [selected, setSelected] = useState(0);
-  const track = tracks[selected];
+  const [shown, setShown] = useState(0);
+  // The track someone clicked or tabbed to. Hovering over others only previews them.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const track = tracks[shown];
+
+  function choose(i: number) {
+    setChosen(i);
+    setShown(i);
+  }
 
   return (
     <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
@@ -69,17 +76,20 @@ export function TrackPicker({ tracks }: { tracks: Track[] }) {
             <div className={poses[i % poses.length]}>
               <button
                 type="button"
-                aria-pressed={i === selected}
+                aria-pressed={i === shown}
                 aria-controls="track-details"
-                onClick={() => setSelected(i)}
-                onFocus={() => setSelected(i)}
+                onClick={() => choose(i)}
+                onFocus={() => choose(i)}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setSelected(i);
+                  if (event.pointerType === "mouse") setShown(i);
+                }}
+                onPointerLeave={() => {
+                  if (chosen !== null) setShown(chosen);
                 }}
                 className="feather-sway group relative isolate flex h-20 w-full items-center rounded-full pr-[36%] pl-[18%] sm:pr-[31%] sm:pl-[14%] text-left font-display text-[0.95rem] leading-tight font-black text-night sm:h-28 sm:text-xl"
                 style={{ animationDelay: `${i * -1.3}s` }}
               >
-                <FeatherShape selected={i === selected} />
+                <FeatherShape selected={i === shown} />
                 {name}
               </button>
             </div>

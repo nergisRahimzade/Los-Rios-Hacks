@@ -7,7 +7,7 @@ function Title() {
   return (
     <h1
       aria-label={event.name}
-      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(2.6rem,min(12vw,8.4svh),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,10svh),6rem)]"
+      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(2.6rem,min(12vw,8.4svh),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,8.2svh),6rem)]"
     >
       <svg
         aria-hidden="true"
@@ -34,7 +34,7 @@ function Title() {
 
 function ApplyBy() {
   return (
-    <div className="relative isolate flex min-h-28 w-40 flex-col items-center justify-center px-4 pb-3 text-center text-night sm:w-52 sm:min-h-36">
+    <div className="relative isolate flex min-h-28 w-40 max-[359px]:w-32 flex-col items-center justify-center px-4 pb-3 text-center text-night sm:w-52 sm:min-h-36">
       <svg
         aria-hidden="true"
         viewBox="0 0 208 176"
@@ -103,7 +103,7 @@ function ApplyDrop() {
 
 export function Hero() {
   return (
-    <section className="relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden px-5 pt-11 pb-6 lg:pt-14">
+    <section className="relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden px-5 pt-11 pb-6 lg:min-h-[max(33rem,calc(100svh-4.5rem))] lg:pt-14">
       <RiverScene />
       <div className="flex flex-col items-center gap-4 lg:absolute lg:top-14 lg:right-[8%]">
         <Title />
@@ -112,10 +112,10 @@ export function Hero() {
           {event.school}
         </p>
       </div>
-      <div className="mt-4 flex justify-center lg:absolute lg:right-[10%] lg:bottom-[9%] lg:mt-0">
+      <div className="mt-4 flex justify-center lg:absolute lg:right-[10%] lg:bottom-[6%] lg:mt-0">
         <ApplyDrop />
       </div>
-      <div className="mt-4 flex items-start justify-center gap-6 lg:contents">
+      <div className="mt-4 flex items-start justify-center gap-6 max-[359px]:gap-3 lg:contents">
         <div className="order-2 lg:absolute lg:bottom-[5%] lg:left-[5%]">
           <Countdown />
         </div>

@@ -59,7 +59,7 @@ export function Tracks() {
     <section
       id="tracks"
       aria-labelledby="tracks-heading"
-      className="relative isolate overflow-hidden bg-glint px-5 pt-24 pb-32 sm:pt-36 sm:pb-44"
+      className="relative isolate overflow-clip bg-glint px-5 pt-24 pb-32 sm:pt-36 sm:pb-44"
     >
       <Flyby />
       <div className="mx-auto max-w-6xl">

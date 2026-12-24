@@ -135,7 +135,10 @@ body {
   }
 }
 
-/* The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it. */
+/*
+ * The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it.
+ * Sections around these need overflow-clip: overflow-hidden would tie the timeline to the section.
+ */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .about-reveal {
