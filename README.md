@@ -36,6 +36,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 ```
 .
+├── assets/fonts/             # Font for the link preview picture (FE-19)
 ├── content/                  # Home page content files: tracks, FAQ, schedule, organizers, sponsors (DA-5, DA-6)
 ├── docs/                     # Design documents agreed between the teams
 │   ├── api-contract.md       #   Endpoints, inputs, outputs, errors (BE-2)

@@ -8,7 +8,7 @@ import "./globals.css";
 
 const elsie = Elsie_Swash_Caps({
   variable: "--font-elsie",
-  weight: ["400", "900"],
+  weight: "900",
   subsets: ["latin"],
 });
 
@@ -17,13 +17,18 @@ const garamond = EB_Garamond({
   subsets: ["latin"],
 });
 
+/** Link previews need full addresses. Vercel fills in its own, so only other hosts set SITE_URL. */
+const siteUrl = process.env.SITE_URL;
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: {
     default: event.name,
     template: `%s | ${event.name}`,
   },
-  description:
-    `A weekend hackathon for college students and recent graduates, ${event.dateLabel}.`,
+  description: `A weekend hackathon for college students and recent graduates, ${event.dateLabel}.`,
+  // Previews use each page's own title and description, and the picture in opengraph-image.tsx.
+  openGraph: { siteName: event.name, type: "website", locale: "en_US" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

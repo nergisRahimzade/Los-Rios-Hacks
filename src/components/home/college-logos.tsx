@@ -14,7 +14,7 @@ export function CollegeLogos() {
             className="grid size-32 place-items-center overflow-hidden rounded-full border-4 border-gold bg-white lg:size-40"
           >
             <span className="relative size-[80%]">
-              <Image src={college.logo} alt={college.name} fill sizes="10rem" className="object-contain" />
+              <Image src={college.logo} alt={college.name} fill sizes="(min-width: 64rem) 8rem, 6.5rem" className="object-contain" />
             </span>
           </li>
         ))}
