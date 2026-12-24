@@ -1,7 +1,9 @@
 import { About } from "@/components/home/about";
 import { CollegeLogos } from "@/components/home/college-logos";
+import { Faq } from "@/components/home/faq";
 import { GetInvolved } from "@/components/home/get-involved";
 import { Hero } from "@/components/home/hero";
+import { RiverValley } from "@/components/home/river-valley";
 import { Sponsors } from "@/components/home/sponsors";
 import { Tracks } from "@/components/home/tracks";
 
@@ -30,8 +32,17 @@ export default function Home() {
       <About />
       <Tracks />
       <GetInvolved />
-      <UpcomingSection id="faq" title="FAQ" colors="bg-night text-butter" />
-      <UpcomingSection id="schedule" title="Schedule" colors="bg-night text-butter" />
+      <RiverValley
+        left={<Faq />}
+        right={
+          <section id="schedule" aria-labelledby="schedule-heading">
+            <h2 id="schedule-heading" className="font-display text-5xl font-black">
+              Schedule
+            </h2>
+            <p className="mt-6 text-xl text-mist">Coming soon.</p>
+          </section>
+        }
+      />
       <CollegeLogos />
       <Sponsors />
       <UpcomingSection id="organizers" title="Meet the organizers" colors="bg-gold text-night" />
