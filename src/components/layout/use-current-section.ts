@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
-/** Returns the id of the section that sits just above the middle of the screen, if any. */
+/**
+ * Returns the id of the section that sits just above the middle of the screen, if any.
+ * When two sit side by side, the one in the address bar wins.
+ */
 export function useCurrentSection(ids: string[], active: boolean) {
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -14,11 +17,12 @@ export function useCurrentSection(ids: string[], active: boolean) {
       const atBottom =
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const visible = ids.find((id) => {
+      const visible = ids.filter((id) => {
         const box = document.getElementById(id)?.getBoundingClientRect();
         return box && box.top <= line && box.bottom > line;
       });
-      setCurrent((atBottom ? ids.at(-1) : visible) ?? null);
+      const linked = visible.find((id) => `#${id}` === window.location.hash);
+      setCurrent((atBottom ? ids.at(-1) : (linked ?? visible[0])) ?? null);
     }
 
     function schedule() {
@@ -28,10 +32,14 @@ export function useCurrentSection(ids: string[], active: boolean) {
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    // Following a link to a section beside this one changes the address without scrolling.
+    const { navigation } = window as { navigation?: EventTarget };
+    navigation?.addEventListener("currententrychange", schedule);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      navigation?.removeEventListener("currententrychange", schedule);
     };
   }, [ids, active]);
 
