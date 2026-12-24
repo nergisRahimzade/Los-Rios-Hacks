@@ -6,7 +6,7 @@ export function LoadState({ failed, onRetry }: { failed: boolean; onRetry: () =>
   if (failed) {
     return (
       <div role="alert" className="text-lg">
-        <p>We couldn’t open your application. Check your connection and try again.</p>
+        <p>We couldn’t open the application. Check your connection and try again.</p>
         <Button className="mt-4" onClick={onRetry}>
           Try again
         </Button>
@@ -15,7 +15,7 @@ export function LoadState({ failed, onRetry }: { failed: boolean; onRetry: () =>
   }
   return (
     <p role="status" className="flex items-center gap-3 text-lg">
-      <Spinner /> Opening your application…
+      <Spinner /> Opening the application…
     </p>
   );
 }

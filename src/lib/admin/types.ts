@@ -1,3 +1,5 @@
+import type { Answers } from "@/lib/validation/application";
+
 /** What admins see. Drafts are only counted, so they never appear in the list. */
 export const adminStatuses = [
   "submitted",
@@ -53,7 +55,41 @@ export type ApplicationList = {
   drafts: number;
 };
 
-/** What the admin page needs. BE-9 replaces the mock with the API behind this same shape. */
+/** One reviewer's scores, by criterion id. Scoring again replaces them. */
+export type Review = {
+  reviewer: string;
+  isYou: boolean;
+  scores: Record<string, number>;
+  savedAt: string;
+};
+
+export type Note = { author: string; text: string; writtenAt: string };
+
+export type ApplicationDetail = ApplicationRow & {
+  /** Without the sensitive answers. See `reviewAnswers`. */
+  answers: Answers;
+  /** Opens the resume for a short time. Null when there isn't one. */
+  resumeUrl: string | null;
+  reviews: Review[];
+  /** Oldest first. */
+  notes: Note[];
+};
+
+/** An application, with its place in the list the admin came from. */
+export type DetailPage = {
+  application: ApplicationDetail;
+  previousId: string | null;
+  nextId: string | null;
+  position: number;
+  total: number;
+};
+
+/** What the admin pages need. BE-9 and BE-10 replace the mock with the API behind this same shape. */
 export type AdminService = {
   list: (query: ListQuery) => Promise<ApplicationList>;
+  /** Null when there's no such application. */
+  open: (id: string, query: ListQuery) => Promise<DetailPage | null>;
+  /** Saves the signed-in admin's scores. The first score moves it from Submitted to In review. */
+  saveScores: (id: string, scores: Review["scores"]) => Promise<ApplicationDetail>;
+  addNote: (id: string, text: string) => Promise<ApplicationDetail>;
 };

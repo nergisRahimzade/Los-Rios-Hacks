@@ -78,7 +78,7 @@ export function ApplicationList() {
         list &&
         list.rows.length > 0 && (
           <div aria-busy={loading} className={cx("transition-opacity", loading && "opacity-50")}>
-            <ApplicationTable rows={list.rows} />
+            <ApplicationTable rows={list.rows} query={query} />
             {pages > 1 && (
               <nav aria-label="Pages" className="mt-6 flex flex-wrap items-center gap-4">
                 <Button
