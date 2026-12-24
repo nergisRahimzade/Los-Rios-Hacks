@@ -180,7 +180,9 @@ export function Select({
       controlId={controlProps.id}
       required={props.required}
     >
+      {/* A new key when loading ends, so defaultValue applies to the options that just arrived. */}
       <select
+        key={loading ? "loading" : "ready"}
         {...props}
         {...initial}
         {...controlProps}

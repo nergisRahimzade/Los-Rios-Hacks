@@ -29,7 +29,7 @@ export function About() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative isolate overflow-hidden bg-mist px-5 py-20 text-night sm:min-h-[70vh] sm:py-28"
+      className="relative isolate overflow-clip bg-mist px-5 py-20 text-night sm:min-h-[70vh] sm:py-28"
     >
       <Grove className="left-0 max-sm:hidden" />
       <Grove className="right-0 -scale-x-100 max-sm:hidden" />
