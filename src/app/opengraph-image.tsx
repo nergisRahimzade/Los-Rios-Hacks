@@ -10,10 +10,10 @@ export const contentType = "image/png";
 
 const font = await readFile(join(process.cwd(), "assets/fonts/ElsieSwashCaps-Black.ttf"));
 
-/** The site's palette. Tailwind classes don't work in here. */
+/** The site's palette, in any notation. Tailwind classes don't work in here. */
 const css = await readFile(join(process.cwd(), "src/app/globals.css"), "utf8");
 const colors = Object.fromEntries(
-  [...css.matchAll(/--color-(\w+): (#\w{6});/g)].map(([, name, color]) => [name, color]),
+  [...css.matchAll(/--color-([\w-]+):\s*([^;]+);/g)].map(([, name, color]) => [name, color]),
 );
 
 const sun = [

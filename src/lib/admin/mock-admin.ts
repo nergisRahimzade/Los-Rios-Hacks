@@ -1,10 +1,10 @@
 import { readRecord, saveRecord } from "@/lib/preview-storage";
 import { reviewAnswers } from "@/lib/validation/application";
-import { countUnreleased, isDecision } from "./decision";
+import { countUnreleased, isDecision, isUnreleased } from "./decision";
 import { averageScore } from "./score";
 import { sampleApplications, sampleDrafts, type SampleApplication } from "./sample-applications";
 import {
-  decisions,
+  adminStatuses,
   type AdminService,
   type AdminStatus,
   type ApplicationDetail,
@@ -18,8 +18,7 @@ import {
 
 /**
  * Stand-in for BE-9, BE-10 and BE-11. It holds only made-up people, because it doesn't check who is
- * asking. What you save stays in this browser,
- * and releasing decisions emails no one.
+ * asking. What you save stays in this browser, and releasing decisions emails no one.
  */
 const REVIEWS_KEY = "preview-reviews";
 const YOU = "You";
@@ -35,6 +34,23 @@ type Saved = {
   decision?: { value: Decision | null; at: string };
   released?: Decision;
 };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/** Skips anything damaged or saved by an older version of the site, which would break the pages. */
+function readSaved(): Record<string, Saved> {
+  const usable = ({ scores, savedAt, notes, decision, released }: Record<string, unknown>) => ({
+    ...(isRecord(scores) && typeof savedAt === "string" && { scores, savedAt }),
+    ...(Array.isArray(notes) && { notes: notes.filter(isRecord) }),
+    ...(isRecord(decision) && typeof decision.at === "string" && { decision }),
+    ...(adminStatuses.some((status) => status === released) && { released }),
+  });
+  const entries = Object.entries(readRecord<unknown>(REVIEWS_KEY));
+  return Object.fromEntries(
+    entries.flatMap(([id, saved]) => (isRecord(saved) ? [[id, usable(saved) as Saved]] : [])),
+  );
+}
 
 /** A sample application together with what you've added to it. */
 function build(sample: SampleApplication, saved: Saved = {}): ApplicationDetail {
@@ -60,13 +76,13 @@ function build(sample: SampleApplication, saved: Saved = {}): ApplicationDetail 
 }
 
 function readAll() {
-  const saved = readRecord<Saved>(REVIEWS_KEY);
+  const saved = readSaved();
   return sampleApplications.map((sample) => build(sample, saved[sample.id]));
 }
 
 /** Changes all of these in one write, so it can't stop halfway. */
 function changeAll(ids: string[], update: (saved: Saved) => Saved): ApplicationDetail[] {
-  const all = readRecord<Saved>(REVIEWS_KEY);
+  const all = readSaved();
   const changed = ids.map((id) => {
     const sample = sampleApplications.find((item) => item.id === id);
     if (!sample) throw new Error("No such application");
@@ -127,6 +143,12 @@ function find({ search, status, school, sort }: ListQuery, alwaysInclude?: strin
   );
 }
 
+const versionOf = (rows: ApplicationRow[]) =>
+  rows
+    .filter(isUnreleased)
+    .map((row) => `${row.id} ${row.status}`)
+    .join();
+
 export const mockAdmin: AdminService = {
   async list(query) {
     await wait();
@@ -142,6 +164,7 @@ export const mockAdmin: AdminService = {
       submitted: sampleApplications.length,
       drafts: sampleDrafts,
       unreleased: countUnreleased(everyone),
+      unreleasedVersion: versionOf(everyone),
       undecided: everyone.filter((row) => !isDecision(row.status)).length,
     };
   },
@@ -187,12 +210,11 @@ export const mockAdmin: AdminService = {
     );
   },
 
-  async release(expected) {
+  async release(version) {
     await wait();
     const rows = readAll();
-    const counts = countUnreleased(rows);
-    if (decisions.some((decision) => counts[decision] !== expected[decision])) return "changed";
-    const all = readRecord<Saved>(REVIEWS_KEY);
+    if (versionOf(rows) !== version) return "changed";
+    const all = readSaved();
     for (const { id, status } of rows) {
       if (isDecision(status)) all[id] = { ...all[id], released: status };
     }

@@ -14,32 +14,38 @@ type ReleasePanelProps = {
   onReload: () => void;
 };
 
+const CHANGED = "Some decisions changed while this was open. Check the counts again.";
+
 /** Shows how many decisions hackers can't see yet, and releases all of them at once. */
 export function ReleasePanel({ list, loading, onReload }: ReleasePanelProps) {
-  const { unreleased, undecided } = list;
+  const { unreleased, unreleasedVersion, undecided } = list;
   const total = totalOf(unreleased);
-  const [open, setOpen] = useState(false);
+  /** The version of the decisions that the open dialog asked about first. */
+  const [askedAbout, setAskedAbout] = useState<string>();
+  const hasChanged = askedAbout !== undefined && askedAbout !== unreleasedVersion;
   const [releasing, setReleasing] = useState(false);
   const [error, setError] = useState("");
-  /** How many were just released, until there are new decisions to release. */
+  /** How many were released last time. Shown until there are new decisions. */
   const [released, setReleased] = useState(0);
+  if (released > 0 && total > 0 && !loading) setReleased(0);
   const summary = useRef<HTMLParagraphElement>(null);
 
   async function release() {
     setReleasing(true);
     setError("");
     try {
-      const result = await admin.release(unreleased);
+      const result = await admin.release(unreleasedVersion);
       if (result === "changed") {
-        setError("Some decisions changed while this was open. Check the new counts.");
+        setError(CHANGED);
+        onReload();
       } else {
         flushSync(() => {
           setReleased(total);
-          setOpen(false);
+          setAskedAbout(undefined);
+          onReload();
         });
         summary.current?.focus();
       }
-      onReload();
     } catch {
       setError("Nothing was released. Check your connection and try again.");
     } finally {
@@ -48,7 +54,7 @@ export function ReleasePanel({ list, loading, onReload }: ReleasePanelProps) {
   }
 
   function describe() {
-    if (released > 0 && (total === 0 || loading)) return `${count(released, "decision")} released.`;
+    if (released > 0) return `${count(released, "decision")} released.`;
     if (total === 0) return "No decisions are waiting to be released.";
     return `${count(total, "decision")} not released yet. Applicants can’t see ${total === 1 ? "it" : "them"}.`;
   }
@@ -62,24 +68,20 @@ export function ReleasePanel({ list, loading, onReload }: ReleasePanelProps) {
         disabled={total === 0}
         onClick={() => {
           setError("");
-          setOpen(true);
+          setAskedAbout(unreleasedVersion);
         }}
       >
         Release decisions
       </Button>
       <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
+        open={askedAbout !== undefined}
+        onClose={() => setAskedAbout(undefined)}
         title={`Release ${count(total, "decision")}?`}
-        error={error}
-        loading={releasing || loading}
+        error={error || (hasChanged ? CHANGED : "")}
+        loading={releasing}
         actions={
           <>
-            <Button
-              variant="secondary"
-              disabled={releasing || loading}
-              onClick={() => setOpen(false)}
-            >
+            <Button variant="secondary" disabled={releasing} onClick={() => setAskedAbout(undefined)}>
               Cancel
             </Button>
             <Button loading={releasing || loading} disabled={total === 0} onClick={release}>

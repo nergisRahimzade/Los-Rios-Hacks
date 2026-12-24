@@ -1,5 +1,4 @@
-import { criteria } from "../../../content/scoring";
-import { averageScore, scoreLabel } from "@/lib/admin/score";
+import { averageScore, currentScores, scoreLabel } from "@/lib/admin/score";
 import type { Review } from "@/lib/admin/types";
 import { shortDateTimeLabel } from "@/lib/sacramento-time";
 
@@ -9,14 +8,13 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {reviews.map((review) => (
-        <li key={review.reviewer} className="rounded-xl border-2 border-night/20 px-4 py-2">
+        <li key={`${review.reviewer} ${review.savedAt}`} className="rounded-xl border-2 border-night/20 px-4 py-2">
           <p className="font-semibold">
             {review.reviewer}: {scoreLabel(averageScore([review]))}
           </p>
           <p className="text-base">
-            {criteria
-              .filter(({ id }) => id in review.scores)
-              .map(({ id, label }) => `${label} ${review.scores[id]}`)
+            {currentScores(review)
+              .map(({ label, score }) => `${label} ${score}`)
               .join(", ")}
           </p>
           <p className="text-base">{shortDateTimeLabel(review.savedAt)}</p>

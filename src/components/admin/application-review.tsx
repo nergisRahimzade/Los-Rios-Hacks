@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { use, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { use, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnswerSummary } from "@/components/apply/answer-summary";
 import { LoadState } from "@/components/apply/load-state";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
 import { ExternalLink } from "@/components/ui/external-link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { scoreLabel } from "@/lib/admin/score";
@@ -18,6 +17,7 @@ import { DecisionPanel } from "./decision-panel";
 import { Notes } from "./notes";
 import { Reviews } from "./reviews";
 import { ScoreForm, type Scores } from "./score-form";
+import { UnsavedWarning } from "./unsaved-warning";
 import { useApplicationReview } from "./use-application-review";
 
 const linkStyle = "inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-4";
@@ -46,38 +46,14 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
   /** Your scores since the last save. */
   const [changed, setChanged] = useState<Scores>();
   const [note, setNote] = useState("");
-  const [leavingTo, setLeavingTo] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const router = useRouter();
-  const listHref = withQuery("/admin", query);
-  const isUnsaved = changed !== undefined || note.trim() !== "";
+  const isRescored = Object.entries(changed ?? {}).some(([id, score]) => score !== saved?.[id]);
+  const isUnsaved = isRescored || note.trim() !== "";
 
   // "Next" is gone once it's pressed. Start at the new applicant's name, not the top of the page.
   useEffect(() => {
     if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
   }, []);
-
-  useEffect(() => {
-    if (!isUnsaved) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isUnsaved]);
-
-  function handleLeave(event: MouseEvent<HTMLAnchorElement>, href: string) {
-    const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (!isUnsaved || opensElsewhere) return;
-    event.preventDefault();
-    setLeavingTo(href);
-  }
-
-  function leave() {
-    if (!leavingTo) return;
-    setChanged(undefined);
-    setNote("");
-    setLeavingTo(undefined);
-    router.push(leavingTo);
-  }
 
   const neighbor = (label: string, id: string | null) => {
     if (!id) {
@@ -87,9 +63,8 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
         </Button>
       );
     }
-    const href = withQuery(`/admin/applications/${id}`, query);
     return (
-      <ButtonLink href={href} variant="secondary" onClick={(event) => handleLeave(event, href)}>
+      <ButtonLink href={withQuery(`/admin/applications/${id}`, query)} variant="secondary">
         {label}
       </ButtonLink>
     );
@@ -98,11 +73,7 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
   return (
     <>
       <nav aria-label="Applications" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Link
-          href={listHref}
-          onClick={(event) => handleLeave(event, listHref)}
-          className={`${linkStyle} mr-auto`}
-        >
+        <Link href={withQuery("/admin", query)} className={`${linkStyle} mr-auto`}>
           Back to the list
         </Link>
         <p>
@@ -112,8 +83,7 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
         {neighbor("Next", nextId)}
       </nav>
       <PreviewNotice>
-        this person is made up. Your scores, notes and decisions are saved only in
-        this browser.
+        this person is made up. Your scores, notes and decisions are saved only in this browser.
       </PreviewNotice>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -177,21 +147,15 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
         </div>
       </div>
 
-      <Dialog
-        open={leavingTo !== undefined}
-        onClose={() => setLeavingTo(undefined)}
-        title="Leave without saving?"
-        actions={
-          <>
-            <Button onClick={() => setLeavingTo(undefined)}>Keep reviewing</Button>
-            <Button variant="secondary" onClick={leave}>
-              Leave without saving
-            </Button>
-          </>
-        }
+      <UnsavedWarning
+        isUnsaved={isUnsaved}
+        onDiscard={() => {
+          setChanged(undefined);
+          setNote("");
+        }}
       >
         <p>Your scores or note for {application.name} haven’t been saved.</p>
-      </Dialog>
+      </UnsavedWarning>
     </>
   );
 }

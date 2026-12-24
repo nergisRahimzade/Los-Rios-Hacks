@@ -59,13 +59,15 @@ export type ApplicationList = {
   drafts: number;
   /** Decisions that hackers can't see yet, whatever the filters. */
   unreleased: DecisionCounts;
+  /** Changes whenever one of those decisions does, even if the counts stay the same. */
+  unreleasedVersion: string;
   /** Submitted applications without a decision, whatever the filters. */
   undecided: number;
 };
 
 export type DecisionCounts = Record<Decision, number>;
 
-/** "changed" means the counts were out of date, so nothing was released. */
+/** "changed" means a decision changed since the list was loaded, so nothing was released. */
 export type ReleaseResult = "released" | "changed";
 
 /** One reviewer's scores, by criterion id. Scoring again replaces them. */
@@ -113,8 +115,8 @@ export type AdminService = {
    */
   decide: (ids: string[], decision: Decision | null) => Promise<ApplicationDetail[]>;
   /**
-   * Shows every waiting decision to its hacker at once. `expected` is what the admin confirmed, so
-   * a decision made in the meantime isn't released unseen.
+   * Shows every waiting decision to its hacker at once. `version` is the `unreleasedVersion` that
+   * the admin confirmed, so a decision made in the meantime isn't released unseen.
    */
-  release: (expected: DecisionCounts) => Promise<ReleaseResult>;
+  release: (version: string) => Promise<ReleaseResult>;
 };

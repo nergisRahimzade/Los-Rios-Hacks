@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { admin } from "@/lib/admin";
 import type { ApplicationDetail, Decision, DetailPage } from "@/lib/admin/types";
+import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 import { readQuery } from "./list-query";
 
@@ -9,31 +10,28 @@ export function useApplicationReview(id: string, address: string) {
   /** Undefined while loading, and null when there's no such application. */
   const [page, setPage] = useState<DetailPage | null>();
   const [failed, setFailed] = useState(false);
-  /** Goes up with each save, which outdates a copy that is still loading. */
-  const saves = useRef(0);
+  const begin = useLatest();
 
   const load = useCallback(async () => {
-    const savesBefore = saves.current;
-    try {
-      const loaded = await admin.open(id, readQuery(new URLSearchParams(address)));
-      if (saves.current !== savesBefore) return;
-      setPage(loaded);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [id, address]);
+    const isLatest = begin();
+    const query = readQuery(new URLSearchParams(address));
+    const loaded = await admin.open(id, query).catch(() => undefined);
+    if (!isLatest()) return;
+    if (loaded !== undefined) setPage(loaded);
+    setFailed(loaded === undefined);
+  }, [begin, id, address]);
 
   useOnShow(load);
 
   /**
-   * Shows the saved application but keeps its neighbors. A score or decision can change its place in the list,
-   * and "Next" should still lead to the one that was next.
+   * Shows the saved application but keeps its neighbors. A score or decision can change its place in
+   * the list, and "Next" should still lead to the one that was next.
    */
   async function save(action: () => Promise<ApplicationDetail | undefined>) {
+    const isLatest = begin();
     const application = await action();
-    if (!application) return load();
-    saves.current += 1;
+    // When saves overlap, only a fresh copy is sure to have all of them.
+    if (!application || !isLatest()) return load();
     setPage((current) => current && { ...current, application });
   }
 
