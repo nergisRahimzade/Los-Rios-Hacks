@@ -135,6 +135,39 @@ body {
   }
 }
 
+.bubble {
+  animation: bubble 9s ease-in infinite;
+}
+
+@keyframes bubble {
+  from {
+    opacity: 0;
+    translate: 0 6rem;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -14rem;
+  }
+}
+
+/* Sways from the riverbed, which is each strand's origin. */
+.seaweed {
+  transform-origin: 0 0;
+  animation: seaweed 5s ease-in-out infinite alternate;
+}
+
+@keyframes seaweed {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+
 /*
  * The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it.
  * Sections around these need overflow-clip: overflow-hidden would tie the timeline to the section.
@@ -153,6 +186,13 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 80%;
     }
+
+    /* The sponsors rise into focus, as if you're sinking toward them. */
+    .submerge {
+      animation: submerge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
   }
 }
 
@@ -161,6 +201,13 @@ body {
     opacity: 0;
     translate: 3rem -4rem;
     rotate: 25deg;
+  }
+}
+
+@keyframes submerge {
+  from {
+    opacity: 0;
+    scale: 0.8;
   }
 }
 
