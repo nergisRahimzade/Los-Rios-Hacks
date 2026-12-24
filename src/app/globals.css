@@ -3,33 +3,33 @@
 /* Sunrise river palette. Each color is also a Tailwind class, such as bg-night or text-butter. */
 @theme {
   /* Before dawn: page background, and text on light surfaces */
-  --color-night: #2b2a6b;
+  --color-night: #2f2f66;
 
   /* Edge of the sunrise, between night and lilac */
-  --color-dusk: #4b3f8c;
+  --color-dusk: #56497f;
 
   /* River */
-  --color-deep: #1b5584;
-  --color-river: #2f9db8;
-  --color-glint: #8fdce0;
+  --color-deep: #2f5878;
+  --color-river: #5a9fb0;
+  --color-glint: #acd8d8;
 
   /* Sunrise */
-  --color-lilac: #b79ae0;
-  --color-rose: #f07f9b;
-  --color-coral: #f0605a;
-  --color-orange: #f7924a;
-  --color-gold: #ffc24f;
-  --color-butter: #ffe39a;
-  --color-mist: #fff6e6;
+  --color-lilac: #b9a8d3;
+  --color-rose: #dfa0ab;
+  --color-coral: #da8a80;
+  --color-orange: #e8ab82;
+  --color-gold: #f0c886;
+  --color-butter: #f5e0ad;
+  --color-mist: #fdf6e8;
 
   /* Riverbank */
-  --color-reed: #2c7a59;
-  --color-moss: #a8cf8e;
-  --color-bark: #7a4636;
-  --color-stone: #8c89a8;
+  --color-reed: #3f7560;
+  --color-moss: #b9cda6;
+  --color-bark: #7d5546;
+  --color-stone: #918ea6;
 
   /* Error text and borders. Coral is too light to read on mist. */
-  --color-ember: #b42434;
+  --color-ember: #a83440;
 }
 
 @theme inline {
@@ -94,7 +94,7 @@ body {
   }
 }
 
-/* Light moving down the hero river. Each path is measured as 100 units long. */
+/* Light moving down a river. Each path is measured as 100 units long. */
 .river-current {
   fill: none;
   stroke: var(--color-mist);
@@ -120,6 +120,21 @@ body {
   }
 }
 
+.feather-sway {
+  animation: feather-sway 4s ease-in-out infinite alternate;
+}
+
+@keyframes feather-sway {
+  from {
+    rotate: -2deg;
+    translate: 0 -4px;
+  }
+  to {
+    rotate: 2deg;
+    translate: 0 5px;
+  }
+}
+
 /* The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -128,6 +143,21 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
     }
+
+    /* Feathers drift down from where the falcon passes. */
+    .feather-fall {
+      animation: feather-fall linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes feather-fall {
+  from {
+    opacity: 0;
+    translate: 3rem -4rem;
+    rotate: 25deg;
   }
 }
 
