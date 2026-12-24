@@ -1,4 +1,5 @@
 import { About } from "@/components/home/about";
+import { CollegeLogos } from "@/components/home/college-logos";
 import { GetInvolved } from "@/components/home/get-involved";
 import { Hero } from "@/components/home/hero";
 import { Sponsors } from "@/components/home/sponsors";
@@ -31,6 +32,7 @@ export default function Home() {
       <GetInvolved />
       <UpcomingSection id="faq" title="FAQ" colors="bg-night text-butter" />
       <UpcomingSection id="schedule" title="Schedule" colors="bg-night text-butter" />
+      <CollegeLogos />
       <Sponsors />
       <UpcomingSection id="organizers" title="Meet the organizers" colors="bg-gold text-night" />
     </>
