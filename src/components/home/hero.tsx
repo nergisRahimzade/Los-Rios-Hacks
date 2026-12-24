@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ApplyLink } from "@/components/auth/apply-link";
 import { event } from "../../../content/event";
 import { Countdown } from "./countdown";
 import { RiverScene } from "./river-scene";
@@ -73,8 +73,7 @@ function ApplyBy() {
 
 function ApplyDrop() {
   return (
-    <Link
-      href="/apply"
+    <ApplyLink
       className="group hero-float relative isolate flex h-20 w-56 items-center justify-center rounded-full pl-10 font-display text-3xl font-black text-night sm:h-28 sm:w-72 sm:text-5xl"
     >
       <svg
@@ -97,7 +96,7 @@ function ApplyDrop() {
         />
       </svg>
       Apply
-    </Link>
+    </ApplyLink>
   );
 }
 

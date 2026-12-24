@@ -5,6 +5,7 @@ import type { Role } from "../../../content/roles";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea, TextInput } from "@/components/ui/field";
+import { isEmail } from "@/lib/validation/email";
 
 type Errors = { name?: string; email?: string; company?: string };
 
@@ -12,7 +13,7 @@ function findErrors(data: FormData, isSponsor: boolean): Errors {
   const text = (field: string) => String(data.get(field) ?? "").trim();
   const errors: Errors = {};
   if (!text("name")) errors.name = "Enter your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text("email"))) {
+  if (!isEmail(text("email"))) {
     errors.email = "Enter a full email address, like name@example.com.";
   }
   if (isSponsor && !text("company")) errors.company = "Enter your company or organization.";

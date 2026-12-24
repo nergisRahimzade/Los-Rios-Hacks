@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EB_Garamond, Elsie_Swash_Caps } from "next/font/google";
 import { event } from "../../content/event";
+import { AccountPopupProvider } from "@/components/auth/account-popup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
@@ -33,9 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${elsie.variable} ${garamond.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-lg">
-        <SiteHeader />
-        <main className="flex flex-1 flex-col">{children}</main>
-        <SiteFooter />
+        <AccountPopupProvider>
+          <SiteHeader />
+          <main className="flex flex-1 flex-col">{children}</main>
+          <SiteFooter />
+        </AccountPopupProvider>
       </body>
     </html>
   );
