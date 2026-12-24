@@ -3,26 +3,8 @@
 import Link from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
 import { cx } from "@/lib/cx";
+import { base, buttonClass, hover, padding, variants, type Variant } from "./button-style";
 import { Spinner } from "./spinner";
-
-type Variant = "primary" | "secondary" | "quiet";
-
-const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-display text-lg leading-tight font-black transition duration-200";
-
-const padding = "px-7 py-2";
-
-const variants: Record<Variant, string> = {
-  primary: "halftone bg-gold text-night",
-  secondary: "border-2 border-night bg-mist text-night",
-  quiet: "underline decoration-2 underline-offset-4",
-};
-
-const hover: Record<Variant, string> = {
-  primary: "hover:-translate-y-0.5 hover:bg-orange active:translate-y-0",
-  secondary: "hover:-translate-y-0.5 hover:bg-butter active:translate-y-0",
-  quiet: "hover:decoration-4",
-};
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: Variant;
@@ -83,10 +65,5 @@ export function ButtonLink({
   className,
   ...props
 }: ButtonLinkProps) {
-  return (
-    <Link
-      {...props}
-      className={cx(base, padding, variants[variant], hover[variant], className)}
-    />
-  );
+  return <Link {...props} className={buttonClass(variant, className)} />;
 }
