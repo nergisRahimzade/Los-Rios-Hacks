@@ -37,16 +37,27 @@
   --font-body: var(--font-garamond), Georgia, serif;
 }
 
-/* Keeps section headings clear of the sticky navbar when a link scrolls to them. */
+/* The sticky navbar covers 6rem. This keeps links clear of it when the keyboard moves to them. */
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6.5rem;
   scroll-behavior: smooth;
+}
+
+/* Sections tuck under the navbar's waves instead, so each needs its own space above its heading. */
+main section[id] {
+  scroll-margin-top: -1.5rem;
+}
+
+/* The page stays put behind an open popup. */
+html:has(dialog:modal) {
+  overflow: hidden;
 }
 
 body {
   background: var(--color-night);
   color: var(--color-mist);
   font-family: var(--font-body);
+  overflow-wrap: break-word;
 }
 
 /* Two rings, so focus shows on both dark and light sections. */

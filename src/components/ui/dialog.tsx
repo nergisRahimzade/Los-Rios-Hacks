@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Button } from "./button";
 
 type DialogProps = {
@@ -28,6 +28,7 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const pressedBackdrop = useRef(false);
+  const onHiddenPage = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -35,6 +36,17 @@ export function Dialog({
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  // Going to another page hides this one instead of unmounting it, and an open modal would still
+  // block clicks on the new page. Closing it here also tells the parent, through onClose below.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    onHiddenPage.current = false;
+    return () => {
+      onHiddenPage.current = true;
+      dialog?.close();
+    };
+  }, []);
 
   function requestClose() {
     if (!loading) onClose();
@@ -53,7 +65,7 @@ export function Dialog({
       onClose={() => {
         // The browser can close the dialog itself, for example on a second Escape.
         if (!open) return;
-        if (loading) ref.current?.showModal();
+        if (loading && !onHiddenPage.current) ref.current?.showModal();
         else onClose();
       }}
       onPointerDown={(event) => {

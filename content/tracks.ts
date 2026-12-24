@@ -1,4 +1,9 @@
-export type Track = { name: string; description: string; prize: string };
+export type Track = {
+  /** Keep it short, since it has to fit on a feather. */
+  name: string;
+  description: string;
+  prize: string;
+};
 
 /** Sample tracks. The organizers haven't chosen the real ones or their prizes yet. */
 export const tracks: Track[] = [

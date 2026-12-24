@@ -4,10 +4,12 @@ export type SponsorshipTier = {
   price: string | null;
 };
 
+type TierName = (typeof sponsorshipTiers)[number]["name"];
+
 export type Benefit = {
   name: string;
-  /** One value per tier, in the same order. Text shows as written. */
-  values: (boolean | string)[];
+  /** What each tier gets. Text shows as written. */
+  tiers: Record<TierName, boolean | string>;
 };
 
 /** Draft copy, waiting for organizer approval. */
@@ -35,21 +37,21 @@ export const sponsorReasons = [
 ];
 
 /** Sample tiers and benefits, highest tier first. The organizers haven't set the real ones yet. */
-export const sponsorshipTiers: SponsorshipTier[] = [
+export const sponsorshipTiers = [
   { name: "Gold", price: null },
   { name: "Silver", price: null },
   { name: "Bronze", price: null },
-];
+] as const satisfies SponsorshipTier[];
 
 export const benefits: Benefit[] = [
-  { name: "Logo on the website", values: ["Large", "Medium", "Small"] },
-  { name: "Logo on printed materials", values: ["Large", "Medium", "Small"] },
-  { name: "Thank-you on social media", values: [true, true, true] },
-  { name: "Mentors and judges at the event", values: [true, true, true] },
-  { name: "Table at the event", values: [true, true, false] },
-  { name: "Workshop or demo", values: [true, true, false] },
-  { name: "Time to speak at the opening", values: [true, false, false] },
-  { name: "Your own prize", values: [true, false, false] },
+  { name: "Logo on the website", tiers: { Gold: "Large", Silver: "Medium", Bronze: "Small" } },
+  { name: "Logo on printed materials", tiers: { Gold: "Large", Silver: "Medium", Bronze: "Small" } },
+  { name: "Thank-you on social media", tiers: { Gold: true, Silver: true, Bronze: true } },
+  { name: "Mentors and judges at the event", tiers: { Gold: true, Silver: true, Bronze: true } },
+  { name: "Table at the event", tiers: { Gold: true, Silver: true, Bronze: false } },
+  { name: "Workshop or demo", tiers: { Gold: true, Silver: true, Bronze: false } },
+  { name: "Time to speak at the opening", tiers: { Gold: true, Silver: false, Bronze: false } },
+  { name: "Your own prize", tiers: { Gold: true, Silver: false, Bronze: false } },
 ];
 
 /** Draft packet in public/docs. Replace the file, or change this path, when the real one is ready. */

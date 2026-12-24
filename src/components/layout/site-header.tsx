@@ -13,7 +13,9 @@ const sectionIds = sectionLinks.map((link) => link.id);
 export function SiteHeader() {
   const pathname = usePathname();
   const currentSection = useCurrentSection(sectionIds, pathname === "/");
-  const [menuOpen, setMenuOpen] = useState(false);
+  // Remembers the page, so the browser's Back button closes the menu too.
+  const [menuPage, setMenuPage] = useState<string | null>(null);
+  const menuOpen = menuPage === pathname;
   const menuButton = useRef<HTMLButtonElement>(null);
 
   const links = [
@@ -31,7 +33,7 @@ export function SiteHeader() {
   const columns = links.length + 1;
 
   function followLink(href: string) {
-    setMenuOpen(false);
+    setMenuPage(null);
     // The router ignores a link to the section already in the address bar, so scroll there here.
     if (pathname === "/" && href === `/${window.location.hash}`) {
       document.getElementById(href.slice(2))?.scrollIntoView();
@@ -54,12 +56,12 @@ export function SiteHeader() {
       className="sticky top-0 isolate z-50 -mb-6 h-24 text-night"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !menuOpen) return;
-        setMenuOpen(false);
+        setMenuPage(null);
         menuButton.current?.focus();
       }}
       onBlur={(event) => {
         const next = event.relatedTarget;
-        if (next && !event.currentTarget.contains(next)) setMenuOpen(false);
+        if (next && !event.currentTarget.contains(next)) setMenuPage(null);
       }}
     >
       <River />
@@ -71,7 +73,7 @@ export function SiteHeader() {
           <Link
             href="/"
             onClick={() => {
-              setMenuOpen(false);
+              setMenuPage(null);
               // The router doesn't scroll when you're already on this page.
               if (pathname === "/") window.scrollTo({ top: 0 });
             }}
@@ -104,7 +106,7 @@ export function SiteHeader() {
             type="button"
             aria-expanded={menuOpen}
             aria-controls="phone-menu"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenuPage(menuOpen ? null : pathname)}
             className="min-h-11 rounded-full bg-night px-5 text-butter lg:hidden"
           >
             {menuOpen ? "Close" : "Menu"}

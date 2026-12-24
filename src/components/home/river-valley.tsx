@@ -66,10 +66,10 @@ function BushRow() {
 /** FAQ and Schedule sit on either side of the river. On small screens they stack. */
 export function RiverValley({ left, right }: { left: ReactNode; right: ReactNode }) {
   return (
-    <div className="relative isolate overflow-clip bg-night px-5 pt-16 pb-48 text-butter">
+    <div className="relative isolate overflow-clip bg-night px-5 pb-48 text-butter">
       <ValleyRiver />
       <BushRow />
-      <div className="mx-auto grid max-w-7xl gap-20 lg:grid-cols-2 lg:gap-72">
+      <div className="mx-auto grid max-w-7xl gap-4 *:pt-16 lg:grid-cols-2 lg:gap-72">
         {left}
         {right}
       </div>

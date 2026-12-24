@@ -49,9 +49,9 @@ export function TierTable() {
               <th scope="row" className="px-3 py-3 text-left font-semibold sm:px-6">
                 {benefit.name}
               </th>
-              {sponsorshipTiers.map((tier, i) => (
+              {sponsorshipTiers.map((tier) => (
                 <td key={tier.name} className="px-1 py-3 text-center sm:px-3">
-                  <BenefitValue value={benefit.values[i] ?? false} />
+                  <BenefitValue value={benefit.tiers[tier.name]} />
                 </td>
               ))}
             </tr>
