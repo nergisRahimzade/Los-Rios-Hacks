@@ -1,32 +1,130 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { cx } from "@/lib/cx";
+import { pageLinks, sectionLinks } from "./nav-links";
+import { River, riverOffset } from "./river";
+import { useCurrentSection } from "./use-current-section";
 
-const pages = [
-  { href: "/sponsor", label: "Sponsor us" },
-  { href: "/apply", label: "Apply" },
-  { href: "/portal", label: "Portal" },
-  { href: "/admin", label: "Admin" },
-];
+const sectionIds = sectionLinks.map((link) => link.id);
 
-/** Plain links between the five pages. FE-3 replaces this with the river navbar. */
 export function SiteHeader() {
+  const pathname = usePathname();
+  const currentSection = useCurrentSection(sectionIds, pathname === "/");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  const links = [
+    ...sectionLinks.map(({ id, label }) => ({
+      href: `/#${id}`,
+      label,
+      current: currentSection === id ? ("location" as const) : undefined,
+    })),
+    ...pageLinks.map(({ href, label }) => ({
+      href,
+      label,
+      current: pathname === href ? ("page" as const) : undefined,
+    })),
+  ];
+  const columns = links.length + 1;
+
+  function followLink(href: string) {
+    setMenuOpen(false);
+    // The router ignores a link to the section already in the address bar, so scroll there here.
+    if (pathname === "/" && href === `/${window.location.hash}`) {
+      document.getElementById(href.slice(2))?.scrollIntoView();
+    }
+  }
+
+  function linkClass(href: string, current: boolean) {
+    return cx(
+      "rounded-full px-2 py-2 whitespace-nowrap xl:px-3 transition-colors",
+      current
+        ? "bg-mist"
+        : href === "/apply"
+          ? "bg-night text-butter hover:bg-deep hover:text-mist"
+          : "hover:bg-orange",
+    );
+  }
+
   return (
-    <header className="bg-gold text-night">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-5 py-2"
-      >
-        <Link href="/" className="mr-auto py-2 font-display text-xl font-black">
-          Los Rios Hacks
-        </Link>
-        {pages.map((page) => (
+    <header
+      className="sticky top-0 isolate z-50 -mb-6 h-24 text-night"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !menuOpen) return;
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setMenuOpen(false);
+      }}
+    >
+      <River />
+      <nav aria-label="Main" className="font-display text-lg font-black lg:text-base xl:text-lg">
+        <div
+          className="flex h-16 items-center justify-between px-5 lg:grid lg:justify-items-center lg:px-0"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
           <Link
-            key={page.href}
-            href={page.href}
-            className="py-2 underline-offset-4 hover:underline"
+            href="/"
+            onClick={() => setMenuOpen(false)}
+            className="rounded-full py-1 leading-none"
+            style={{ translate: `0 ${riverOffset(0.5 / columns)}px` }}
           >
-            {page.label}
+            Los Rios <span className="lg:block">Hacks</span>
           </Link>
-        ))}
+
+          <ul className="hidden lg:contents">
+            {links.map(({ href, label, current }, i) => (
+              <li
+                key={href}
+                style={{ translate: `0 ${riverOffset((i + 1.5) / columns)}px` }}
+              >
+                <Link
+                  href={href}
+                  aria-current={current}
+                  onClick={() => followLink(href)}
+                  className={linkClass(href, Boolean(current))}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="phone-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="min-h-11 rounded-full bg-night px-5 text-butter lg:hidden"
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
+
+        <ul
+          id="phone-menu"
+          hidden={!menuOpen}
+          className="absolute inset-x-3 top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border-4 border-night bg-gold p-3 text-xl lg:hidden"
+        >
+          {links.map(({ href, label, current }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={current}
+                onClick={() => followLink(href)}
+                className={cx("my-1 block min-h-11", linkClass(href, Boolean(current)))}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </header>
   );

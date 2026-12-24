@@ -33,6 +33,12 @@
   --font-body: var(--font-garamond), Georgia, serif;
 }
 
+/* Keeps section headings clear of the sticky navbar when a link scrolls to them. */
+html {
+  scroll-padding-top: 5rem;
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--color-night);
   color: var(--color-mist);
@@ -63,7 +69,32 @@ body {
   }
 }
 
+/* Light moving along the navbar river. */
+.river-glint {
+  fill: none;
+  stroke: var(--color-mist);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 50 210 18 322;
+  animation: river-flow 14s linear infinite;
+}
+
+.river-glint-slow {
+  stroke-dasharray: 30 270 80 220;
+  animation-duration: 22s;
+}
+
+@keyframes river-flow {
+  from {
+    stroke-dashoffset: 600;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   ::before,
   ::after {
