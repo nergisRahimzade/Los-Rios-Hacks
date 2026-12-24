@@ -36,7 +36,7 @@ export function DecisionButtons({ current, canRemove, onDecide }: DecisionButton
 
   return (
     <>
-      <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] items-center gap-2 sm:flex sm:flex-wrap">
         {choices.map(({ decision, label }) => (
           <Button
             key={decision}

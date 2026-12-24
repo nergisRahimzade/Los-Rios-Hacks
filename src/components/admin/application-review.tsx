@@ -131,7 +131,7 @@ function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps)
         <strong>{scoreLabel(application.score)}</strong>
       </p>
 
-      <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <Section title="Resume">
             {application.resumeUrl ? (

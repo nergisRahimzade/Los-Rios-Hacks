@@ -28,7 +28,7 @@ export function AnswerSummary({ answers, onEdit, disabled, forReview }: AnswerSu
           </Button>
         )}
       </div>
-      <dl className="mt-2 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <dl className="mt-2 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
         {step.groups
           .flatMap((group) => shownQuestions(group.questions, answers))
           .filter((question) => !(forReview && question.sensitive))

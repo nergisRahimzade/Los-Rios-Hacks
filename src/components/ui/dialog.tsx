@@ -79,7 +79,7 @@ export function Dialog({
     >
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-3xl font-black">
+          <h2 id={titleId} className="min-w-0 font-display text-3xl font-black">
             {title}
           </h2>
           <Button

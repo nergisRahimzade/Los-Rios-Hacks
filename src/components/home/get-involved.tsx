@@ -83,7 +83,7 @@ export function GetInvolved() {
       <Riverbank />
       <ClimbingTree />
       <div className="relative mx-auto max-w-5xl lg:pl-[9vw]">
-        <div className="relative isolate mx-auto grid size-56 place-items-center lg:absolute lg:-top-6 lg:right-0 lg:size-60">
+        <div className="relative isolate mx-auto grid aspect-square w-56 max-w-full place-items-center lg:absolute lg:-top-6 lg:right-0 lg:w-60">
           <LeafWreath />
           <h2
             id="get-involved-heading"
@@ -99,7 +99,7 @@ export function GetInvolved() {
             <li
               key={role.id}
               className={cx(
-                "about-reveal grid items-center gap-4 sm:grid-cols-2 sm:gap-6 lg:w-[72%]",
+                "about-reveal grid grid-cols-1 items-center gap-4 sm:grid-cols-2 sm:gap-6 lg:w-[72%]",
                 i % 2 === 1 && "lg:ml-auto",
               )}
             >

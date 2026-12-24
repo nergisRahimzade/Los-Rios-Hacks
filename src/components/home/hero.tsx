@@ -8,7 +8,7 @@ function Title() {
   return (
     <h1
       aria-label={event.name}
-      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(2.6rem,min(12vw,8.4svh),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,8.2svh),6rem)]"
+      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(min(2.6rem,13vw),min(12vw,8.4svh),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,8.2svh),6rem)]"
     >
       <svg
         aria-hidden="true"
@@ -115,7 +115,7 @@ export function Hero() {
       <div className="mt-4 flex justify-center lg:absolute lg:right-[10%] lg:bottom-[6%] lg:mt-0">
         <ApplyDrop />
       </div>
-      <div className="mt-4 flex items-start justify-center gap-6 max-[359px]:gap-3 lg:contents">
+      <div className="mt-4 flex flex-wrap items-start justify-center gap-6 max-[374px]:gap-3 lg:contents">
         <div className="order-2 lg:absolute lg:bottom-[5%] lg:left-[5%]">
           <Countdown />
         </div>
