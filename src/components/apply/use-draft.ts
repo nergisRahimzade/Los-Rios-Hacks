@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { drafts } from "@/lib/application";
+import { applications } from "@/lib/application";
+import type { SavedApplication, SubmitResult } from "@/lib/application/types";
 import type { Answer, Answers } from "@/lib/validation/application";
 
 const SAVE_DELAY = 500;
 
 export type SaveState = "idle" | "saving" | "saved" | "failed";
+export type SubmitError = "incomplete" | "closed" | "failed";
 
-/** Loads the account's answers, then saves each change shortly after it's made. */
+/** Loads the account's application, saves each change shortly after it's made, and submits it. */
 export function useDraft(email: string) {
   /** Undefined while loading. */
-  const [answers, setAnswers] = useState<Answers>();
+  const [application, setApplication] = useState<SavedApplication>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const loaded = useRef(false);
@@ -20,12 +22,12 @@ export function useDraft(email: string) {
 
   const load = useCallback(async () => {
     try {
-      const saved = await drafts.load(email);
+      const { answers, submittedAt } = await applications.load(email);
       if (loaded.current) return;
       loaded.current = true;
       // The account's email is the starting answer, and is saved with the first change.
-      if (saved.email === undefined) unsaved.current = { email };
-      setAnswers({ email, ...saved });
+      if (answers.email === undefined) unsaved.current = { email };
+      setApplication({ answers: { email, ...answers }, submittedAt });
     } catch {
       setLoadFailed(true);
     }
@@ -39,7 +41,9 @@ export function useDraft(email: string) {
     unsaved.current = {};
     lastSave.current = lastSave.current.then(async () => {
       try {
-        await drafts.save(email, changes);
+        const result = await applications.save(email, changes);
+        // Submitted from another tab, so show what was sent instead of these edits.
+        if (result === "locked") setApplication(await applications.load(email));
         if (!timer.current) setSaveState("saved");
       } catch {
         unsaved.current = { ...changes, ...unsaved.current };
@@ -67,11 +71,30 @@ export function useDraft(email: string) {
   }, [saveNow]);
 
   function setAnswer(id: string, answer: Answer) {
-    setAnswers((current) => ({ ...current, [id]: answer }));
+    setApplication(
+      (current) => current && { ...current, answers: { ...current.answers, [id]: answer } },
+    );
     unsaved.current = { ...unsaved.current, [id]: answer };
     setSaveState("saving");
     clearTimeout(timer.current);
     timer.current = setTimeout(saveNow, SAVE_DELAY);
+  }
+
+  /** Returns what went wrong, or nothing once the application is locked. */
+  async function submit(): Promise<SubmitError | void> {
+    saveNow();
+    await lastSave.current;
+    // What's submitted is the saved copy, so it has to match what's on screen.
+    if (Object.keys(unsaved.current).length > 0) return "failed";
+    let result: SubmitResult;
+    try {
+      result = await applications.submit(email);
+    } catch {
+      return "failed";
+    }
+    if (result.status === "error") return result.code;
+    const { submittedAt } = result;
+    setApplication((current) => current && { ...current, submittedAt });
   }
 
   function retryLoad() {
@@ -79,5 +102,5 @@ export function useDraft(email: string) {
     void load();
   }
 
-  return { answers, setAnswer, saveState, saveNow, loadFailed, retryLoad };
+  return { application, setAnswer, saveState, saveNow, submit, loadFailed, retryLoad };
 }

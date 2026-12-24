@@ -8,12 +8,21 @@ import { Spinner } from "@/components/ui/spinner";
 import { useSession } from "@/lib/auth";
 import { findErrors, isComplete, isStarted, shownQuestions } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
+import { AnswerSummary } from "./answer-summary";
 import { QuestionField } from "./question-field";
+import { ReviewStep } from "./review-step";
 import { StepProgress } from "./step-progress";
 import { useDraft, type SaveState } from "./use-draft";
 
-/** The address after the last step, where FE-13 adds the review and submit screen. */
-const FINISHED = "finished";
+/** The addresses after the last step. */
+const REVIEW = "review";
+const SUBMITTED = "submitted";
+
+const submittedDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "America/Los_Angeles",
+});
 
 function SaveNote({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
   return (
@@ -26,7 +35,7 @@ function SaveNote({ state, onRetry }: { state: SaveState; onRetry: () => void })
         )}
       </div>
       {state === "failed" && (
-        <Button variant="quiet" className="px-0" onClick={onRetry}>
+        <Button variant="quiet" onClick={onRetry}>
           Try again
         </Button>
       )}
@@ -35,12 +44,16 @@ function SaveNote({ state, onRetry }: { state: SaveState; onRetry: () => void })
 }
 
 function Application({ email }: { email: string }) {
-  const { answers, setAnswer, saveState, saveNow, loadFailed, retryLoad } = useDraft(email);
+  const { application, setAnswer, saveState, saveNow, submit, loadFailed, retryLoad } =
+    useDraft(email);
+  const answers = application?.answers;
+  const submittedAt = application?.submittedAt;
   const requested = useSearchParams().get("step");
   /** The step whose problems are showing, after someone tried to leave it. */
   const [checkedStep, setCheckedStep] = useState<string>();
+  const [uploading, setUploading] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const lastShown = useRef<number>(undefined);
+  const lastShown = useRef<string>(undefined);
 
   // The address says which step is open. Without one, or when it's not reachable yet, open the
   // first unfinished step.
@@ -51,7 +64,7 @@ function Application({ email }: { email: string }) {
   const isLoading = answers === undefined;
 
   // Then put that step in the address, so finishing its last answer doesn't move the page along.
-  const currentId = steps[current]?.id ?? FINISHED;
+  const currentId = submittedAt ? SUBMITTED : (steps[current]?.id ?? REVIEW);
   useEffect(() => {
     if (!isLoading && requested !== currentId) {
       window.history.replaceState(null, "", `?step=${currentId}`);
@@ -61,14 +74,14 @@ function Application({ email }: { email: string }) {
   // Start each new step at its heading, but leave the page alone when it first opens.
   useEffect(() => {
     if (isLoading) return;
-    if (lastShown.current !== undefined && lastShown.current !== current) heading.current?.focus();
-    lastShown.current = current;
-  }, [current, isLoading]);
+    if (lastShown.current !== undefined && lastShown.current !== currentId) heading.current?.focus();
+    lastShown.current = currentId;
+  }, [currentId, isLoading]);
 
   if (loadFailed) {
     return (
       <div role="alert" className="text-lg">
-        <p>We couldn’t open your draft. Check your connection and try again.</p>
+        <p>We couldn’t open your application. Check your connection and try again.</p>
         <Button className="mt-4" onClick={retryLoad}>
           Try again
         </Button>
@@ -78,7 +91,7 @@ function Application({ email }: { email: string }) {
   if (!answers) {
     return (
       <p role="status" className="flex items-center gap-3 text-lg">
-        <Spinner /> Opening your draft…
+        <Spinner /> Opening your application…
       </p>
     );
   }
@@ -89,15 +102,19 @@ function Application({ email }: { email: string }) {
     window.history.pushState(null, "", `?step=${stepId}`);
   }
 
-  const step = steps[current];
+  const step = submittedAt ? undefined : steps[current];
+  // Someone fixing one answer goes straight back to the review, not through every step again.
+  const nextId = steps.every((item) => item === step || isComplete(item, answers))
+    ? REVIEW
+    : steps[current + 1]?.id;
   const errors = step && checkedStep === step.id ? findErrors(step, answers) : {};
   const errorCount = Object.keys(errors).length;
 
   function handleNext(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!answers) return;
+    if (!answers || !step || uploading) return;
     if (isComplete(step, answers)) {
-      open(steps[current + 1]?.id ?? FINISHED);
+      open(nextId);
       return;
     }
     const form = event.currentTarget;
@@ -108,22 +125,24 @@ function Application({ email }: { email: string }) {
   return (
     <div className="text-lg">
       <p className="mb-6 rounded-xl bg-butter px-4 py-2 text-base">
-        <strong>Preview:</strong> answers are saved only in this browser and aren’t sent to anyone.
-        Use made-up details.
+        <strong>Preview:</strong> answers are saved only in this browser and aren’t sent to anyone,
+        even after you submit. Resume files aren’t kept. Use made-up details.
       </p>
-      <StepProgress
-        steps={steps}
-        current={current}
-        furthest={furthest}
-        isDone={(item) => isStarted(item, answers) && isComplete(item, answers)}
-        onOpen={(item) => open(item.id)}
-      />
+      {!submittedAt && (
+        <StepProgress
+          steps={steps}
+          current={current}
+          furthest={furthest}
+          isDone={(item) => isStarted(item, answers) && isComplete(item, answers)}
+          onOpen={(item) => open(item.id)}
+        />
+      )}
       <h2
         ref={heading}
         tabIndex={-1}
         className="mt-8 scroll-mt-40 font-display text-2xl font-black outline-none"
       >
-        {step ? step.title : "You’ve answered everything"}
+        {submittedAt ? "Application submitted" : (step?.title ?? "Review your answers")}
       </h2>
 
       {step ? (
@@ -140,6 +159,9 @@ function Application({ email }: { email: string }) {
                     answers={answers}
                     error={errors[question.id]}
                     onAnswer={setAnswer}
+                    email={email}
+                    uploading={uploading}
+                    onUploadingChange={setUploading}
                   />
                 ))}
               </div>
@@ -155,7 +177,9 @@ function Application({ email }: { email: string }) {
             )}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button type="submit">{current === steps.length - 1 ? "Finish" : "Next"}</Button>
+            <Button type="submit" loading={uploading}>
+              {nextId === REVIEW ? "Review answers" : "Next"}
+            </Button>
             {current > 0 && (
               <Button variant="secondary" onClick={() => open(steps[current - 1].id)}>
                 Back
@@ -164,19 +188,21 @@ function Application({ email }: { email: string }) {
             <SaveNote state={saveState} onRetry={saveNow} />
           </div>
         </form>
-      ) : (
-        <div className="mt-4">
-          <p>
-            Your application hasn’t been submitted yet. You’ll be able to review and submit it here
-            soon.
+      ) : submittedAt ? (
+        <>
+          <p className="mt-2">
+            You submitted this on {submittedDate.format(new Date(submittedAt))}. Your answers can’t
+            be changed anymore.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button variant="secondary" onClick={() => open(steps[0].id)}>
-              Change my answers
-            </Button>
-            <SaveNote state={saveState} onRetry={saveNow} />
-          </div>
-        </div>
+          <AnswerSummary answers={answers} />
+        </>
+      ) : (
+        <ReviewStep
+          answers={answers}
+          busy={uploading}
+          onEdit={(item) => open(item.id)}
+          onSubmit={submit}
+        />
       )}
     </div>
   );
