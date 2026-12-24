@@ -1,37 +1,38 @@
 import { About } from "@/components/home/about";
+import { GetInvolved } from "@/components/home/get-involved";
 import { Hero } from "@/components/home/hero";
+import { Sponsors } from "@/components/home/sponsors";
 import { Tracks } from "@/components/home/tracks";
 
-/** Section ids are the navbar's scroll targets. Colors follow the light down the river. */
-const sections = [
-  { id: "get-involved", title: "Get involved", colors: "bg-reed text-mist" },
-  { id: "faq", title: "FAQ", colors: "bg-night text-butter" },
-  { id: "schedule", title: "Schedule", colors: "bg-night text-butter" },
-  { id: "sponsors", title: "Our sponsors", colors: "bg-deep text-mist" },
-  { id: "organizers", title: "Meet the organizers", colors: "bg-gold text-night" },
-];
+type UpcomingSectionProps = { id: string; title: string; colors: string };
 
+/** Stands in for a section that hasn't been built yet. */
+function UpcomingSection({ id, title, colors }: UpcomingSectionProps) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className={`min-h-[50vh] px-5 py-20 ${colors}`}
+    >
+      <h2 id={`${id}-heading`} className="mx-auto max-w-6xl font-display text-4xl font-black">
+        {title}
+      </h2>
+    </section>
+  );
+}
+
+/** Section ids are the navbar's scroll targets. Colors follow the light down the river. */
 export default function Home() {
   return (
     <>
       <Hero />
       <About />
       <Tracks />
-      {sections.map((section) => (
-        <section
-          key={section.id}
-          id={section.id}
-          aria-labelledby={`${section.id}-heading`}
-          className={`min-h-[50vh] px-5 py-20 ${section.colors}`}
-        >
-          <h2
-            id={`${section.id}-heading`}
-            className="mx-auto max-w-6xl font-display text-4xl font-black"
-          >
-            {section.title}
-          </h2>
-        </section>
-      ))}
+      <GetInvolved />
+      <UpcomingSection id="faq" title="FAQ" colors="bg-night text-butter" />
+      <UpcomingSection id="schedule" title="Schedule" colors="bg-night text-butter" />
+      <Sponsors />
+      <UpcomingSection id="organizers" title="Meet the organizers" colors="bg-gold text-night" />
     </>
   );
 }
