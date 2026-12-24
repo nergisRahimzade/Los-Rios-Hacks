@@ -2,7 +2,7 @@
 
 import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { TextInput } from "@/components/ui/field";
+import { Checkbox, TextInput } from "@/components/ui/field";
 import { isEmail } from "@/lib/validation/email";
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -145,15 +145,11 @@ export function StepForm({
         />
       ))}
       {asked.some((field) => field.name === "password") && (
-        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={showPassword}
-            onChange={(event) => setShowPassword(event.target.checked)}
-            className="size-5 accent-night"
-          />
-          Show password
-        </label>
+        <Checkbox
+          label="Show password"
+          checked={showPassword}
+          onChange={(event) => setShowPassword(event.target.checked)}
+        />
       )}
       <div role="alert">{formError && <p className="font-semibold text-ember">{formError}</p>}</div>
       <Button type="submit" loading={sending} disabled={disabled}>

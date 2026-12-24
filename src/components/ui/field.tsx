@@ -2,6 +2,7 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
+import { countCharacters } from "@/lib/validation/text";
 import { Spinner } from "./spinner";
 
 type FieldProps = {
@@ -43,6 +44,18 @@ function useField({ hint, error, loading }: Omit<FieldProps, "label">, id?: stri
   };
 }
 
+function ErrorText({ id, children }: { id?: string; children?: string }) {
+  return (
+    <div aria-live="polite">
+      {children && (
+        <p id={id} className="w-fit rounded-md bg-mist py-0.5 text-base font-semibold text-ember">
+          {children}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type FieldShellProps = FieldProps & {
   controlId: string;
   hintId?: string;
@@ -79,16 +92,7 @@ function FieldShell({
           <Spinner className="absolute top-3.5 right-4 text-night" />
         )}
       </div>
-      <div aria-live="polite">
-        {error && (
-          <p
-            id={errorId}
-            className="w-fit rounded-md bg-mist py-0.5 text-base font-semibold text-ember"
-          >
-            {error}
-          </p>
-        )}
-      </div>
+      <ErrorText id={errorId}>{error}</ErrorText>
     </div>
   );
 }
@@ -121,7 +125,11 @@ export function TextInput({
   );
 }
 
-type TextAreaProps = FieldProps & ComponentProps<"textarea">;
+type TextAreaProps = FieldProps &
+  ComponentProps<"textarea"> & {
+    /** Shows how many characters are used. Needs `value`. Typing past it is allowed. */
+    limit?: number;
+  };
 
 export function TextArea({
   label,
@@ -131,9 +139,12 @@ export function TextArea({
   id,
   className,
   rows = 4,
+  limit,
   ...props
 }: TextAreaProps) {
   const { hintId, errorId, controlProps } = useField({ hint, error, loading }, id);
+  const counterId = limit ? `${controlProps.id}-counter` : undefined;
+  const used = countCharacters(String(props.value ?? "").trim());
 
   return (
     <FieldShell
@@ -145,8 +156,17 @@ export function TextArea({
         {...props}
         {...controlProps}
         rows={rows}
+        aria-describedby={cx(controlProps["aria-describedby"], counterId) || undefined}
         className={controlClass(error, cx(loading && "pr-12", className))}
       />
+      {limit && (
+        <p
+          id={counterId}
+          className={cx("mt-1 text-right text-base", used > limit && "font-semibold text-ember")}
+        >
+          {used} of {limit} characters
+        </p>
+      )}
     </FieldShell>
   );
 }
@@ -209,5 +229,85 @@ export function Select({
         </svg>
       )}
     </FieldShell>
+  );
+}
+
+const tickBox = "mt-1 size-5 shrink-0 accent-night";
+const tickLabel = "flex min-h-11 w-fit cursor-pointer items-start gap-3 py-2 leading-7";
+
+type CheckboxProps = Omit<FieldProps, "loading"> & Omit<ComponentProps<"input">, "type">;
+
+export function Checkbox({ label, hint, error, id, ...props }: CheckboxProps) {
+  const { hintId, errorId, controlProps } = useField({ hint, error }, id);
+
+  return (
+    <div>
+      <label className={tickLabel}>
+        <input {...props} {...controlProps} type="checkbox" className={tickBox} />
+        <span>
+          {label}
+          {props.required && " (required)"}
+        </span>
+      </label>
+      {hint && (
+        <p id={hintId} className="pl-8 text-base">
+          {hint}
+        </p>
+      )}
+      <ErrorText id={errorId}>{error}</ErrorText>
+    </div>
+  );
+}
+
+type CheckboxGroupProps = Omit<FieldProps, "loading"> & {
+  name: string;
+  required?: boolean;
+  options: { value: string; label: string }[];
+  chosen: string[];
+  onToggle: (value: string) => void;
+};
+
+/** One question with several boxes to tick. */
+export function CheckboxGroup({
+  label,
+  hint,
+  error,
+  name,
+  required,
+  options,
+  chosen,
+  onToggle,
+}: CheckboxGroupProps) {
+  const { hintId, errorId, controlProps } = useField({ hint, error });
+
+  return (
+    <fieldset aria-describedby={controlProps["aria-describedby"]}>
+      <legend className="font-semibold">
+        {label}
+        {required && <span className="font-normal"> (required)</span>}
+      </legend>
+      {hint && (
+        <p id={hintId} className="text-base">
+          {hint}
+        </p>
+      )}
+      <div className="mt-1 grid gap-x-6 sm:grid-cols-2">
+        {options.map((option) => (
+          <label key={option.value} className={tickLabel}>
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              checked={chosen.includes(option.value)}
+              onChange={() => onToggle(option.value)}
+              aria-invalid={error ? true : undefined}
+              className={tickBox}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <ErrorText id={errorId}>{error}</ErrorText>
+    </fieldset>
   );
 }
