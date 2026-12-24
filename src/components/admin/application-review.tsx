@@ -10,10 +10,11 @@ import { Dialog } from "@/components/ui/dialog";
 import { ExternalLink } from "@/components/ui/external-link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { scoreLabel } from "@/lib/admin/score";
-import type { DetailPage, ListQuery } from "@/lib/admin/types";
+import type { Decision, DetailPage, ListQuery } from "@/lib/admin/types";
 import { dateTimeLabel } from "@/lib/sacramento-time";
 import { PreviewNotice } from "./admin-panel";
 import { readQuery, withQuery, writeQuery } from "./list-query";
+import { DecisionPanel } from "./decision-panel";
 import { Notes } from "./notes";
 import { Reviews } from "./reviews";
 import { ScoreForm, type Scores } from "./score-form";
@@ -36,9 +37,10 @@ type ReviewProps = {
   query: ListQuery;
   onSaveScores: (scores: Scores) => Promise<void>;
   onAddNote: (text: string) => Promise<void>;
+  onDecide: (decision: Decision | null) => Promise<void>;
 };
 
-function Review({ page, query, onSaveScores, onAddNote }: ReviewProps) {
+function Review({ page, query, onSaveScores, onAddNote, onDecide }: ReviewProps) {
   const { application, previousId, nextId, position, total } = page;
   const saved = application.reviews.find((review) => review.isYou)?.scores;
   /** Your scores since the last save. */
@@ -110,7 +112,8 @@ function Review({ page, query, onSaveScores, onAddNote }: ReviewProps) {
         {neighbor("Next", nextId)}
       </nav>
       <PreviewNotice>
-        this person is made up. Your scores and notes are saved only in this browser.
+        this person is made up. Your scores, notes and decisions are saved only in
+        this browser.
       </PreviewNotice>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -160,6 +163,9 @@ function Review({ page, query, onSaveScores, onAddNote }: ReviewProps) {
           <Section title="All scores">
             <Reviews reviews={application.reviews} />
           </Section>
+          <Section title="Decision">
+            <DecisionPanel application={application} onDecide={onDecide} />
+          </Section>
           <Section title="Notes">
             <Notes
               notes={application.notes}
@@ -194,7 +200,7 @@ function Review({ page, query, onSaveScores, onAddNote }: ReviewProps) {
 export function ApplicationReview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const query = readQuery(new URLSearchParams(useSearchParams()));
-  const { page, failed, retry, saveScores, addNote } = useApplicationReview(id, writeQuery(query));
+  const { page, failed, retry, saveScores, addNote, decide } = useApplicationReview(id, writeQuery(query));
 
   if (page === null) {
     return (
@@ -213,6 +219,7 @@ export function ApplicationReview({ params }: { params: Promise<{ id: string }> 
       query={query}
       onSaveScores={saveScores}
       onAddNote={addNote}
+      onDecide={decide}
     />
   );
 }

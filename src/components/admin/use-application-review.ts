@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { admin } from "@/lib/admin";
-import type { ApplicationDetail, DetailPage } from "@/lib/admin/types";
+import type { ApplicationDetail, Decision, DetailPage } from "@/lib/admin/types";
 import { useOnShow } from "@/lib/use-on-show";
 import { readQuery } from "./list-query";
 
@@ -27,11 +27,12 @@ export function useApplicationReview(id: string, address: string) {
   useOnShow(load);
 
   /**
-   * Shows the saved application but keeps its neighbors. A score can change its place in the list,
+   * Shows the saved application but keeps its neighbors. A score or decision can change its place in the list,
    * and "Next" should still lead to the one that was next.
    */
-  async function save(action: () => Promise<ApplicationDetail>) {
+  async function save(action: () => Promise<ApplicationDetail | undefined>) {
     const application = await action();
+    if (!application) return load();
     saves.current += 1;
     setPage((current) => current && { ...current, application });
   }
@@ -44,6 +45,9 @@ export function useApplicationReview(id: string, address: string) {
       void load();
     },
     saveScores: (scores: Record<string, number>) => save(() => admin.saveScores(id, scores)),
+    /** Someone else may have decided the same in the meantime, and then nothing changes. */
+    decide: (decision: Decision | null) =>
+      save(async () => (await admin.decide([id], decision))[0]),
     addNote: (text: string) => save(() => admin.addNote(id, text)),
   };
 }

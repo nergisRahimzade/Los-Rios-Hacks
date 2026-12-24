@@ -1,12 +1,14 @@
 import type { Answers } from "@/lib/validation/application";
 
+export const decisions = ["accepted", "waitlisted", "rejected"] as const;
+
+export type Decision = (typeof decisions)[number];
+
 /** What admins see. Drafts are only counted, so they never appear in the list. */
 export const adminStatuses = [
   "submitted",
   "in_review",
-  "accepted",
-  "waitlisted",
-  "rejected",
+  ...decisions,
 ] as const;
 
 export type AdminStatus = (typeof adminStatuses)[number];
@@ -29,6 +31,8 @@ export type ApplicationRow = {
   school: string;
   schoolName: string;
   status: AdminStatus;
+  /** The decision the hacker can see. Null until one is released. */
+  released: Decision | null;
   submittedAt: string;
   /** Average of the reviewers' scores, from 1 to 5. Null until someone scores it. */
   score: number | null;
@@ -53,7 +57,16 @@ export type ApplicationList = {
   /** Everything submitted, and everything still a draft, whatever the filters. */
   submitted: number;
   drafts: number;
+  /** Decisions that hackers can't see yet, whatever the filters. */
+  unreleased: DecisionCounts;
+  /** Submitted applications without a decision, whatever the filters. */
+  undecided: number;
 };
+
+export type DecisionCounts = Record<Decision, number>;
+
+/** "changed" means the counts were out of date, so nothing was released. */
+export type ReleaseResult = "released" | "changed";
 
 /** One reviewer's scores, by criterion id. Scoring again replaces them. */
 export type Review = {
@@ -71,6 +84,8 @@ export type ApplicationDetail = ApplicationRow & {
   /** Opens the resume for a short time. Null when there isn't one. */
   resumeUrl: string | null;
   reviews: Review[];
+  /** Who made the current decision. Null without one. */
+  decided: { by: string; at: string } | null;
   /** Oldest first. */
   notes: Note[];
 };
@@ -92,4 +107,14 @@ export type AdminService = {
   /** Saves the signed-in admin's scores. The first score moves it from Submitted to In review. */
   saveScores: (id: string, scores: Review["scores"]) => Promise<ApplicationDetail>;
   addNote: (id: string, text: string) => Promise<ApplicationDetail>;
+  /**
+   * Decides on every one of these, or on none if it fails. Null takes a decision back, except from
+   * applications with a released one, which the hacker has already seen. Returns those it changed.
+   */
+  decide: (ids: string[], decision: Decision | null) => Promise<ApplicationDetail[]>;
+  /**
+   * Shows every waiting decision to its hacker at once. `expected` is what the admin confirmed, so
+   * a decision made in the meantime isn't released unseen.
+   */
+  release: (expected: DecisionCounts) => Promise<ReleaseResult>;
 };
