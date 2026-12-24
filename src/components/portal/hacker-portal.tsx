@@ -15,7 +15,7 @@ import { dateLabel, dateTimeLabel, daysBetween } from "@/lib/sacramento-time";
 import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 import { useToday } from "@/lib/use-today";
-import { isComplete, isStarted, type Answers } from "@/lib/validation/application";
+import { finishedSteps, isStarted, type Answers } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
 import { PreviewPicker, type PreviewView } from "./preview-picker";
 import { StatusTracker } from "./status-tracker";
@@ -48,7 +48,7 @@ function Deadline() {
 
 function DraftMessage({ answers }: { answers: Answers }) {
   const started = steps.some((step) => isStarted(step, answers));
-  const done = steps.filter((step) => isStarted(step, answers) && isComplete(step, answers)).length;
+  const done = finishedSteps(answers).length;
 
   return (
     <Message title={started ? "Finish your application" : "Start your application"}>

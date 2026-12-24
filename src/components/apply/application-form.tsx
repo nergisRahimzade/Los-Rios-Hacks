@@ -7,7 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { usePeriod } from "@/lib/application/use-period";
 import { useSession } from "@/lib/auth";
 import { dateTimeLabel } from "@/lib/sacramento-time";
-import { findErrors, isComplete, isStarted, shownQuestions } from "@/lib/validation/application";
+import { findErrors, finishedSteps, isComplete, shownQuestions } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
 import { AnswerSummary } from "./answer-summary";
 import { LoadState } from "./load-state";
@@ -125,7 +125,7 @@ function Application({ email }: { email: string }) {
           steps={steps}
           current={current}
           furthest={furthest}
-          isDone={(item) => isStarted(item, answers) && isComplete(item, answers)}
+          finished={finishedSteps(answers)}
           onOpen={(item) => open(item.id)}
         />
       )}

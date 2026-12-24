@@ -8,12 +8,12 @@ type StepProgressProps = {
   current: number;
   /** The furthest step that can be opened. */
   furthest: number;
-  isDone: (step: Step) => boolean;
+  finished: Step[];
   onOpen: (step: Step) => void;
 };
 
 /** Stepping stones across the river. Phones get a shorter version with just the count. */
-export function StepProgress({ steps, current, furthest, isDone, onOpen }: StepProgressProps) {
+export function StepProgress({ steps, current, furthest, finished, onOpen }: StepProgressProps) {
   const position = Math.min(current, steps.length - 1);
 
   return (
@@ -44,7 +44,7 @@ export function StepProgress({ steps, current, furthest, isDone, onOpen }: StepP
         </li>
         {steps.map((step, index) => {
           const isCurrent = index === current;
-          const done = !isCurrent && index <= furthest && isDone(step);
+          const done = !isCurrent && index <= furthest && finished.includes(step);
           return (
             <li key={step.id} className="relative flex-1">
               <button
