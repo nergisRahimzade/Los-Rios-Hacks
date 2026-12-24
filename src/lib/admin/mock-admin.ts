@@ -1,12 +1,25 @@
 import { readRecord, saveRecord } from "@/lib/preview-storage";
 import { reviewAnswers } from "@/lib/validation/application";
+import { countUnreleased, isDecision } from "./decision";
 import { averageScore } from "./score";
 import { sampleApplications, sampleDrafts, type SampleApplication } from "./sample-applications";
-import type { AdminService, ApplicationDetail, ApplicationRow, ListQuery, Note, Review, Sort } from "./types";
+import {
+  decisions,
+  type AdminService,
+  type AdminStatus,
+  type ApplicationDetail,
+  type ApplicationRow,
+  type Decision,
+  type ListQuery,
+  type Note,
+  type Review,
+  type Sort,
+} from "./types";
 
 /**
- * Stand-in for BE-9 and BE-10. It holds only made-up people, because it doesn't check who is
- * asking. Your own scores and notes stay in this browser.
+ * Stand-in for BE-9, BE-10 and BE-11. It holds only made-up people, because it doesn't check who is
+ * asking. What you save stays in this browser,
+ * and releasing decisions emails no one.
  */
 const REVIEWS_KEY = "preview-reviews";
 const YOU = "You";
@@ -14,7 +27,14 @@ const PAGE_SIZE = 20;
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 300));
 
-type Saved = { scores?: Review["scores"]; savedAt?: string; notes?: Note[] };
+type Saved = {
+  scores?: Review["scores"];
+  savedAt?: string;
+  notes?: Note[];
+  /** Replaces the sample's own decision. A null value took it back. */
+  decision?: { value: Decision | null; at: string };
+  released?: Decision;
+};
 
 /** A sample application together with what you've added to it. */
 function build(sample: SampleApplication, saved: Saved = {}): ApplicationDetail {
@@ -22,9 +42,15 @@ function build(sample: SampleApplication, saved: Saved = {}): ApplicationDetail 
   if (saved.scores && saved.savedAt) {
     reviews.push({ reviewer: YOU, isYou: true, scores: saved.scores, savedAt: saved.savedAt });
   }
+  const { decision } = saved;
+  let status: AdminStatus = reviews.length > 0 ? "in_review" : "submitted";
+  if (decision?.value) status = decision.value;
+  else if (!decision && isDecision(sample.status)) status = sample.status;
   return {
     ...sample,
-    status: sample.status === "submitted" && reviews.length > 0 ? "in_review" : sample.status,
+    status,
+    released: saved.released ?? null,
+    decided: !decision ? sample.decided : decision.value ? { by: YOU, at: decision.at } : null,
     score: averageScore(reviews),
     answers: reviewAnswers(sample.answers),
     resumeUrl: sample.answers.resume ? "/docs/sample-resume.pdf" : null,
@@ -38,14 +64,20 @@ function readAll() {
   return sampleApplications.map((sample) => build(sample, saved[sample.id]));
 }
 
-function change(id: string, update: (saved: Saved) => Saved): ApplicationDetail {
-  const sample = sampleApplications.find((item) => item.id === id);
-  if (!sample) throw new Error("No such application");
+/** Changes all of these in one write, so it can't stop halfway. */
+function changeAll(ids: string[], update: (saved: Saved) => Saved): ApplicationDetail[] {
   const all = readRecord<Saved>(REVIEWS_KEY);
-  const saved = update(all[id] ?? {});
-  saveRecord(REVIEWS_KEY, { ...all, [id]: saved });
-  return build(sample, saved);
+  const changed = ids.map((id) => {
+    const sample = sampleApplications.find((item) => item.id === id);
+    if (!sample) throw new Error("No such application");
+    all[id] = update(all[id] ?? {});
+    return build(sample, all[id]);
+  });
+  saveRecord(REVIEWS_KEY, all);
+  return changed;
 }
+
+const change = (id: string, update: (saved: Saved) => Saved) => changeAll([id], update)[0];
 
 /** Ignores capitals and accents, so "garcia" finds "García". */
 const simplify = (text: string) =>
@@ -99,6 +131,7 @@ export const mockAdmin: AdminService = {
   async list(query) {
     await wait();
     const found = find(query);
+    const everyone = readAll();
     const lastPage = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
     const page = Math.min(query.page, lastPage);
     return {
@@ -108,6 +141,8 @@ export const mockAdmin: AdminService = {
       pageSize: PAGE_SIZE,
       submitted: sampleApplications.length,
       drafts: sampleDrafts,
+      unreleased: countUnreleased(everyone),
+      undecided: everyone.filter((row) => !isDecision(row.status)).length,
     };
   },
 
@@ -135,5 +170,33 @@ export const mockAdmin: AdminService = {
     await wait();
     const note = { author: YOU, text, writtenAt: new Date().toISOString() };
     return change(id, (saved) => ({ ...saved, notes: [...(saved.notes ?? []), note] }));
+  },
+
+  async decide(ids, decision) {
+    await wait();
+    const changing = readAll().filter(
+      (row) =>
+        ids.includes(row.id) &&
+        row.status !== decision &&
+        (decision || (isDecision(row.status) && !row.released)),
+    );
+    const at = new Date().toISOString();
+    return changeAll(
+      changing.map((row) => row.id),
+      (saved) => ({ ...saved, decision: { value: decision, at } }),
+    );
+  },
+
+  async release(expected) {
+    await wait();
+    const rows = readAll();
+    const counts = countUnreleased(rows);
+    if (decisions.some((decision) => counts[decision] !== expected[decision])) return "changed";
+    const all = readRecord<Saved>(REVIEWS_KEY);
+    for (const { id, status } of rows) {
+      if (isDecision(status)) all[id] = { ...all[id], released: status };
+    }
+    saveRecord(REVIEWS_KEY, all);
+    return "released";
   },
 };

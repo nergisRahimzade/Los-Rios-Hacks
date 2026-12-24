@@ -10,8 +10,8 @@ export default function AdminPage() {
     <AdminPanel>
       <h1 className="font-display text-3xl font-black">Applications</h1>
       <PreviewNotice>
-        everyone here is made up, and anyone can open this page. Real applications will only be
-        visible to admins.
+        everyone here is made up, and anyone can open this page. Your decisions are saved only
+        in this browser, and no one is emailed.
       </PreviewNotice>
       <Suspense>
         <ApplicationList />

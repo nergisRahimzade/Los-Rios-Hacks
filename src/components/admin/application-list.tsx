@@ -4,15 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { count } from "@/lib/count";
 import { cx } from "@/lib/cx";
 import type { ApplicationList as List, ListQuery } from "@/lib/admin/types";
-import { ApplicationTable } from "./application-table";
+import { DecisionTable } from "./decision-table";
 import { ListControls } from "./list-controls";
 import { readQuery, writeQuery } from "./list-query";
+import { ReleasePanel } from "./release-panel";
 import { useApplicationList } from "./use-application-list";
-
-const count = (number: number, one: string, many: string) =>
-  `${number} ${number === 1 ? one : many}`;
 
 function describe({ rows, total, page, pageSize }: List) {
   if (total === 0) return "No applications match.";
@@ -23,7 +22,7 @@ function describe({ rows, total, page, pageSize }: List) {
 /** Every submitted application, with search, filters, sorting and pages kept in the address. */
 export function ApplicationList() {
   const query = readQuery(new URLSearchParams(useSearchParams()));
-  const { list, loading, failed, retry } = useApplicationList(query);
+  const { list, loading, failed, reload } = useApplicationList(query);
   const results = useRef<HTMLParagraphElement>(null);
 
   const isFiltered = Boolean(query.search || query.status || query.school);
@@ -43,10 +42,13 @@ export function ApplicationList() {
   return (
     <>
       {list && (
-        <p className="mb-6">
-          {count(list.submitted, "application", "applications")} submitted.{" "}
-          {count(list.drafts, "draft", "drafts")} not submitted yet.
-        </p>
+        <>
+          <p>
+            {count(list.submitted, "application")} submitted. {count(list.drafts, "draft")} not
+            submitted yet.
+          </p>
+          <ReleasePanel list={list} loading={loading} onReload={reload} />
+        </>
       )}
       <ListControls query={query} onChange={show} />
 
@@ -70,15 +72,20 @@ export function ApplicationList() {
           <p className="font-semibold text-ember">
             The applications didn’t load. Check your connection and try again.
           </p>
-          <Button className="mt-4" onClick={retry}>
+          <Button className="mt-4" onClick={reload}>
             Try again
           </Button>
         </div>
       ) : (
-        list &&
-        list.rows.length > 0 && (
+        list && (
           <div aria-busy={loading} className={cx("transition-opacity", loading && "opacity-50")}>
-            <ApplicationTable rows={list.rows} query={query} />
+            {/* A new key drops the ticks, so no one is decided on after leaving the screen. */}
+            <DecisionTable
+              key={writeQuery(query)}
+              rows={list.rows}
+              query={query}
+              onDecided={reload}
+            />
             {pages > 1 && (
               <nav aria-label="Pages" className="mt-6 flex flex-wrap items-center gap-4">
                 <Button

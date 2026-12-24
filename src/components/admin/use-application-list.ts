@@ -34,6 +34,6 @@ export function useApplicationList(query: ListQuery) {
     list,
     loading,
     failed: !loading && answered.failed,
-    retry: () => setAttempt(attempt + 1),
+    reload: () => setAttempt((current) => current + 1),
   };
 }

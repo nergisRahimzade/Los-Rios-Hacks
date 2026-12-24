@@ -2,7 +2,8 @@ import { event } from "../../../content/event";
 import { colleges } from "../../../content/colleges";
 import { criteria, HIGHEST_SCORE, LOWEST_SCORE } from "../../../content/scoring";
 import { cleanAnswers, type Answers } from "@/lib/validation/application";
-import type { AdminStatus, ApplicationRow, Note, Review } from "./types";
+import { isDecision } from "./decision";
+import type { AdminStatus, ApplicationDetail, ApplicationRow, Note, Review } from "./types";
 
 /** Made-up applications, the same ones every time. DA-7 replaces them. */
 const firstNames = [
@@ -135,7 +136,8 @@ function sampleAnswers(index: number, first: string, last: string, email: string
   };
 }
 
-export type SampleApplication = Omit<ApplicationRow, "score"> & {
+export type SampleApplication = Omit<ApplicationRow, "score" | "released"> & {
+  decided: ApplicationDetail["decided"];
   answers: Answers;
   reviews: Review[];
   notes: Note[];
@@ -155,6 +157,9 @@ export const sampleApplications: SampleApplication[] = Array.from({ length: 100 
     status,
     submittedAt: new Date(submittedAt).toISOString(),
     answers: cleanAnswers(sampleAnswers(index, first, last, email)),
+    decided: isDecision(status)
+      ? { by: "Sample reviewer B", at: new Date(submittedAt + 40 * HOUR).toISOString() }
+      : null,
     reviews: sampleReviews(status, index, submittedAt),
     notes: sampleNotes(status, index, submittedAt),
   };
