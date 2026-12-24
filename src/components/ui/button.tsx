@@ -43,7 +43,7 @@ export function Button({
       onClick={handleClick}
       className={cx(
         base,
-        iconOnly ? "size-12 shrink-0" : padding,
+        iconOnly ? "size-12 shrink-0" : padding[variant],
         variants[variant],
         !disabled && !loading && hover[variant],
         disabled && "cursor-not-allowed opacity-50",

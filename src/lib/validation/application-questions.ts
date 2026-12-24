@@ -20,14 +20,16 @@ export type Question = {
   hint?: string;
   /** Makes the question required. This is the message shown when it's blank. */
   required?: string;
-  /** Only ask when another question has this answer. */
-  showIf?: { id: string; is: string };
+  /** Only ask when another question has this answer, or any answer if `is` is left out. */
+  showIf?: { id: string; is?: string };
 } & (
   | { kind: "text"; format?: "email" | "phone" | "link"; autoComplete?: string }
   | { kind: "long"; limit: number }
   | { kind: "select"; options: Option[] }
   | { kind: "checklist"; options: Option[] }
   | { kind: "confirm" }
+  /** The answer is the name of the uploaded file. */
+  | { kind: "resume" }
 );
 
 export type Step = {
@@ -315,20 +317,20 @@ export const steps: Step[] = [
           {
             id: "emergencyName",
             kind: "text",
-            label: "Contact’s name",
+            label: "Emergency contact’s name",
             required: "Enter your emergency contact’s name.",
           },
           {
             id: "emergencyPhone",
             kind: "text",
             format: "phone",
-            label: "Contact’s phone",
+            label: "Emergency contact’s phone",
             required: "Enter your emergency contact’s phone number.",
           },
           {
             id: "emergencyRelationship",
             kind: "text",
-            label: "Relationship to you",
+            label: "Their relationship to you",
             hint: "For example, parent or friend.",
             required: "Enter how you know them.",
           },
@@ -341,9 +343,10 @@ export const steps: Step[] = [
     title: "Optional extras",
     groups: [
       {
-        title: "Links",
+        title: "Resume and links",
         note: "Everything on this step is optional.",
         questions: [
+          { id: "resume", kind: "resume", label: "Resume" },
           { id: "portfolio", kind: "text", format: "link", label: "GitHub or portfolio" },
           { id: "linkedin", kind: "text", format: "link", label: "LinkedIn" },
           { id: "discord", kind: "text", label: "Discord username" },
@@ -411,6 +414,13 @@ export const steps: Step[] = [
             kind: "confirm",
             label: "My answers are accurate",
             required: "Confirm that your answers are accurate.",
+          },
+          {
+            id: "shareResume",
+            kind: "confirm",
+            label: "Share my resume with sponsors",
+            hint: "Optional. It doesn’t affect your application.",
+            showIf: { id: "resume" },
           },
         ],
       },

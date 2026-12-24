@@ -1,24 +1,50 @@
-import type { Answers } from "@/lib/validation/application";
-import type { DraftService } from "./types";
+import { isReady, type Answers } from "@/lib/validation/application";
+import type { ApplicationService } from "./types";
 
-/** Stand-in for BE-5. Drafts live in this browser only, readable by anyone who uses it. */
-const keyFor = (email: string) => `preview-application:${email}`;
+/**
+ * Stand-in for BE-5, BE-6 and BE-7. Applications live in this browser only, readable by anyone who
+ * uses it. Resume files aren't kept, and nothing is sent.
+ */
+const answersKey = (email: string) => `preview-application:${email}`;
+const submittedKey = (email: string) => `preview-submitted:${email}`;
 
-function read(email: string): Answers {
+const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
+
+function readAnswers(email: string): Answers {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(keyFor(email)) ?? "{}");
+    const saved: unknown = JSON.parse(localStorage.getItem(answersKey(email)) ?? "{}");
     return saved && typeof saved === "object" ? (saved as Answers) : {};
   } catch {
     return {};
   }
 }
 
-export const mockDrafts: DraftService = {
+const readSubmittedAt = (email: string) => localStorage.getItem(submittedKey(email));
+
+export const mockApplications: ApplicationService = {
   async load(email) {
-    return read(email);
+    return { answers: readAnswers(email), submittedAt: readSubmittedAt(email) };
   },
 
   async save(email, changes) {
-    localStorage.setItem(keyFor(email), JSON.stringify({ ...read(email), ...changes }));
+    if (readSubmittedAt(email)) return "locked";
+    localStorage.setItem(answersKey(email), JSON.stringify({ ...readAnswers(email), ...changes }));
+    return "saved";
+  },
+
+  async uploadResume() {
+    await wait();
+  },
+
+  async removeResume() {},
+
+  async submit(email) {
+    await wait();
+    const earlier = readSubmittedAt(email);
+    if (earlier) return { status: "submitted", submittedAt: earlier };
+    if (!isReady(readAnswers(email))) return { status: "error", code: "incomplete" };
+    const submittedAt = new Date().toISOString();
+    localStorage.setItem(submittedKey(email), submittedAt);
+    return { status: "submitted", submittedAt };
   },
 };

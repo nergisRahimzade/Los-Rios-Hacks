@@ -1,4 +1,4 @@
-import { GRADUATED_SINCE, type Question, type Step } from "./application-questions";
+import { GRADUATED_SINCE, steps, type Question, type Step } from "./application-questions";
 import { isEmail } from "./email";
 import { countCharacters } from "./text";
 
@@ -43,9 +43,8 @@ const formats = {
 
 function isShown({ showIf }: Question, answers: Answers) {
   if (!showIf) return true;
-  return (
-    textOf(answers, showIf.id) === showIf.is || listOf(answers, showIf.id).includes(showIf.is)
-  );
+  const given = [textOf(answers, showIf.id), ...listOf(answers, showIf.id)].filter(Boolean);
+  return showIf.is === undefined ? given.length > 0 : given.includes(showIf.is);
 }
 
 export function shownQuestions(questions: Question[], answers: Answers) {
@@ -133,3 +132,26 @@ export const isComplete = (step: Step, answers: Answers) =>
 
 export const isStarted = (step: Step, answers: Answers) =>
   questionsIn(step, answers).some((question) => isAnswered(question, answers));
+
+/** Whether every step is complete, so the application can be submitted. */
+export const isReady = (answers: Answers) => steps.every((step) => isComplete(step, answers));
+
+/** The answer in words, or undefined when there isn't one. */
+export function describeAnswer(question: Question, answers: Answers): string | undefined {
+  if (question.kind === "confirm") return isAnswered(question, answers) ? "Yes" : "No";
+  if (!isAnswered(question, answers)) return undefined;
+  const value = textOf(answers, question.id);
+  switch (question.kind) {
+    case "select":
+      return question.options.find((option) => option.value === value)?.label;
+    case "checklist": {
+      const chosen = listOf(answers, question.id);
+      return question.options
+        .filter((option) => chosen.includes(option.value))
+        .map((option) => option.label)
+        .join(", ");
+    }
+    default:
+      return value.trim();
+  }
+}

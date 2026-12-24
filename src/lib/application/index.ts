@@ -1,5 +1,5 @@
-import { mockDrafts } from "./mock-drafts";
-import type { DraftService } from "./types";
+import { mockApplications } from "./mock-drafts";
+import type { ApplicationService } from "./types";
 
-/** The form only imports from this file, so swapping the mock for the real API happens here. */
-export const drafts: DraftService = mockDrafts;
+/** The form only uses this service, so swapping the mock for the real API happens here. */
+export const applications: ApplicationService = mockApplications;

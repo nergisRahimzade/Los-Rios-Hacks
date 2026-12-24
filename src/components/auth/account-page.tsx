@@ -47,7 +47,7 @@ function AccountNote({ session }: { session: Session }) {
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t-2 border-night/20 pt-4">
       <p className="wrap-anywhere">Signed in as {session.email}</p>
-      <Button variant="quiet" className="px-0" onClick={() => auth.signOut()}>
+      <Button variant="quiet" onClick={() => auth.signOut()}>
         Sign out
       </Button>
     </div>

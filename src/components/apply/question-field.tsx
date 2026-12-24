@@ -1,6 +1,7 @@
 import { Checkbox, CheckboxGroup, Select, TextArea, TextInput } from "@/components/ui/field";
 import { listOf, textOf, type Answer, type Answers } from "@/lib/validation/application";
 import type { Option, Question } from "@/lib/validation/application-questions";
+import { ResumeField } from "./resume-field";
 
 const inputs = {
   email: { type: "email" },
@@ -20,10 +21,15 @@ type QuestionFieldProps = {
   answers: Answers;
   error?: string;
   onAnswer: (id: string, answer: Answer) => void;
+  /** The signed-in account, which the resume is stored under. */
+  email: string;
+  uploading: boolean;
+  onUploadingChange: (uploading: boolean) => void;
 };
 
 /** Draws the right input for a question. */
-export function QuestionField({ question, answers, error, onAnswer }: QuestionFieldProps) {
+export function QuestionField(props: QuestionFieldProps) {
+  const { question, answers, error, onAnswer } = props;
   const { id, label, hint } = question;
   const shared = { name: id, label, hint, error, required: Boolean(question.required) };
   const value = textOf(answers, id);
@@ -69,6 +75,18 @@ export function QuestionField({ question, answers, error, onAnswer }: QuestionFi
         />
       );
     }
+    case "resume":
+      return (
+        <ResumeField
+          email={props.email}
+          name={id}
+          label={label}
+          fileName={value}
+          busy={props.uploading}
+          onBusyChange={props.onUploadingChange}
+          onChange={(fileName) => onAnswer(id, fileName)}
+        />
+      );
     case "confirm":
       return (
         <Checkbox

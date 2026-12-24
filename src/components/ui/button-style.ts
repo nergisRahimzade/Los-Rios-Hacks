@@ -5,7 +5,12 @@ export type Variant = "primary" | "secondary" | "quiet";
 export const base =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-display text-lg leading-tight font-black transition duration-200";
 
-export const padding = "px-7 py-2";
+export const padding: Record<Variant, string> = {
+  primary: "px-7 py-2",
+  secondary: "px-7 py-2",
+  /** Looks like a link, so it lines up with the text around it. */
+  quiet: "px-1 py-2",
+};
 
 export const variants: Record<Variant, string> = {
   primary: "halftone bg-gold text-night",
@@ -21,5 +26,5 @@ export const hover: Record<Variant, string> = {
 
 /** The button look, for links that aren't pages, such as downloads and email. */
 export function buttonClass(variant: Variant = "primary", className?: string) {
-  return cx(base, padding, variants[variant], hover[variant], className);
+  return cx(base, padding[variant], variants[variant], hover[variant], className);
 }
