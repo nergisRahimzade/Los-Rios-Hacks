@@ -10,6 +10,17 @@ import { withQuery } from "./list-query";
 const cell = "py-3 pr-3 align-top last:pr-0";
 /** Phones show these details under the name instead. */
 const wideCell = `${cell} hidden md:table-cell`;
+/** With very large text on a phone, the status goes under the name too. */
+const statusCell = `${cell} max-[18rem]:hidden`;
+
+function RowStatus({ row }: { row: ApplicationRow }) {
+  return (
+    <>
+      <StatusBadge status={row.status} />
+      {isUnreleased(row) && <span className="mt-1 block">Not released</span>}
+    </>
+  );
+}
 
 type TickBoxProps = {
   label: string;
@@ -76,7 +87,7 @@ export function ApplicationTable({ rows, query, selected, onSelect }: Applicatio
           <th scope="col" className={wideCell}>
             Score
           </th>
-          <th scope="col" className={cell}>
+          <th scope="col" className={statusCell}>
             Status
           </th>
         </tr>
@@ -98,7 +109,7 @@ export function ApplicationTable({ rows, query, selected, onSelect }: Applicatio
             <th scope="row" className={`${cell} font-normal wrap-anywhere`}>
               <Link
                 href={withQuery(`/admin/applications/${row.id}`, query)}
-                className="inline-block scroll-mt-32 scroll-mb-56 py-1 text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+                className="-mt-2 inline-flex min-h-11 scroll-mt-32 scroll-mb-56 items-center text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
               >
                 {row.name}
               </Link>
@@ -110,13 +121,15 @@ export function ApplicationTable({ rows, query, selected, onSelect }: Applicatio
                 <br />
                 {scoreLabel(row.score)}
               </span>
+              <span className="mt-1 block min-[18rem]:hidden">
+                <RowStatus row={row} />
+              </span>
             </th>
             <td className={wideCell}>{row.schoolName}</td>
             <td className={wideCell}>{shortDateTimeLabel(row.submittedAt)}</td>
             <td className={`${wideCell} whitespace-nowrap`}>{scoreLabel(row.score)}</td>
-            <td className={`${cell} whitespace-nowrap`}>
-              <StatusBadge status={row.status} />
-              {isUnreleased(row) && <span className="mt-1 block">Not released</span>}
+            <td className={`${statusCell} whitespace-nowrap`}>
+              <RowStatus row={row} />
             </td>
           </tr>
         ))}

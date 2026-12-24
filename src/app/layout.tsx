@@ -34,9 +34,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${elsie.variable} ${garamond.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-lg">
+        {/* Hidden until the keyboard reaches it, first on every page. */}
+        <a
+          href="#main"
+          className="sr-only top-3 left-3 z-60 rounded-full bg-night px-6 py-3 text-butter focus:not-sr-only focus:fixed focus:px-6 focus:py-3"
+        >
+          Skip to content
+        </a>
         <AccountPopupProvider>
           <SiteHeader />
-          <main className="flex flex-1 flex-col">{children}</main>
+          <main id="main" className="flex flex-1 flex-col">{children}</main>
           <SiteFooter />
         </AccountPopupProvider>
       </body>

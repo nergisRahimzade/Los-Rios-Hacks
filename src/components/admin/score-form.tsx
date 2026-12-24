@@ -66,11 +66,11 @@ export function ScoreForm({ scores, onChange, onSave }: ScoreFormProps) {
               <br />
               {HIGHEST_SCORE}: {criterion.high}
             </p>
-            <div className="mt-2 flex gap-1">
+            <div className="mt-2 flex flex-wrap gap-1">
               {choices.map((choice) => (
                 <label
                   key={choice}
-                  className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-night/60 bg-white px-1 has-checked:border-night has-checked:bg-gold"
+                  className="flex min-h-12 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-night/60 bg-white px-1 has-checked:border-night has-checked:bg-gold"
                 >
                   <input
                     type="radio"

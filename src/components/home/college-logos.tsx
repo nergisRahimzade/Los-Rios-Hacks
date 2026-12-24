@@ -7,7 +7,7 @@ export function CollegeLogos() {
   return (
     <div className="flex items-center justify-center gap-8 bg-night px-5 pt-16 pb-8 lg:gap-12">
       <Sparkle className="w-10 shrink-0 fill-gold max-md:hidden" />
-      <ul aria-label="Los Rios colleges" className="grid grid-cols-2 gap-6 md:grid-cols-4 lg:gap-10">
+      <ul aria-label="Los Rios colleges" className="grid grid-cols-2 gap-6 max-[18rem]:grid-cols-1 md:grid-cols-4 lg:gap-10">
         {colleges.map((college) => (
           <li
             key={college.name}

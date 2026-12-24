@@ -44,7 +44,7 @@ export function TrackPicker({ tracks }: { tracks: Track[] }) {
   const track: Track | undefined = tracks[shown];
 
   return (
-    <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+    <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
       <div className="rounded-3xl border-4 border-gold bg-night px-6 py-7 text-mist sm:px-9 sm:py-9">
         <h2 id="tracks-heading" className="font-display text-4xl font-black text-butter">
           Tracks
@@ -67,7 +67,7 @@ export function TrackPicker({ tracks }: { tracks: Track[] }) {
         )}
       </div>
 
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-6 lg:gap-x-8 lg:gap-y-9 lg:pb-10">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-4 max-[18rem]:grid-cols-1 sm:gap-6 lg:gap-x-8 lg:gap-y-9 lg:pb-10">
         {tracks.map(({ name }, i) => (
           <li key={name} className="feather-fall">
             <div className={poses[i % poses.length]}>

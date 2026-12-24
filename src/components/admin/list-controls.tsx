@@ -40,10 +40,10 @@ export function ListControls({ query, onChange }: ListControlsProps) {
       ref={form}
       role="search"
       onSubmit={handleSubmit}
-      className="grid gap-x-4 gap-y-3 sm:grid-cols-3"
+      className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3"
     >
-      <div className="flex max-w-xl items-end gap-2 sm:col-span-full">
-        <div className="min-w-0 flex-1">
+      <div className="flex max-w-xl flex-wrap items-end gap-2 sm:col-span-full">
+        <div className="min-w-24 flex-1">
           <TextInput
             type="search"
             name="search"

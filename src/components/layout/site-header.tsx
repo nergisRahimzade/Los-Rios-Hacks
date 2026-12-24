@@ -82,10 +82,12 @@ export function SiteHeader() {
               // The router doesn't scroll when you're already on this page.
               if (pathname === "/") window.scrollTo({ top: 0 });
             }}
-            className="rounded-full py-1 leading-none"
+            className="inline-flex min-h-11 items-center rounded-full py-1 leading-none"
             style={{ translate: `0 ${riverOffset(0.5 / columns)}px` }}
           >
-            Los Rios <span className="lg:block">Hacks</span>
+            <span>
+              Los Rios <span className="lg:block">Hacks</span>
+            </span>
           </Link>
 
           <ul className="hidden lg:contents">
@@ -121,15 +123,15 @@ export function SiteHeader() {
         <ul
           id="phone-menu"
           hidden={!menuOpen}
-          className="absolute inset-x-3 top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border-4 border-night bg-gold p-3 text-xl lg:hidden"
+          className="absolute inset-x-3 top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border-4 border-night bg-gold p-3 text-xl sm:columns-2 lg:hidden"
         >
           {links.map(({ href, label, current }) => (
-            <li key={href}>
+            <li key={href} className="break-inside-avoid py-1">
               <Link
                 href={href}
                 aria-current={current}
                 onClick={(event) => followLink(event, href)}
-                className={cx("my-1 block min-h-11", linkClass(href, Boolean(current)))}
+                className={cx("block min-h-11", linkClass(href, Boolean(current)))}
               >
                 {label}
               </Link>

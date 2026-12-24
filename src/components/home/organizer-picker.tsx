@@ -48,7 +48,7 @@ export function OrganizerPicker({ organizers }: { organizers: Organizer[] }) {
   const organizer = organizers[shown];
 
   return (
-    <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-20">
       <ul className="max-lg:order-2">
         {organizers.map(({ name, role }, i) => (
           <li key={name} className="border-b-2 border-night/40">
