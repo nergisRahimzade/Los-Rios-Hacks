@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Sunrise river palette. Each color is also a Tailwind class, such as bg-night or text-butter. */
+@theme {
+  /* Before dawn: page background, and text on light surfaces */
+  --color-night: #2b2a6b;
+
+  /* River */
+  --color-deep: #1b5584;
+  --color-river: #2f9db8;
+  --color-glint: #8fdce0;
+
+  /* Sunrise */
+  --color-lilac: #b79ae0;
+  --color-rose: #f07f9b;
+  --color-coral: #f0605a;
+  --color-orange: #f7924a;
+  --color-gold: #ffc24f;
+  --color-butter: #ffe39a;
+  --color-mist: #fff6e6;
+
+  /* Riverbank */
+  --color-reed: #2c7a59;
+  --color-moss: #a8cf8e;
+  --color-bark: #7a4636;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-elsie), Georgia, serif;
+  --font-body: var(--font-garamond), Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-mist);
+  font-family: var(--font-body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
 }
