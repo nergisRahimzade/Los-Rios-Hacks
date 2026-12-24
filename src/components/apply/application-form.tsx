@@ -3,12 +3,15 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { usePeriod } from "@/lib/application/use-period";
 import { useSession } from "@/lib/auth";
+import { dateTimeLabel } from "@/lib/sacramento-time";
 import { findErrors, isComplete, isStarted, shownQuestions } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
 import { AnswerSummary } from "./answer-summary";
+import { LoadState } from "./load-state";
+import { PeriodMessage, periodTitles } from "./period-message";
 import { QuestionField } from "./question-field";
 import { ReviewStep } from "./review-step";
 import { StepProgress } from "./step-progress";
@@ -17,12 +20,6 @@ import { useDraft, type SaveState } from "./use-draft";
 /** The addresses after the last step. */
 const REVIEW = "review";
 const SUBMITTED = "submitted";
-
-const submittedDate = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "America/Los_Angeles",
-});
 
 function SaveNote({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
   return (
@@ -46,6 +43,7 @@ function SaveNote({ state, onRetry }: { state: SaveState; onRetry: () => void })
 function Application({ email }: { email: string }) {
   const { application, setAnswer, saveState, saveNow, submit, loadFailed, retryLoad } =
     useDraft(email);
+  const period = usePeriod();
   const answers = application?.answers;
   const submittedAt = application?.submittedAt;
   const requested = useSearchParams().get("step");
@@ -78,21 +76,15 @@ function Application({ email }: { email: string }) {
     lastShown.current = currentId;
   }, [currentId, isLoading]);
 
-  if (loadFailed) {
+  if (!answers || !period) return <LoadState failed={loadFailed} onRetry={retryLoad} />;
+  if (!submittedAt && period !== "open") {
     return (
-      <div role="alert" className="text-lg">
-        <p>We couldn’t open your application. Check your connection and try again.</p>
-        <Button className="mt-4" onClick={retryLoad}>
-          Try again
-        </Button>
+      <div className="text-lg">
+        <h2 className="font-display text-2xl font-black">{periodTitles[period]}</h2>
+        <div className="mt-2">
+          <PeriodMessage period={period} />
+        </div>
       </div>
-    );
-  }
-  if (!answers) {
-    return (
-      <p role="status" className="flex items-center gap-3 text-lg">
-        <Spinner /> Opening your application…
-      </p>
     );
   }
 
@@ -191,9 +183,12 @@ function Application({ email }: { email: string }) {
       ) : submittedAt ? (
         <>
           <p className="mt-2">
-            You submitted this on {submittedDate.format(new Date(submittedAt))}. Your answers can’t
+            You submitted this on {dateTimeLabel(submittedAt)}. Your answers can’t
             be changed anymore.
           </p>
+          <ButtonLink href="/portal" className="mt-5">
+            Check your status
+          </ButtonLink>
           <AnswerSummary answers={answers} />
         </>
       ) : (

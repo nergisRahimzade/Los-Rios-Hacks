@@ -22,12 +22,12 @@ export function useDraft(email: string) {
 
   const load = useCallback(async () => {
     try {
-      const { answers, submittedAt } = await applications.load(email);
+      const saved = await applications.load(email);
       if (loaded.current) return;
       loaded.current = true;
       // The account's email is the starting answer, and is saved with the first change.
-      if (answers.email === undefined) unsaved.current = { email };
-      setApplication({ answers: { email, ...answers }, submittedAt });
+      if (saved.answers.email === undefined) unsaved.current = { email };
+      setApplication({ ...saved, answers: { email, ...saved.answers } });
     } catch {
       setLoadFailed(true);
     }
@@ -94,7 +94,7 @@ export function useDraft(email: string) {
     }
     if (result.status === "error") return result.code;
     const { submittedAt } = result;
-    setApplication((current) => current && { ...current, submittedAt });
+    setApplication((current) => current && { ...current, submittedAt, status: "received" });
   }
 
   function retryLoad() {

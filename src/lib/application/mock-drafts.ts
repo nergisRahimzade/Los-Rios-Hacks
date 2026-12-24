@@ -1,4 +1,5 @@
 import { isReady, type Answers } from "@/lib/validation/application";
+import { currentPeriod } from "./period";
 import type { ApplicationService } from "./types";
 
 /**
@@ -23,7 +24,12 @@ const readSubmittedAt = (email: string) => localStorage.getItem(submittedKey(ema
 
 export const mockApplications: ApplicationService = {
   async load(email) {
-    return { answers: readAnswers(email), submittedAt: readSubmittedAt(email) };
+    const submittedAt = readSubmittedAt(email);
+    return {
+      answers: readAnswers(email),
+      submittedAt,
+      status: submittedAt ? "received" : "draft",
+    };
   },
 
   async save(email, changes) {
@@ -42,6 +48,7 @@ export const mockApplications: ApplicationService = {
     await wait();
     const earlier = readSubmittedAt(email);
     if (earlier) return { status: "submitted", submittedAt: earlier };
+    if (currentPeriod() !== "open") return { status: "error", code: "closed" };
     if (!isReady(readAnswers(email))) return { status: "error", code: "incomplete" };
     const submittedAt = new Date().toISOString();
     localStorage.setItem(submittedKey(email), submittedAt);

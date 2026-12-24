@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { SignedInOnly } from "@/components/auth/account-page";
+import { HackerPortal } from "@/components/portal/hacker-portal";
 
 export const metadata: Metadata = { title: "Hacker portal" };
 
 export default function PortalPage() {
   return (
-    <PlaceholderPage title="Hacker portal">
-      Hackers will see their application status here.
-    </PlaceholderPage>
+    <SignedInOnly title="Hacker portal" firstStep="sign-in" wide>
+      <HackerPortal />
+    </SignedInOnly>
   );
 }

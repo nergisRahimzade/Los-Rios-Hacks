@@ -1,10 +1,23 @@
 import type { Answers } from "@/lib/validation/application";
 
+/**
+ * What a hacker may know about their application. Until decisions are released, the API must send
+ * "in_review", even when an admin has already decided.
+ */
+export type HackerStatus =
+  | "draft"
+  | "received"
+  | "in_review"
+  | "accepted"
+  | "waitlisted"
+  | "not_accepted";
+
 export type SavedApplication = {
   /** Empty for a new application. */
   answers: Answers;
   /** When it was submitted, as an ISO date. Null while it's still a draft. */
   submittedAt: string | null;
+  status: HackerStatus;
 };
 
 /** "locked" means the application was already submitted, so nothing was changed. */

@@ -8,6 +8,8 @@ const statuses = {
   in_review: { label: "In review", colors: "bg-lilac text-night" },
   accepted: { label: "Accepted", colors: "bg-moss text-night" },
   waitlisted: { label: "Waitlisted", colors: "bg-gold text-night" },
+  /** What hackers see instead of "Rejected". */
+  not_accepted: { label: "Not accepted", colors: "bg-mist text-night" },
   rejected: { label: "Rejected", colors: "bg-ember text-mist" },
 };
 

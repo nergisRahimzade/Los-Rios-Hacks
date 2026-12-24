@@ -1,3 +1,4 @@
+import { SteppingStone } from "@/components/ui/stepping-stone";
 import { cx } from "@/lib/cx";
 import type { Step } from "@/lib/validation/application-questions";
 
@@ -53,25 +54,12 @@ export function StepProgress({ steps, current, furthest, isDone, onOpen }: StepP
                 onClick={() => onOpen(step)}
                 className="group flex w-full flex-col items-center gap-1 rounded-xl px-1 pb-1 text-base leading-tight disabled:cursor-not-allowed"
               >
-                <span
-                  aria-hidden="true"
-                  className={cx(
-                    "grid size-11 place-items-center rounded-full border-2 border-night font-display text-lg font-black transition-colors",
-                    isCurrent
-                      ? "bg-night text-mist"
-                      : done
-                        ? "bg-glint group-hover:bg-gold"
-                        : "bg-mist group-enabled:group-hover:bg-gold",
-                  )}
+                <SteppingStone
+                  state={isCurrent ? "current" : done ? "done" : "ahead"}
+                  className={isCurrent ? undefined : "group-enabled:group-hover:bg-gold"}
                 >
-                  {done ? (
-                    <svg viewBox="0 0 20 16" className="w-5 fill-none stroke-night stroke-3">
-                      <path d="M2 8l5 6L18 2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : (
-                    index + 1
-                  )}
-                </span>
+                  {index + 1}
+                </SteppingStone>
                 <span className={cx(isCurrent && "font-semibold")}>{step.title}</span>
                 {done && <span className="sr-only">, finished</span>}
               </button>
