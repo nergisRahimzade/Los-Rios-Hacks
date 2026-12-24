@@ -20,6 +20,8 @@ export type Question = {
   hint?: string;
   /** Makes the question required. This is the message shown when it's blank. */
   required?: string;
+  /** Hidden from reviewers while they score, so it can't sway them (DA-9). */
+  sensitive?: true;
   /** Only ask when another question has this answer, or any answer if `is` is left out. */
   showIf?: { id: string; is?: string };
 } & (
@@ -275,6 +277,7 @@ export const steps: Step[] = [
           },
           {
             id: "dietary",
+            sensitive: true,
             kind: "checklist",
             label: "Dietary restrictions",
             hint: "Choose all that apply.",
@@ -293,6 +296,7 @@ export const steps: Step[] = [
           },
           {
             id: "dietaryOther",
+            sensitive: true,
             kind: "text",
             label: "Other dietary restrictions",
             showIf: { id: "dietary", is: "other" },
@@ -300,6 +304,7 @@ export const steps: Step[] = [
           },
           {
             id: "accessibility",
+            sensitive: true,
             kind: "long",
             label: "Accessibility needs",
             hint: "Anything that would help you take part.",
@@ -319,12 +324,14 @@ export const steps: Step[] = [
         questions: [
           {
             id: "emergencyName",
+            sensitive: true,
             kind: "text",
             label: "Emergency contact’s name",
             required: "Enter your emergency contact’s name.",
           },
           {
             id: "emergencyPhone",
+            sensitive: true,
             kind: "text",
             format: "phone",
             label: "Emergency contact’s phone",
@@ -332,6 +339,7 @@ export const steps: Step[] = [
           },
           {
             id: "emergencyRelationship",
+            sensitive: true,
             kind: "text",
             label: "Their relationship to you",
             hint: "For example, parent or friend.",
@@ -361,6 +369,7 @@ export const steps: Step[] = [
         questions: [
           {
             id: "gender",
+            sensitive: true,
             kind: "select",
             label: "Gender",
             options: [
@@ -373,6 +382,7 @@ export const steps: Step[] = [
           },
           {
             id: "ethnicity",
+            sensitive: true,
             kind: "checklist",
             label: "Race or ethnicity",
             hint: "Choose all that apply.",

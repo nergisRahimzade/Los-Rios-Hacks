@@ -1,16 +1,15 @@
+import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { ApplicationRow } from "@/lib/admin/types";
+import { scoreLabel } from "@/lib/admin/score";
+import type { ApplicationRow, ListQuery } from "@/lib/admin/types";
 import { shortDateTimeLabel } from "@/lib/sacramento-time";
+import { withQuery } from "./list-query";
 
 const cell = "py-3 pr-3 align-top last:pr-0";
 /** Phones show these details under the name instead. */
 const wideCell = `${cell} hidden md:table-cell`;
 
-function score(row: ApplicationRow) {
-  return row.score === null ? "Not scored" : `${row.score.toFixed(1)} of 5`;
-}
-
-export function ApplicationTable({ rows }: { rows: ApplicationRow[] }) {
+export function ApplicationTable({ rows, query }: { rows: ApplicationRow[]; query: ListQuery }) {
   return (
     <table className="w-full border-collapse text-left text-base">
       <caption className="sr-only">Submitted applications</caption>
@@ -37,19 +36,24 @@ export function ApplicationTable({ rows }: { rows: ApplicationRow[] }) {
         {rows.map((row) => (
           <tr key={row.id} className="border-b border-night/20">
             <th scope="row" className={`${cell} font-normal wrap-anywhere`}>
-              <span className="block text-lg font-semibold">{row.name}</span>
+              <Link
+                href={withQuery(`/admin/applications/${row.id}`, query)}
+                className="inline-block py-1 text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+              >
+                {row.name}
+              </Link>
               <span className="block">{row.email}</span>
               <span className="mt-1 block md:hidden">
                 {row.schoolName}
                 <br />
                 {shortDateTimeLabel(row.submittedAt)}
                 <br />
-                {score(row)}
+                {scoreLabel(row.score)}
               </span>
             </th>
             <td className={wideCell}>{row.schoolName}</td>
             <td className={wideCell}>{shortDateTimeLabel(row.submittedAt)}</td>
-            <td className={`${wideCell} whitespace-nowrap`}>{score(row)}</td>
+            <td className={`${wideCell} whitespace-nowrap`}>{scoreLabel(row.score)}</td>
             <td className={`${cell} whitespace-nowrap`}>
               <StatusBadge status={row.status} />
             </td>

@@ -146,6 +146,15 @@ export function cleanAnswers(answers: Answers): Answers {
   return cleaned;
 }
 
+/** What reviewers may see. The API must send this, not the full answers. */
+export function reviewAnswers(answers: Answers): Answers {
+  const hidden = steps
+    .flatMap((step) => step.groups.flatMap((group) => group.questions))
+    .filter((question) => question.sensitive)
+    .map((question) => question.id);
+  return Object.fromEntries(Object.entries(answers).filter(([id]) => !hidden.includes(id)));
+}
+
 /** The answer in words, or undefined when there isn't one. */
 export function describeAnswer(question: Question, answers: Answers): string | undefined {
   const answer = cleanAnswer(question, answers);

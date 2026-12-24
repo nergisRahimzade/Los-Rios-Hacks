@@ -23,3 +23,9 @@ export function writeQuery({ search, status, school, sort, page }: ListQuery) {
   if (page > 1) params.set("page", String(page));
   return `?${params}`;
 }
+
+/** A link to another admin page that keeps the list's query. */
+export function withQuery(path: string, query: ListQuery) {
+  const search = writeQuery(query);
+  return search === "?" ? path : path + search;
+}

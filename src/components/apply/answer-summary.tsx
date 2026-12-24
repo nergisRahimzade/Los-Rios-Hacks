@@ -7,10 +7,12 @@ type AnswerSummaryProps = {
   /** Leave out to show the answers read-only. */
   onEdit?: (step: Step) => void;
   disabled?: boolean;
+  /** Leaves out the questions reviewers must not see. */
+  forReview?: boolean;
 };
 
 /** Every question with its answer, grouped by step. */
-export function AnswerSummary({ answers, onEdit, disabled }: AnswerSummaryProps) {
+export function AnswerSummary({ answers, onEdit, disabled, forReview }: AnswerSummaryProps) {
   return steps.map((step) => (
     <section key={step.id} className="mt-8 border-t-2 border-night/20 pt-5">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4">
@@ -29,6 +31,7 @@ export function AnswerSummary({ answers, onEdit, disabled }: AnswerSummaryProps)
       <dl className="mt-2 grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {step.groups
           .flatMap((group) => shownQuestions(group.questions, answers))
+          .filter((question) => !(forReview && question.sensitive))
           .map((question) => (
             <div key={question.id} className={question.kind === "long" ? "sm:col-span-2" : undefined}>
               <dt className="text-base font-semibold">{question.label}</dt>
