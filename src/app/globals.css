@@ -23,6 +23,9 @@
   --color-reed: #2c7a59;
   --color-moss: #a8cf8e;
   --color-bark: #7a4636;
+
+  /* Error text and borders. Coral is too light to read on mist. */
+  --color-ember: #b42434;
 }
 
 @theme inline {
@@ -36,7 +39,36 @@ body {
   font-family: var(--font-body);
 }
 
+/* Two rings, so focus shows on both dark and light sections. */
 :focus-visible {
   outline: 3px solid var(--color-gold);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--color-night);
+}
+
+/* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
+@utility halftone {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 7px 7px;
+    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.3), transparent 65%);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
