@@ -4,11 +4,16 @@ import { event } from "../../../content/event";
 import { Countdown } from "./countdown";
 import { RiverScene } from "./river-scene";
 
+/**
+ * On short phones the title gives up height, so the date, school, deadline and Apply all fit
+ * without scrolling. The 25.2rem is what they need besides the title, which is 4.65 times its font
+ * size tall.
+ */
 function Title() {
   return (
     <h1
       aria-label={event.name}
-      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(min(2.6rem,13vw),min(12vw,8.4svh),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,8.2svh),6rem)]"
+      className="relative isolate w-[5.4em] pt-[0.28em] pb-[0.35em] font-display text-[clamp(min(2rem,13vw),min(12vw,8.4svh,(100svh-25.2rem)/4.65),5rem)] leading-none font-black text-butter lg:text-[clamp(3rem,min(6vw,8.2svh),6rem)]"
     >
       <svg
         aria-hidden="true"

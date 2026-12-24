@@ -130,6 +130,16 @@ export const isComplete = (step: Step, answers: Answers) =>
 export const isStarted = (step: Step, answers: Answers) =>
   questionsIn(step, answers).some((question) => isAnswered(question, answers));
 
+/**
+ * The steps to show as finished. One with only optional questions can be left blank, so it counts
+ * once a later step is started.
+ */
+export const finishedSteps = (answers: Answers) =>
+  steps.filter(
+    (step, index) =>
+      isComplete(step, answers) && steps.slice(index).some((item) => isStarted(item, answers)),
+  );
+
 /** Whether every step is complete, so the application can be submitted. */
 export const isReady = (answers: Answers) => steps.every((step) => isComplete(step, answers));
 
