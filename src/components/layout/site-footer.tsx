@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { contact } from "../../../content/contact";
 import { event } from "../../../content/event";
 import { ExternalLink } from "@/components/ui/external-link";
@@ -16,6 +17,9 @@ export function SiteFooter() {
             {contact.email}
           </a>
         </div>
+        <Link href="/portal" className={linkStyle}>
+          Hacker portal
+        </Link>
         <ul aria-label="Social links" className="flex flex-wrap justify-center gap-x-6">
           {contact.socials.map(({ label, url }) => (
             <li key={label}>

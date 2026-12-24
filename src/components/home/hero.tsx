@@ -1,4 +1,5 @@
 import { ApplyLink } from "@/components/auth/apply-link";
+import { dateLabel } from "@/lib/sacramento-time";
 import { event } from "../../../content/event";
 import { Countdown } from "./countdown";
 import { RiverScene } from "./river-scene";
@@ -65,7 +66,7 @@ function ApplyBy() {
       </svg>
       <span className="font-display text-xl font-black sm:text-2xl">Apply by</span>
       <span className="text-lg leading-tight font-semibold sm:text-xl">
-        {event.applyBy ?? "Date coming soon"}
+        {event.applicationsClose ? dateLabel(event.applicationsClose) : "Date coming soon"}
       </span>
     </div>
   );

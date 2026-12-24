@@ -1,3 +1,4 @@
+import { today } from "@/lib/sacramento-time";
 import { GRADUATED_SINCE, steps, type Question, type Step } from "./application-questions";
 import { isEmail } from "./email";
 import { countCharacters } from "./text";
@@ -85,22 +86,12 @@ function findError(question: Question, answers: Answers): string | undefined {
   return undefined;
 }
 
-/** This month in Sacramento, like "2027-04". */
-function currentMonth() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts();
-  const part = (type: string) => parts.find((item) => item.type === type)?.value;
-  return `${part("year")}-${part("month")}`;
-}
-
 /** Checks that the graduation date fits a current student or an eligible recent graduate. */
 function findGraduationError(answers: Answers): string | undefined {
   const graduation = `${textOf(answers, "graduationYear")}-${textOf(answers, "graduationMonth")}`;
-  const isPast = graduation < currentMonth();
-  const isFuture = graduation > currentMonth();
+  const thisMonth = today().slice(0, "2027-04".length);
+  const isPast = graduation < thisMonth;
+  const isFuture = graduation > thisMonth;
 
   if (textOf(answers, "studentStatus") === "graduate") {
     if (isFuture) return "This date hasn’t happened yet. If you’re still studying, choose “Current student”.";

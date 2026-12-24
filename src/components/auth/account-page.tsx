@@ -11,7 +11,7 @@ import { useAuthFlow, type AuthStep } from "./use-auth-flow";
 
 type PanelProps = { title: string; wide?: boolean; children: ReactNode };
 
-function Panel({ title, wide, children }: PanelProps) {
+export function Panel({ title, wide, children }: PanelProps) {
   return (
     <section className="relative isolate flex-1 overflow-hidden px-5 pt-16 pb-40 sm:pt-24">
       <Sunrise />
@@ -63,22 +63,29 @@ export function AccountPage({ step }: { step: AuthStep }) {
   if (session === null) return <SignedOut step={step} onSignedIn={() => router.push("/apply")} />;
   return (
     <Panel title="You’re signed in">
-      <ButtonLink href="/apply" className="mt-2">
-        Go to your application
-      </ButtonLink>
+      <div className="mt-2 flex flex-wrap gap-3">
+        <ButtonLink href="/apply">Go to your application</ButtonLink>
+        <ButtonLink href="/portal" variant="secondary">
+          Check your status
+        </ButtonLink>
+      </div>
       <AccountNote session={session} />
     </Panel>
   );
 }
 
-/** Shows its content to signed-in people, and the sign-up screens to everyone else. */
-export function SignedInOnly({ title, wide, children }: PanelProps) {
+/** Shows its content to signed-in people, and the account screens to everyone else. */
+export function SignedInOnly({
+  firstStep = "sign-up",
+  children,
+  ...panel
+}: PanelProps & { firstStep?: AuthStep }) {
   const session = useSession();
 
   if (session === undefined) return <Loading />;
-  if (session === null) return <SignedOut step="sign-up" onSignedIn={() => {}} />;
+  if (session === null) return <SignedOut step={firstStep} onSignedIn={() => {}} />;
   return (
-    <Panel title={title} wide={wide}>
+    <Panel {...panel}>
       {children}
       <AccountNote session={session} />
     </Panel>

@@ -1,31 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { event } from "../../../content/event";
-
-const DAY = 24 * 60 * 60 * 1000;
-
-const pacificDate = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Los_Angeles",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** Whole days from today to a date, both counted in Sacramento time. */
-function daysUntil(date: string) {
-  return Math.round((Date.parse(date) - Date.parse(pacificDate.format(new Date()))) / DAY);
-}
-
-function subscribe(onChange: () => void) {
-  const timer = setInterval(onChange, 60_000);
-  return () => clearInterval(timer);
-}
+import { daysBetween } from "@/lib/sacramento-time";
+import { useToday } from "@/lib/use-today";
 
 export function Countdown() {
   // The server doesn't know when the page will be read, so the number appears in the browser.
-  const start = useSyncExternalStore(subscribe, () => daysUntil(event.startDate), () => null);
-  const end = useSyncExternalStore(subscribe, () => daysUntil(event.endDate), () => null);
+  const today = useToday();
+  const start = today === null ? null : daysBetween(today, event.startDate);
+  const end = today === null ? null : daysBetween(today, event.endDate);
 
   const started = start !== null && start <= 0;
   const over = end !== null && end < 0;

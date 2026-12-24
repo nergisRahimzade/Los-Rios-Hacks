@@ -6,8 +6,13 @@ export const event = {
   dateLabel: "April 24–25, 2027",
   /** Placeholder until the organizers confirm the host college. */
   school: "Los Rios Community Colleges",
-  /** Short date such as "March 27". Null shows "Date coming soon". */
-  applyBy: null as string | null,
+  /**
+   * First and last day to apply, like "2027-03-27". The last day is open until midnight,
+   * Sacramento time. While they're null, applications are open and the site says the date is
+   * coming soon.
+   */
+  applicationsOpen: null as string | null,
+  applicationsClose: null as string | null,
   /** Draft copy, waiting for organizer approval. */
   about: [
     "Los Rios Hacks is a weekend hackathon where students come together to design and build a project from scratch.",

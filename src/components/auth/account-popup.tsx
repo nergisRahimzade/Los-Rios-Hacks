@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useState, type MouseEvent, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import { currentPeriod } from "@/lib/application/period";
 import { useSession } from "@/lib/auth";
 import { useAuthFlow } from "./use-auth-flow";
 
@@ -47,7 +48,8 @@ export function AccountPopupProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Click handler for links to /apply. Signed-out visitors get the popup instead of the page.
+ * Click handler for links to /apply. Signed-out visitors get the popup instead of the page while
+ * applications are open.
  * To go straight to the page instead, remove this handler: /apply shows the same screens.
  */
 export function useApplyClick() {
@@ -57,7 +59,7 @@ export function useApplyClick() {
 
   return (event: MouseEvent<HTMLAnchorElement>) => {
     const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (session || opensElsewhere || pathname === "/apply") return;
+    if (session || opensElsewhere || pathname === "/apply" || currentPeriod() !== "open") return;
     event.preventDefault();
     openPopup();
   };
