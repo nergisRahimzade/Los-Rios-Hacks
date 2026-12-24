@@ -35,6 +35,11 @@ function findAccount(email: string): Account | undefined {
 
 async function hash(email: string, password: string) {
   const bytes = new TextEncoder().encode(`${email}:${password}`);
+  // Browsers offer real hashing only on https and localhost. A phone testing the preview over Wi-Fi
+  // gets a simple checksum instead, so sign-up still works there.
+  if (!window.isSecureContext) {
+    return bytes.reduce((sum, byte) => (sum * 31 + byte) % 2 ** 32, 7).toString(16);
+  }
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
