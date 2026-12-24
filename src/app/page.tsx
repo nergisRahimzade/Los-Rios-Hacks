@@ -1,6 +1,8 @@
+import { About } from "@/components/home/about";
+import { Hero } from "@/components/home/hero";
+
 /** Section ids are the navbar's scroll targets. Colors follow the light down the river. */
 const sections = [
-  { id: "about", title: "About", colors: "bg-mist text-night" },
   { id: "tracks", title: "Tracks", colors: "bg-glint text-night" },
   { id: "get-involved", title: "Get involved", colors: "bg-reed text-mist" },
   { id: "faq", title: "FAQ", colors: "bg-night text-butter" },
@@ -12,12 +14,8 @@ const sections = [
 export default function Home() {
   return (
     <>
-      <section className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
-        <h1 className="font-display text-6xl font-black text-butter sm:text-7xl">
-          Los Rios Hacks 2027
-        </h1>
-        <p className="mt-4 text-2xl">April 24–25, 2027</p>
-      </section>
+      <Hero />
+      <About />
       {sections.map((section) => (
         <section
           key={section.id}
