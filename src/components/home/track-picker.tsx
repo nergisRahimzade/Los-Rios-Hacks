@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { cx } from "@/lib/cx";
 import type { Track } from "../../../content/tracks";
+import { usePreview } from "./use-preview";
 
 /** How far each feather is tilted and nudged. Repeats if there are more tracks. */
 const poses = [
@@ -40,15 +40,8 @@ function FeatherShape({ selected }: { selected: boolean }) {
 }
 
 export function TrackPicker({ tracks }: { tracks: Track[] }) {
-  const [shown, setShown] = useState(0);
-  // The track someone clicked or tabbed to. Hovering over others only previews them.
-  const [chosen, setChosen] = useState<number | null>(null);
-  const track = tracks[shown];
-
-  function choose(i: number) {
-    setChosen(i);
-    setShown(i);
-  }
+  const { shown, choose, optionProps } = usePreview("track-details");
+  const track: Track | undefined = tracks[shown];
 
   return (
     <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
@@ -56,18 +49,22 @@ export function TrackPicker({ tracks }: { tracks: Track[] }) {
         <h2 id="tracks-heading" className="font-display text-4xl font-black text-butter">
           Tracks
         </h2>
-        <p className="mt-1">Choose a feather to learn more.</p>
-        <div
-          id="track-details"
-          aria-live="polite"
-          className="mt-5 min-h-56 border-t-2 border-mist/30 pt-5 lg:min-h-64"
-        >
-          <h3 className="font-display text-3xl font-black">{track.name}</h3>
-          <p className="mt-3 text-xl leading-relaxed">{track.description}</p>
-          <p className="mt-4 w-fit rounded-full bg-gold px-4 py-1 font-semibold text-night">
-            {track.prize}
-          </p>
-        </div>
+        <p className="mt-1">
+          {track ? "Choose a feather to learn more." : "We’re still choosing them. Check back soon."}
+        </p>
+        {track && (
+          <div
+            id="track-details"
+            aria-live="polite"
+            className="mt-5 min-h-56 border-t-2 border-mist/30 pt-5 lg:min-h-64"
+          >
+            <h3 className="font-display text-3xl font-black">{track.name}</h3>
+            <p className="mt-3 text-xl leading-relaxed">{track.description}</p>
+            <p className="mt-4 w-fit rounded-full bg-gold px-4 py-1 font-semibold text-night">
+              {track.prize}
+            </p>
+          </div>
+        )}
       </div>
 
       <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-6 lg:gap-x-8 lg:gap-y-9 lg:pb-10">
@@ -75,22 +72,13 @@ export function TrackPicker({ tracks }: { tracks: Track[] }) {
           <li key={name} className="feather-fall">
             <div className={poses[i % poses.length]}>
               <button
-                type="button"
-                aria-pressed={i === shown}
-                aria-controls="track-details"
-                onClick={() => choose(i)}
+                {...optionProps(i)}
                 onFocus={() => choose(i)}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setShown(i);
-                }}
-                onPointerLeave={() => {
-                  if (chosen !== null) setShown(chosen);
-                }}
-                className="feather-sway group relative isolate flex h-20 w-full items-center rounded-full pr-[36%] pl-[18%] sm:pr-[31%] sm:pl-[14%] text-left font-display text-[0.95rem] leading-tight font-black text-night sm:h-28 sm:text-xl"
+                className="feather-sway group relative isolate flex min-h-20 w-full items-center rounded-full pr-[36%] pl-[18%] sm:pr-[31%] sm:pl-[14%] text-left font-display text-[0.95rem] leading-tight font-black text-night sm:min-h-28 sm:text-xl"
                 style={{ animationDelay: `${i * -1.3}s` }}
               >
                 <FeatherShape selected={i === shown} />
-                {name}
+                <span className="min-w-0 hyphens-auto">{name}</span>
               </button>
             </div>
           </li>

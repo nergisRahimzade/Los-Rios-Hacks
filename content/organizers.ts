@@ -1,8 +1,13 @@
+import type { StaticImageData } from "next/image";
+
 export type Organizer = {
   name: string;
   role: string;
-  /** Path to a file in public/images/organizers, such as "/images/organizers/alex.jpg". Null shows a drawing. */
-  photo: string | null;
+  /**
+   * Null shows a drawing. To add a photo, put it in public/images/organizers and import it:
+   * import alex from "../public/images/organizers/alex.jpg";
+   */
+  photo: StaticImageData | null;
   /** Such as { label: "LinkedIn", url: "https://…" }. Can be empty. */
   links: { label: string; url: string }[];
 };

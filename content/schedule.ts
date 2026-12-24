@@ -1,3 +1,5 @@
+import { event } from "./event";
+
 export type ScheduleEvent = {
   /** 24-hour Sacramento time, such as "09:00". */
   start: string;
@@ -16,7 +18,7 @@ export type ScheduleDay = {
 /** Sample schedule. The organizers haven't set the real times or rooms yet. */
 export const schedule: ScheduleDay[] = [
   {
-    date: "2027-04-24",
+    date: event.startDate,
     events: [
       { start: "08:00", end: "09:30", title: "Check-in and breakfast", location: "Main entrance" },
       { start: "09:30", end: "10:15", title: "Opening ceremony", location: "Main hall" },
@@ -29,7 +31,7 @@ export const schedule: ScheduleDay[] = [
     ],
   },
   {
-    date: "2027-04-25",
+    date: event.endDate,
     events: [
       { start: "08:00", end: "09:00", title: "Breakfast", location: "Dining area" },
       { start: "11:00", title: "Projects due", location: "Online" },

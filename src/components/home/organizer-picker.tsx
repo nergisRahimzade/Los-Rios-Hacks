@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import type { Organizer } from "../../../content/organizers";
 import { ExternalLink } from "@/components/ui/external-link";
 import { cx } from "@/lib/cx";
 import { Sparkle } from "./sparkle";
+import { usePreview } from "./use-preview";
 
 const corners = [
   "-top-5 -left-5",
@@ -44,25 +44,19 @@ function Portrait({ organizer }: { organizer: Organizer }) {
 }
 
 export function OrganizerPicker({ organizers }: { organizers: Organizer[] }) {
-  const [selected, setSelected] = useState(0);
-  const organizer = organizers[selected];
+  const { shown, optionProps } = usePreview("organizer-details");
+  const organizer = organizers[shown];
 
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
       <ul className="max-lg:order-2">
         {organizers.map(({ name, role }, i) => (
           <li key={name} className="border-b-2 border-night/40">
             <button
-              type="button"
-              aria-pressed={i === selected}
-              aria-controls="organizer-details"
-              onClick={() => setSelected(i)}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setSelected(i);
-              }}
+              {...optionProps(i)}
               className={cx(
                 "flex min-h-14 w-full flex-wrap items-baseline justify-between gap-x-4 rounded-xl px-4 py-2 text-left transition-colors",
-                i === selected ? "bg-night text-butter" : "hover:bg-butter",
+                i === shown ? "bg-night text-butter" : "hover:bg-butter",
               )}
             >
               <span className="font-display text-2xl font-black">{name}</span>
@@ -75,7 +69,7 @@ export function OrganizerPicker({ organizers }: { organizers: Organizer[] }) {
       <div
         id="organizer-details"
         aria-live="polite"
-        className="relative mx-auto w-full max-w-sm border-4 border-night bg-mist px-6 py-8 text-center"
+        className="relative mx-auto w-full max-w-sm border-4 lg:sticky lg:top-28 border-night bg-mist px-6 py-8 text-center"
       >
         {corners.map((corner) => (
           <Sparkle

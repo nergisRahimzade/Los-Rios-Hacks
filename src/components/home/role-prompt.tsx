@@ -19,9 +19,8 @@ function findErrors(data: FormData, isSponsor: boolean): Errors {
   return errors;
 }
 
-function RoleForm({ role, onClose }: { role: Role; onClose: () => void }) {
+function RoleForm({ role, onFinish }: { role: Role; onFinish: () => void }) {
   const [errors, setErrors] = useState<Errors>({});
-  const [finished, setFinished] = useState(false);
   const isSponsor = role.id === "sponsor";
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -36,18 +35,7 @@ function RoleForm({ role, onClose }: { role: Role; onClose: () => void }) {
       return;
     }
     // Nothing is sent yet. This needs a backend route for role sign-ups.
-    setFinished(true);
-  }
-
-  if (finished) {
-    return (
-      <div ref={(element) => element?.focus()} tabIndex={-1} className="text-lg outline-none">
-        <p>Thanks for wanting to help! This form is still a preview, so your answers weren’t sent.</p>
-        <Button className="mt-6" onClick={onClose}>
-          Done
-        </Button>
-      </div>
-    );
+    onFinish();
   }
 
   return (
@@ -83,16 +71,38 @@ function RoleForm({ role, onClose }: { role: Role; onClose: () => void }) {
   );
 }
 
+function Thanks({ onClose }: { onClose: () => void }) {
+  return (
+    <div ref={(element) => element?.focus()} tabIndex={-1} className="text-lg outline-none">
+      <p>Thanks for wanting to help! This form is still a preview, so your answers weren’t sent.</p>
+      <Button className="mt-6" onClick={onClose}>
+        Done
+      </Button>
+    </div>
+  );
+}
+
 /** The "Become a …" button and the prompt it opens. */
 export function RolePrompt({ role }: { role: Role }) {
   const [open, setOpen] = useState(false);
+  const [finished, setFinished] = useState(false);
   const title = `Become a ${role.id}`;
+
+  function close() {
+    setOpen(false);
+    setFinished(false);
+  }
 
   return (
     <>
       <Button onClick={() => setOpen(true)}>{title}</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={title}>
-        {open && <RoleForm role={role} onClose={() => setOpen(false)} />}
+      <Dialog open={open} onClose={close} title={title}>
+        {/* The form stays while the dialog is closed, so closing it by accident keeps the answers. */}
+        {finished ? (
+          <Thanks onClose={close} />
+        ) : (
+          <RoleForm role={role} onFinish={() => setFinished(true)} />
+        )}
       </Dialog>
     </>
   );

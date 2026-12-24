@@ -33,7 +33,11 @@ export function Organizers() {
         <Rays className="-scale-x-100" />
       </div>
       <div className="mx-auto mt-16 max-w-5xl">
-        <OrganizerPicker organizers={organizers} />
+        {organizers.length > 0 ? (
+          <OrganizerPicker organizers={organizers} />
+        ) : (
+          <p className="text-center text-xl">We’ll introduce the team soon.</p>
+        )}
       </div>
       <RippleRiver />
       <svg

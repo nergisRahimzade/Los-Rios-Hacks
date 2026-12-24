@@ -1,8 +1,13 @@
+import type { StaticImageData } from "next/image";
+
 export type Sponsor = {
   name: string;
   url: string;
-  /** Path to a file in public/images/sponsors, such as "/images/sponsors/acme.svg". Null shows the name. */
-  logo: string | null;
+  /**
+   * Null shows the name. To add a logo, put it in public/images/sponsors and import it:
+   * import acme from "../public/images/sponsors/acme.svg";
+   */
+  logo: StaticImageData | null;
 };
 
 export type SponsorTier = { name: string; sponsors: Sponsor[] };

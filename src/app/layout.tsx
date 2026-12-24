@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EB_Garamond, Elsie_Swash_Caps } from "next/font/google";
+import { event } from "../../content/event";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
@@ -17,11 +18,11 @@ const garamond = EB_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "Los Rios Hacks 2027",
-    template: "%s | Los Rios Hacks 2027",
+    default: event.name,
+    template: `%s | ${event.name}`,
   },
   description:
-    "A weekend hackathon for college students and recent graduates, April 24–25, 2027.",
+    `A weekend hackathon for college students and recent graduates, ${event.dateLabel}.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

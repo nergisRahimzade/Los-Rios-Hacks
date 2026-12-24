@@ -13,14 +13,14 @@ function formatTime(time: string) {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-function EventTime({ date, event }: { date: string; event: ScheduleEvent }) {
+function EventTime({ event }: { event: ScheduleEvent }) {
   return (
     <p className="font-semibold text-gold">
-      <time dateTime={`${date}T${event.start}`}>{formatTime(event.start)}</time>
+      <time dateTime={event.start}>{formatTime(event.start)}</time>
       {event.end && (
         <>
           {" – "}
-          <time dateTime={`${date}T${event.end}`}>{formatTime(event.end)}</time>
+          <time dateTime={event.end}>{formatTime(event.end)}</time>
         </>
       )}
     </p>
@@ -33,6 +33,7 @@ export function Schedule() {
       <h2 id="schedule-heading" className="font-display text-5xl font-black">
         Schedule
       </h2>
+      {schedule.length === 0 && <p className="mt-6 text-xl text-mist">Coming soon.</p>}
       {schedule.map((day) => (
         <div key={day.date} className="mt-8">
           <h3 className="border-b-2 border-dusk pb-2 font-display text-2xl font-black">
@@ -44,7 +45,7 @@ export function Schedule() {
                 key={`${event.start} ${event.title}`}
                 className="grid gap-x-5 border-b border-dusk/60 py-3 last:border-b-0 sm:grid-cols-[11.5rem_1fr] lg:max-xl:grid-cols-1"
               >
-                <EventTime date={day.date} event={event} />
+                <EventTime event={event} />
                 <div>
                   <h4 className="text-xl font-semibold">{event.title}</h4>
                   <p className="text-glint">{event.location}</p>

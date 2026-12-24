@@ -1,3 +1,5 @@
+import { event } from "./event";
+
 export type FaqGroup = {
   name: string;
   questions: { question: string; answer: string }[];
@@ -15,7 +17,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "When is Los Rios Hacks?",
-        answer: "April 24–25, 2027. The schedule on this page has the details for each day.",
+        answer: `${event.dateLabel}. The schedule on this page has the details for each day.`,
       },
       {
         question: "Where is it?",

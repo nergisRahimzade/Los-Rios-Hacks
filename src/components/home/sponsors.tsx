@@ -1,14 +1,15 @@
 import Image from "next/image";
 import { sponsorTiers, type Sponsor } from "../../../content/sponsors";
+import { ButtonLink } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
 import { cx } from "@/lib/cx";
 import { Rocks } from "./scenery";
 
 /** Box and text sizes, largest tier first. Any further tiers use the last one. */
 const sizes = [
-  "h-28 w-64 text-2xl sm:h-36 sm:w-80 sm:text-3xl",
-  "h-24 w-56 text-xl sm:h-28 sm:w-64 sm:text-2xl",
-  "h-20 w-36 text-lg sm:h-24 sm:w-52 sm:text-xl",
+  "min-h-28 w-64 text-2xl sm:min-h-36 sm:w-80 sm:text-3xl",
+  "min-h-24 w-56 text-xl sm:min-h-28 sm:w-64 sm:text-2xl",
+  "min-h-20 w-36 text-lg sm:min-h-24 sm:w-52 sm:text-xl",
 ];
 
 const bubbles = [
@@ -92,7 +93,7 @@ function SponsorLink({ sponsor, size }: { sponsor: Sponsor; size: string }) {
     <ExternalLink
       href={sponsor.url}
       className={cx(
-        "relative grid place-items-center rounded-[2rem] border-4 border-glint bg-mist px-4 text-center font-display leading-tight font-black text-night transition duration-200 hover:-translate-y-1 hover:border-gold hover:bg-white",
+        "relative grid grid-cols-[minmax(0,1fr)] content-center rounded-[2rem] border-4 border-glint bg-mist px-4 py-2 text-center hyphens-auto font-display leading-tight font-black text-night transition duration-200 hover:-translate-y-1 hover:border-gold hover:bg-white",
         size,
       )}
     >
@@ -121,6 +122,12 @@ export function Sponsors() {
         <h2 id="sponsors-heading" className="font-display text-4xl font-black text-butter sm:text-5xl">
           Our sponsors
         </h2>
+        {tiers.length === 0 && (
+          <>
+            <p className="mt-6 mb-7 text-xl">Our first sponsors will appear here.</p>
+            <ButtonLink href="/sponsor">Sponsor us</ButtonLink>
+          </>
+        )}
         {tiers.map((tier, i) => (
           <div key={tier.name} className="mt-10">
             <h3 id={`sponsors-${i}`} className="font-display text-2xl font-black">

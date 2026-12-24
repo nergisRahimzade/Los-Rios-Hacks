@@ -6,6 +6,7 @@ export function Faq() {
       <h2 id="faq-heading" className="font-display text-5xl font-black">
         FAQ
       </h2>
+      {faqGroups.length === 0 && <p className="mt-6 text-xl text-mist">Coming soon.</p>}
       {faqGroups.map((group) => (
         <div key={group.name} className="mt-8">
           <h3 className="border-b-2 border-dusk pb-2 font-display text-2xl font-black">
