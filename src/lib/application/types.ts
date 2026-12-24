@@ -35,6 +35,6 @@ export type ApplicationService = {
   /** Stores the file. Its name is saved separately, as the answer to the resume question. */
   uploadResume: (email: string, file: File) => Promise<void>;
   removeResume: (email: string) => Promise<void>;
-  /** Checks the saved answers again, then locks them. */
+  /** Checks the saved answers again, keeps only what `cleanAnswers` returns, then locks them. */
   submit: (email: string) => Promise<SubmitResult>;
 };

@@ -1,3 +1,4 @@
+import { readRecord, readText, remove, saveRecord, saveText } from "@/lib/preview-storage";
 import type { AuthResult, AuthService, Session } from "./types";
 
 /**
@@ -21,12 +22,10 @@ const listeners = new Set<() => void>();
 const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
 const normalize = (email: string) => email.trim().toLowerCase();
 
-function readAccounts(): Record<string, Account> {
-  return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) ?? "{}");
-}
+const readAccounts = () => readRecord<Account>(ACCOUNTS_KEY);
 
 function saveAccount(email: string, account: Account) {
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify({ ...readAccounts(), [email]: account }));
+  saveRecord(ACCOUNTS_KEY, { ...readAccounts(), [email]: account });
 }
 
 function findAccount(email: string): Account | undefined {
@@ -52,7 +51,7 @@ function sendCode(email: string, account: Account): AuthResult {
 }
 
 function startSession(email: string): AuthResult {
-  localStorage.setItem(SESSION_KEY, email);
+  saveText(SESSION_KEY, email);
   listeners.forEach((listener) => listener());
   return { status: "signed-in" };
 }
@@ -120,7 +119,7 @@ export const mockAuth: AuthService = {
   },
 
   async signOut() {
-    localStorage.removeItem(SESSION_KEY);
+    remove(SESSION_KEY);
     listeners.forEach((listener) => listener());
   },
 };
@@ -136,5 +135,5 @@ export function subscribeToSession(listener: () => void) {
 
 /** The signed-in email, or null. */
 export function readSessionEmail(): Session["email"] | null {
-  return localStorage.getItem(SESSION_KEY);
+  return readText(SESSION_KEY);
 }

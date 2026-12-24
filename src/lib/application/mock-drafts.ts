@@ -1,4 +1,5 @@
-import { isReady, type Answers } from "@/lib/validation/application";
+import { readRecord, readText, saveRecord, saveText } from "@/lib/preview-storage";
+import { cleanAnswers, isReady, type Answer } from "@/lib/validation/application";
 import { currentPeriod } from "./period";
 import type { ApplicationService } from "./types";
 
@@ -11,16 +12,8 @@ const submittedKey = (email: string) => `preview-submitted:${email}`;
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
 
-function readAnswers(email: string): Answers {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(answersKey(email)) ?? "{}");
-    return saved && typeof saved === "object" ? (saved as Answers) : {};
-  } catch {
-    return {};
-  }
-}
-
-const readSubmittedAt = (email: string) => localStorage.getItem(submittedKey(email));
+const readAnswers = (email: string) => readRecord<Answer>(answersKey(email));
+const readSubmittedAt = (email: string) => readText(submittedKey(email));
 
 export const mockApplications: ApplicationService = {
   async load(email) {
@@ -34,7 +27,7 @@ export const mockApplications: ApplicationService = {
 
   async save(email, changes) {
     if (readSubmittedAt(email)) return "locked";
-    localStorage.setItem(answersKey(email), JSON.stringify({ ...readAnswers(email), ...changes }));
+    saveRecord(answersKey(email), { ...readAnswers(email), ...changes });
     return "saved";
   },
 
@@ -49,9 +42,11 @@ export const mockApplications: ApplicationService = {
     const earlier = readSubmittedAt(email);
     if (earlier) return { status: "submitted", submittedAt: earlier };
     if (currentPeriod() !== "open") return { status: "error", code: "closed" };
-    if (!isReady(readAnswers(email))) return { status: "error", code: "incomplete" };
+    const answers = readAnswers(email);
+    if (!isReady(answers)) return { status: "error", code: "incomplete" };
     const submittedAt = new Date().toISOString();
-    localStorage.setItem(submittedKey(email), submittedAt);
+    saveRecord(answersKey(email), cleanAnswers(answers));
+    saveText(submittedKey(email), submittedAt);
     return { status: "submitted", submittedAt };
   },
 };

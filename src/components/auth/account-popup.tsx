@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { currentPeriod } from "@/lib/application/period";
 import { useSession } from "@/lib/auth";
 import { useAuthFlow } from "./use-auth-flow";
+import { useIsShowing } from "./use-is-showing";
 
 const OpenPopup = createContext<() => void>(() => {});
 
@@ -27,19 +28,21 @@ export function AccountPopupProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [openPage, setOpenPage] = useState<string | null>(null);
-  // A new key starts the flow over after someone signs in.
-  const [visit, setVisit] = useState(0);
+  const session = useSession();
+  const open = openPage === pathname;
+  const isShowing = useIsShowing(open);
 
   return (
     <OpenPopup value={() => setOpenPage(pathname)}>
       {children}
       <AccountPopup
-        key={visit}
-        open={openPage === pathname}
+        // Signing in or out, here or in another tab, starts the screens over.
+        key={session?.email}
+        open={open && !session}
         onClose={() => setOpenPage(null)}
         onSignedIn={() => {
+          if (!isShowing.current) return;
           setOpenPage(null);
-          setVisit(visit + 1);
           router.push("/apply");
         }}
       />

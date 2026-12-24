@@ -8,7 +8,7 @@ import { isEmail } from "@/lib/validation/email";
 export const MIN_PASSWORD_LENGTH = 8;
 
 type FieldName = "email" | "password" | "code";
-type Values = Record<FieldName, string>;
+export type Values = Record<FieldName, string>;
 export type StepError = { field?: FieldName; message: string };
 
 const fields: Record<
@@ -97,7 +97,7 @@ export function StepForm({
     const values: Values = {
       email: read("email").trim() || (defaultEmail ?? ""),
       password: read("password"),
-      code: read("code").replace(/\s/g, ""),
+      code: read("code").replace(/[\s-]/g, ""),
     };
     const focus = (name: FieldName) => (form.elements.namedItem(name) as HTMLElement | null)?.focus();
 

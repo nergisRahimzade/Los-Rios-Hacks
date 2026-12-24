@@ -1,15 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
-import { Panel, SignedInOnly } from "@/components/auth/account-page";
+import { AccountPanels, Panel, SignedInOnly } from "@/components/auth/account-page";
 import { ButtonLink } from "@/components/ui/button";
 import { usePeriod } from "@/lib/application/use-period";
 import { useSession } from "@/lib/auth";
 import { ApplicationForm } from "./application-form";
 import { PeriodMessage, periodTitles } from "./period-message";
 
-/** Tells visitors when they can't apply before asking them to make an account. */
-export function ApplicationPage() {
+function ApplicationScreen() {
   const session = useSession();
   const period = usePeriod();
 
@@ -36,5 +35,14 @@ export function ApplicationPage() {
         <ApplicationForm />
       </Suspense>
     </SignedInOnly>
+  );
+}
+
+/** Tells visitors when they can't apply before asking them to make an account. */
+export function ApplicationPage() {
+  return (
+    <AccountPanels>
+      <ApplicationScreen />
+    </AccountPanels>
   );
 }

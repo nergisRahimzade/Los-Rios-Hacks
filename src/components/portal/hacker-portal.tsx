@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { event } from "../../../content/event";
 import { statusMessages } from "../../../content/portal";
 import { LoadState } from "@/components/apply/load-state";
@@ -12,6 +12,7 @@ import { usePeriod } from "@/lib/application/use-period";
 import type { SavedApplication } from "@/lib/application/types";
 import { useSession } from "@/lib/auth";
 import { dateLabel, dateTimeLabel, daysBetween } from "@/lib/sacramento-time";
+import { useOnShow } from "@/lib/use-on-show";
 import { useToday } from "@/lib/use-today";
 import { isComplete, isStarted, type Answers } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
@@ -78,11 +79,7 @@ function Portal({ email }: { email: string }) {
     }
   }, [email]);
 
-  // Runs on every visit, so a status that changed since last time is up to date.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- load only sets state once the answer arrives
-    void load();
-  }, [load]);
+  useOnShow(load);
 
   if (!application || !currentPeriod) return <LoadState failed={failed} onRetry={load} />;
 
