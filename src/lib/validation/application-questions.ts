@@ -68,6 +68,17 @@ const years = same(
   ),
 );
 
+/** Admins filter by the same list. */
+export const schoolOptions: Option[] = [
+  ...same([
+    ...colleges.map((college) => college.name),
+    "Sacramento State",
+    "Sierra College",
+    "UC Davis",
+  ]),
+  other,
+];
+
 export const steps: Step[] = [
   {
     id: "about-you",
@@ -139,15 +150,7 @@ export const steps: Step[] = [
             kind: "select",
             label: "School",
             hint: "Recent graduates, choose the school you graduated from.",
-            options: [
-              ...same([
-                ...colleges.map((college) => college.name),
-                "Sacramento State",
-                "Sierra College",
-                "UC Davis",
-              ]),
-              other,
-            ],
+            options: schoolOptions,
             required: "Choose your school.",
           },
           {

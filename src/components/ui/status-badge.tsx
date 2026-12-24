@@ -15,6 +15,8 @@ const statuses = {
 
 export type Status = keyof typeof statuses;
 
+export const statusLabel = (status: Status) => statuses[status].label;
+
 type StatusBadgeProps = { status: Status; loading?: boolean };
 
 export function StatusBadge({ status, loading = false }: StatusBadgeProps) {

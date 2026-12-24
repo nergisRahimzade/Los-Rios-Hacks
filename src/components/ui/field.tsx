@@ -174,7 +174,8 @@ export function TextArea({
 type SelectProps = FieldProps &
   Omit<ComponentProps<"select">, "children" | "multiple"> & {
     options: { value: string; label: string }[];
-    placeholder?: string;
+    /** The choice for no answer. Use null when there always is one. */
+    placeholder?: string | null;
   };
 
 export function Select({
@@ -209,7 +210,9 @@ export function Select({
         disabled={disabled || loading}
         className={controlClass(error, cx("appearance-none pr-12", className))}
       >
-        <option value="">{loading ? "Loading…" : placeholder}</option>
+        {(loading || placeholder !== null) && (
+          <option value="">{loading ? "Loading…" : placeholder}</option>
+        )}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
