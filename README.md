@@ -159,9 +159,29 @@ Without a `.env.local` the site still runs, using the browser-only preview servi
 
 To check that a deploy can reach Supabase, open `/api/health`. It answers `{"supabase":"ok"}`.
 
+### Database
+
+The SQL in `supabase/migrations/` builds the tables in order. To apply new migrations to the test project:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <test project ref>
+npx supabase db push
+```
+
+### Admins
+
+Admins come from an approved list in the `admins` table. Everyone else who signs in is a hacker, and the server refuses them on every admin page and endpoint. To add an admin, run this in the Supabase SQL editor (the email in lower case):
+
+```sql
+insert into public.admins (email) values ('name@example.com');
+```
+
+They must sign in with that email, and the email must be verified, before they count as an admin.
+
 Still to add as the tasks land:
 
-- How to build the database (`supabase/migrations`) and load test data (`supabase/seed`) (DA-3, DA-7)
+- How to load test data (`supabase/seed`) (DA-7)
 - How to run the tests (BE-14)
 
 ## Environments
