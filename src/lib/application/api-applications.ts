@@ -1,5 +1,5 @@
-import { apiFetch } from "@/lib/api/client";
-import type { ApplicationService, SaveResult, SavedApplication } from "./types";
+import { ApiError, apiFetch } from "@/lib/api/client";
+import type { ApplicationService, SaveResult, SavedApplication, SubmitResult } from "./types";
 
 /**
  * The application service on the real API (docs/api-contract.md). The `email` arguments come from
@@ -27,6 +27,14 @@ export const apiApplications: ApplicationService = {
   },
 
   async submit() {
-    throw new Error("Submitting arrives with BE-6.");
+    try {
+      return await apiFetch<SubmitResult>("/api/application/submit", { method: "POST" });
+    } catch (error) {
+      // The two answers the form explains. Anything else shows as a failed submit.
+      if (error instanceof ApiError && (error.code === "closed" || error.code === "incomplete")) {
+        return { status: "error", code: error.code };
+      }
+      throw error;
+    }
   },
 };
