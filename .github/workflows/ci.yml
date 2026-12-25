@@ -13,6 +13,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       SUPABASE_SECRET_KEY: sb_secret_ci_canary_must_not_reach_browser
+      RESEND_API_KEY: re_ci_canary_must_not_reach_browser
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
@@ -24,10 +25,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - name: The secret key never reaches the browser
+      - name: Secret keys never reach the browser
         run: |
-          if grep -rl "$SUPABASE_SECRET_KEY" .next/static; then
-            echo "::error::The Supabase secret key is in a file sent to browsers."
+          if grep -rlE "$SUPABASE_SECRET_KEY|$RESEND_API_KEY" .next/static; then
+            echo "::error::A secret key is in a file sent to browsers."
             exit 1
           fi
-          echo "The secret key is not in any browser file."
+          echo "No secret key is in any browser file."
