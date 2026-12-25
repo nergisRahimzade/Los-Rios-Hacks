@@ -43,12 +43,13 @@ One per account, created on the first save.
 | Column | Type | Notes |
 |---|---|---|
 | `application_id` | uuid, primary key | One resume per application |
-| `storage_path` | text | Where the file is in the private `resumes` storage bucket: `{user_id}/resume.pdf` |
-| `size` | integer | Bytes |
+| `storage_path` | text | Where the file is in the private `resumes` storage bucket: `{user_id}/{random id}.pdf`. Each upload gets a new name, so a failed upload never replaces the one in use |
+| `file_name` | text | The name the hacker's file had, for admins to see |
+| `size` | integer | Bytes, up to 5 MB |
 | `uploaded_at` | timestamptz | |
 
 - **Hackers can read:** nothing directly. They open their own file through a link that expires (`GET /api/resume`).
-- The bucket is private, accepts only `application/pdf`, and limits files to 5 MB.
+- The bucket is private, accepts only `application/pdf`, and limits files to 5 MB. It has no storage policies, so no session can list, read or write files: the server does, with the secret key.
 
 ## email_log (BE-8)
 

@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { createClient } from "@/lib/supabase/browser";
 import type { ApplicationService, SaveResult, SavedApplication, SubmitResult } from "./types";
 
 /**
@@ -18,12 +19,24 @@ export const apiApplications: ApplicationService = {
     return result;
   },
 
-  async uploadResume() {
-    throw new Error("Resume upload arrives with BE-7.");
+  async uploadResume(_email, file) {
+    // The file goes straight to storage with a one-time token, since hosts limit request bodies
+    // below 5 MB. The server then checks it (see src/app/api/resume/route.ts).
+    const { path, token } = await apiFetch<{ path: string; token: string }>("/api/resume", {
+      method: "POST",
+    });
+    const { error } = await createClient()
+      .storage.from("resumes")
+      .uploadToSignedUrl(path, token, file, { contentType: "application/pdf" });
+    if (error) throw error;
+    await apiFetch("/api/resume", {
+      method: "PUT",
+      body: JSON.stringify({ path, fileName: file.name }),
+    });
   },
 
   async removeResume() {
-    throw new Error("Resume upload arrives with BE-7.");
+    await apiFetch("/api/resume", { method: "DELETE" });
   },
 
   async submit() {
