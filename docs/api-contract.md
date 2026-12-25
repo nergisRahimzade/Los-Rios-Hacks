@@ -145,15 +145,31 @@ Checks the saved answers again on the server, keeps only `cleanAnswers`, then lo
 
 One PDF per application, up to 5 MB, kept private. The file's name is saved separately as the `resume` answer, by `PATCH /api/application`.
 
+Uploading takes three steps, because hosts limit request bodies below 5 MB (Vercel: 4.5 MB), so the file goes straight to storage instead of through our server. `uploadResume` in `src/lib/application/api-applications.ts` does all three.
+
+### `POST /api/resume`
+
+Starts an upload: a one-time token to upload one new file to the private bucket.
+
+- **Who:** a signed-in hacker, while their application is a draft (an empty draft is created if needed)
+- **Input:** none
+- **Output:** `{ "path": string; "token": string }`
+- **Errors:** 409 `locked`
+- **Next:** the browser uploads the file with `supabase.storage.from("resumes").uploadToSignedUrl(path, token, file)`. The bucket refuses files over 5 MB or not sent as `application/pdf`.
+
+```json
+{ "path": "8f0c…/3b1e….pdf", "token": "eyJhbGciOi…" }
+```
+
 ### `PUT /api/resume`
 
-Uploads the resume, replacing any earlier one.
+Finishes an upload: checks the stored file and makes it the resume, replacing any earlier one.
 
 - **Who:** a signed-in hacker, while their application is a draft
-- **Input:** `multipart/form-data` with one field, `file`
-- **Server checks:** size, and that the file starts like a PDF (it reads the bytes, since anyone can rename a file)
+- **Input:** `{ "path": string; "fileName": string }`. `path` must be one this hacker got from `POST`
+- **Server checks:** size, and that the file starts like a PDF (it reads the bytes, since anyone can rename a file). A file that fails is deleted
 - **Output:** `{ "fileName": string; "size": number }`
-- **Errors:** 400 `invalid-request` (no file), 409 `locked`, 413 `file-too-large`, 415 `not-a-pdf`
+- **Errors:** 400 `invalid-request` (someone else's path, or nothing uploaded), 409 `locked`, 413 `file-too-large`, 415 `not-a-pdf`
 
 ```json
 { "fileName": "ana-lopez-resume.pdf", "size": 182044 }
