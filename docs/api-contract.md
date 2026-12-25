@@ -1,5 +1,198 @@
 # API contract (BE-2)
 
-For each endpoint: method, path, who can call it, inputs, outputs, errors and a sample response.
+Every endpoint the site calls: method, path, who can call it, inputs, outputs, errors and a sample response. The endpoints are Next.js Route Handlers in `src/app/api/`, so they share the site's address and its session cookie.
 
-_Not written yet._
+**Status:** draft from backend, waiting for frontend sign-off. The tables behind it are proposed in [schema.md](schema.md), waiting for DA-2.
+
+## How to read this
+
+- **Types.** Inputs and outputs use the TypeScript types the frontend already has, so the screens don't change when the mocks go:
+  - `SavedApplication`, `SaveResult`, `SubmitResult`, `HackerStatus` in [`src/lib/application/types.ts`](../src/lib/application/types.ts)
+  - `ListQuery`, `ApplicationList`, `DetailPage`, `ApplicationDetail`, `Decision`, `ReleaseResult` in [`src/lib/admin/types.ts`](../src/lib/admin/types.ts)
+  - `Answers` in [`src/lib/validation/application.ts`](../src/lib/validation/application.ts)
+- **The session decides whose data it is.** No endpoint takes a user id or email. The service methods still take `email` (from the mocks); the real adapters ignore it.
+- **Calling it.** Use `apiFetch` from [`src/lib/api/client.ts`](../src/lib/api/client.ts). It sends the cookie, parses JSON and throws an `ApiError` with `status` and `code` for any error answer.
+- **Dates** are ISO 8601 strings in UTC, like `"2027-03-02T18:04:11.000Z"`.
+- **Nothing is cached.** Every answer has `Cache-Control: no-store`.
+
+## Errors
+
+Every error has the same body, built by `apiError` in [`src/lib/api/errors.ts`](../src/lib/api/errors.ts):
+
+```json
+{ "error": { "code": "not-signed-in", "message": "Sign in to continue." } }
+```
+
+Screens choose what to show from `code`. `message` is for logs, not for hackers.
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `invalid-request` | The body or query is malformed (a bug in the caller) |
+| 401 | `not-signed-in` | No session, or it expired |
+| 403 | `forbidden` | Signed in but not allowed, for example a hacker calling an admin endpoint |
+| 403 | `closed` | Applications are not open yet, or have closed |
+| 404 | `not-found` | Nothing there, or nothing this account may see. Others' data answers 404, never 403, so ids can't be probed |
+| 409 | `locked` | The application is already submitted |
+| 413 | `file-too-large` | The resume is over 5 MB |
+| 415 | `not-a-pdf` | The resume isn't a PDF |
+| 422 | `incomplete` | Answers are missing or break a rule. `fields` maps question id to the message |
+| 429 | `rate-limited` | Too many requests (BE-13) |
+| 500 | `server-error` | Something broke on our side |
+
+Any endpoint can answer 401, 429 or 500, so they are not repeated below.
+
+---
+
+## Accounts (BE-3, BE-4)
+
+Sign-up, sign-in, email codes, password reset and Google sign-in go **straight to Supabase Auth** through `src/lib/supabase/browser.ts`. They are not our endpoints. The real `AuthService` in `src/lib/auth/` keeps the same shape as the mock, so the screens don't change.
+
+| Screen action | Supabase call |
+|---|---|
+| Sign up | `auth.signUp`, which emails a 6-digit code |
+| Verify email | `auth.verifyOtp({ type: "email" })` |
+| Send a new code | `auth.resend({ type: "signup" })` |
+| Sign in | `auth.signInWithPassword` |
+| Continue with Google | `auth.signInWithOAuth({ provider: "google" })`, which leaves the site and comes back to `/auth/callback` |
+| Forgot password | `auth.resetPasswordForEmail`, which emails a 6-digit code |
+| Set a new password | `auth.verifyOtp({ type: "recovery" })`, then `auth.updateUser({ password })` |
+| Sign out | `auth.signOut` |
+
+### `GET /auth/callback`
+
+Where Google sign-in returns. Not called by our code: the browser lands here.
+
+- **Query:** `code` (from Supabase), optional `next` (a path on this site, default `/apply`)
+- **Does:** swaps `code` for a session cookie, then redirects to `next`
+- **On failure:** redirects to `/sign-in?error=callback`
+
+### `GET /api/me`
+
+Who is signed in, and whether they're an admin. Use it to show or hide the admin link. The admin endpoints check again on their own, so hiding the link is not the protection.
+
+- **Who:** anyone signed in
+- **Output:** `{ email: string; role: "hacker" | "admin" }`
+
+```json
+{ "email": "ana.lopez@example.com", "role": "hacker" }
+```
+
+---
+
+## Application (BE-5, BE-6)
+
+Each account has exactly one application. It's created on the first save.
+
+### `GET /api/application`
+
+Loads the signed-in hacker's application. A new account gets an empty draft.
+
+- **Who:** a signed-in hacker, for their own application
+- **Output:** `SavedApplication`
+- **Note:** `status` is what the hacker may know. It says `"in_review"` until decisions are released, even when an admin has already decided.
+
+```json
+{
+  "answers": { "email": "ana.lopez@example.com", "firstName": "Ana", "school": "American River College" },
+  "submittedAt": null,
+  "status": "draft"
+}
+```
+
+### `PATCH /api/application`
+
+Saves the answers that changed. Answers not named are kept, so two open tabs don't undo each other's work.
+
+- **Who:** a signed-in hacker, for their own draft
+- **Input:** `{ "changes": Answers }`. Each key is a question id from `application-questions.ts`; each value is a string, or a list of strings for a checklist. An empty string clears an answer.
+- **Output:** `{ "result": SaveResult }`. `"locked"` means it was already submitted and nothing changed.
+- **Errors:** 400 `invalid-request` for an unknown question id, a wrong type or an answer over the size limit
+
+Drafts are **not** checked against the rules: half-finished answers are allowed until submit.
+
+```json
+{ "result": "saved" }
+```
+
+### `POST /api/application/submit`
+
+Checks the saved answers again on the server, keeps only `cleanAnswers`, then locks them.
+
+- **Who:** a signed-in hacker, for their own draft
+- **Input:** none. It submits what's saved, so save first.
+- **Server checks:** every required answer and rule from the shared rules file, eligibility (18 or older; a current student, or graduated in April 2025 or later) and the application dates (`content/event.ts`)
+- **Output:** `200` and `SubmitResult` with `status: "submitted"`. Submitting twice answers 200 with the first `submittedAt`.
+- **Errors:** 403 `closed`; 422 `incomplete` with `fields`
+- **After:** sends the confirmation email (BE-8)
+
+```json
+{ "status": "submitted", "submittedAt": "2027-03-02T18:04:11.000Z" }
+```
+
+```json
+{
+  "error": {
+    "code": "incomplete",
+    "message": "Some answers are missing or need a fix.",
+    "fields": { "whyAttend": "Tell us why you want to come." }
+  }
+}
+```
+
+---
+
+## Resume (BE-7)
+
+One PDF per application, up to 5 MB, kept private. The file's name is saved separately as the `resume` answer, by `PATCH /api/application`.
+
+### `PUT /api/resume`
+
+Uploads the resume, replacing any earlier one.
+
+- **Who:** a signed-in hacker, while their application is a draft
+- **Input:** `multipart/form-data` with one field, `file`
+- **Server checks:** size, and that the file starts like a PDF (it reads the bytes, since anyone can rename a file)
+- **Output:** `{ "fileName": string; "size": number }`
+- **Errors:** 400 `invalid-request` (no file), 409 `locked`, 413 `file-too-large`, 415 `not-a-pdf`
+
+```json
+{ "fileName": "ana-lopez-resume.pdf", "size": 182044 }
+```
+
+### `DELETE /api/resume`
+
+Removes the resume.
+
+- **Who:** a signed-in hacker, while their application is a draft
+- **Output:** `204`, no body. Answers 204 even if there was none.
+- **Errors:** 409 `locked`
+
+### `GET /api/resume`
+
+A link to the hacker's own resume that works for 10 minutes.
+
+- **Who:** a signed-in hacker, for their own resume
+- **Output:** `{ "url": string; "expiresAt": string }`
+- **Errors:** 404 `not-found` when there is none
+
+```json
+{ "url": "https://…supabase.co/storage/v1/object/sign/resumes/…?token=…", "expiresAt": "2027-03-02T18:14:11.000Z" }
+```
+
+---
+
+## Admin (week 2: BE-9 to BE-12)
+
+Every endpoint under `/api/admin/` checks the admin role on the server first and answers 403 `forbidden` to anyone else. Answers never include sensitive answers (`reviewAnswers`, DA-9). The shapes match `AdminService` in `src/lib/admin/types.ts`; the frontend keeps using the mock until these land.
+
+| Method and path | Input | Output | Task |
+|---|---|---|---|
+| `GET /api/admin/applications` | `ListQuery` as query: `search`, `status`, `school`, `sort`, `page` | `ApplicationList` (20 a page) | BE-9 |
+| `GET /api/admin/applications/{id}` | The same query, for previous and next | `DetailPage`; 404 if none | BE-10 |
+| `PUT /api/admin/applications/{id}/scores` | `{ "scores": Record<criterionId, 1–5> }` | `ApplicationDetail` | BE-10 |
+| `POST /api/admin/applications/{id}/notes` | `{ "text": string }` | `ApplicationDetail` | BE-10 |
+| `POST /api/admin/decisions` | `{ "ids": string[]; "decision": Decision \| null }` | `{ "changed": ApplicationDetail[] }`. All or none | BE-10 |
+| `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
+| `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
+
+Every score, note and decision records who made it and when (BE-10).
