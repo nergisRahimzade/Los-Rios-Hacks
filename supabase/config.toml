@@ -1,0 +1,36 @@
+# Supabase CLI settings for a local Supabase (`npx supabase start`). Hosted projects take the same
+# auth settings from their dashboard: docs/auth-setup.md lists them.
+project_id = "los-rios-hacks"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+enable_signup = true
+# Matches MIN_PASSWORD_LENGTH in src/components/auth/step-form.tsx.
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# A new account must enter the emailed code before it can sign in.
+enable_confirmations = true
+otp_length = 6
+# 10 minutes, as the emails say.
+otp_expiry = 600
+# At most one code a minute per address.
+max_frequency = "60s"
+
+[auth.email.template.confirmation]
+subject = "Your Los Rios Hacks code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Los Rios Hacks password"
+content_path = "./supabase/templates/recovery.html"
+
+# Locally, emails are caught by the CLI's mail viewer instead of being sent, so Resend's 100 a day
+# isn't used up by testing. Hosted projects send through Resend: see docs/auth-setup.md.
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

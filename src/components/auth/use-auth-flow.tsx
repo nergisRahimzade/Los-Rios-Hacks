@@ -147,7 +147,7 @@ export function useAuthFlow(firstStep: AuthStep, onSignedIn: () => void) {
       {...waitingFor("resend")}
       onClick={() =>
         run("resend", async () => {
-          const result = await auth.resendCode(email);
+          const result = await auth.resendCode(email, step === "new-password" ? "reset" : "verify");
           if (result.status !== "code-sent") throw new Error("No code sent");
           setFlow({ ...flow, previewCode: result.previewCode });
           setCodesSent(codesSent + 1);

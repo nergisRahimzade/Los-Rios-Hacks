@@ -40,6 +40,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 ├── content/                  # Home page content files: tracks, FAQ, schedule, organizers, sponsors (DA-5, DA-6)
 ├── docs/                     # Design documents agreed between the teams
 │   ├── api-contract.md       #   Endpoints, inputs, outputs, errors (BE-2)
+│   ├── auth-setup.md         #   Supabase sign-in, Google and Resend settings (BE-3)
 │   ├── application-questions.md  # Approved question list (DA-1)
 │   ├── schema.md             #   Database tables (DA-2)
 │   ├── scoring-rubric.md     #   Reviewer criteria (DA-8)
@@ -91,6 +92,8 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   └── rate-limit/       # Request limits for sign-up, sign-in, submit and upload (BE-13)
 │   └── types/                # Shared TypeScript types
 ├── supabase/
+│   ├── config.toml           # Local Supabase settings (BE-3)
+│   ├── templates/            # Sign-up and password reset code emails (BE-3)
 │   ├── migrations/           # SQL that builds the schema from scratch with one command (DA-3)
 │   └── seed/                 # 100 fake applications for testing (DA-7)
 └── tests/

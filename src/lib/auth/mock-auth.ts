@@ -110,7 +110,7 @@ export const mockAuth: AuthService = {
   },
 
   async requestPasswordReset(rawEmail) {
-    return mockAuth.resendCode(rawEmail);
+    return mockAuth.resendCode(rawEmail, "reset");
   },
 
   async resetPassword(rawEmail, code, password) {
