@@ -45,6 +45,11 @@ begin
   if jsonb_typeof(changes) is distinct from 'object' then
     raise exception 'changes must be an object' using errcode = '22023';
   end if;
+  -- Hackers can call this directly with their session, skipping the API's shape check, so the size
+  -- limit lives here too. A full application is well under 50 kB.
+  if octet_length(changes::text) > 100000 then
+    raise exception 'changes are too large' using errcode = '22023';
+  end if;
 
   insert into public.applications (user_id) values (me) on conflict (user_id) do nothing;
 
@@ -57,6 +62,10 @@ begin
     ),
     updated_at = now()
   where user_id = me and status = 'draft';
+
+  if found and (select octet_length(answers::text) from public.applications where user_id = me) > 200000 then
+    raise exception 'the application is too large' using errcode = '22023';
+  end if;
 
   return case when found then 'saved' else 'locked' end;
 end;
