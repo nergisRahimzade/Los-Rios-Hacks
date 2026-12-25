@@ -136,17 +136,47 @@ npm install      # install dependencies
 npm run dev      # start the site at http://localhost:3000
 npm run build    # build for production
 npm run lint     # check the code with ESLint
+npm run typecheck  # check the TypeScript types
 ```
+
+### Environment variables
+
+Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase project's values (Supabase: Project Settings > API Keys). `.env.local` is never committed.
+
+| Variable | Where it runs | What it is |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Browser and server | The Supabase project's address |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server | The public key (`sb_publishable_...`). Row level security limits what it can do |
+| `SUPABASE_SECRET_KEY` | Server only | The secret key (`sb_secret_...`). It skips row level security, so only `src/lib/supabase/admin.ts` reads it |
+| `NEXT_PUBLIC_SITE_URL` | Browser and server | Where this copy of the site runs. Email links and Google sign-in return here |
+
+Without a `.env.local` the site still runs, using the browser-only preview services. That keeps frontend work possible without a Supabase project.
+
+To check that a deploy can reach Supabase, open `/api/health`. It answers `{"supabase":"ok"}`.
 
 Still to add as the tasks land:
 
-- Which environment variables to copy into `.env.local`: Supabase URL and keys, Resend API key (BE-1)
 - How to build the database (`supabase/migrations`) and load test data (`supabase/seed`) (DA-3, DA-7)
 - How to run the tests (BE-14)
 
 ## Environments
 
-| Environment | Deploys from | Used for |
-|---|---|---|
-| Test | Every merge to `main` | Preview and testing |
-| Production | To be set in BE-15 | The live site |
+There are two Supabase projects, **test** and **production**, so testing never touches real applications. Each deploy gets the values of one of them.
+
+| Environment | Deploys from | Supabase project | Used for |
+|---|---|---|---|
+| Test | Every merge to `main` | Test | Preview and testing |
+| Production | To be set in BE-15 | Production | The live site |
+
+### Setting up the host (Vercel)
+
+1. Import the GitHub repository into Vercel.
+2. In **Settings > Git**, set the production branch to `production` (it is created in BE-15). Every merge to `main` then makes a preview deploy at a fixed address ending in `-git-main-...vercel.app`: that is the test environment.
+3. In **Settings > Environment Variables**, add the four variables above twice: once for **Preview** with the test project's values, and once for **Production** with the production project's values. Set `SUPABASE_SECRET_KEY` as **Sensitive**.
+4. Open `/api/health` on the `main` preview and check that it says `ok`.
+
+### Keeping the secret key secret
+
+- Only `src/lib/supabase/admin.ts` reads `SUPABASE_SECRET_KEY`, and it starts with `import "server-only"`. If a Client Component imports it, the build fails.
+- The secret key never has the `NEXT_PUBLIC_` prefix, so Next.js never copies it into browser code.
+- CI builds with a made-up secret key and fails if that value appears in any file sent to browsers (`.github/workflows/ci.yml`).
