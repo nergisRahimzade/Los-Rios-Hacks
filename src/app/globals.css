@@ -28,6 +28,19 @@
   --color-bark: #7d5546;
   --color-stone: #918ea6;
 
+  /* River style rules: the hero, the menu, and every section restyled after them. The canvas uses
+     the same colors, from src/lib/river/colors.ts. */
+  --color-navy: #262c66;
+  --color-deep-water: #365ca6;
+  --color-mid-water: #568cc8;
+  --color-pale-water: #a3cfe3;
+  --color-foam: #dcf0f6;
+  --color-sun: #efc67c;
+  --color-sun-shade: #dca765;
+  --color-cream: #fff6e6;
+  --color-letter: #fbe9c0;
+  --color-shade: rgb(34 38 92 / 0.42);
+
   /* Error text and borders. Coral is too light to read on mist. */
   --color-ember: #a83440;
 }
@@ -35,6 +48,21 @@
 @theme inline {
   --font-display: var(--font-elsie), Georgia, serif;
   --font-body: var(--font-garamond), Georgia, serif;
+  --font-river: var(--font-caprasimo), Georgia, serif;
+}
+
+/* Phones, and tablets held upright. They get their own arrangement of the hero. */
+@custom-variant tall {
+  @media (max-width: 639px), (max-aspect-ratio: 1/1) {
+    @slot;
+  }
+}
+
+/* Screens where all the links fit on the hero's river. The others show the word Menu there. */
+@custom-variant long-river {
+  @media (min-width: 64rem) and (min-aspect-ratio: 1001/1000) {
+    @slot;
+  }
 }
 
 /* The sticky navbar covers 6rem. This keeps links clear of it when the keyboard moves to them. */
@@ -68,6 +96,146 @@ body {
   box-shadow: 0 0 0 3px var(--color-night);
 }
 
+/* Turns sunlit gold when someone reaches for it, sweeping in from the left the way the river flows. */
+@utility sunlit {
+  background-image: linear-gradient(var(--color-sun), var(--color-sun));
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  transition: background-size 0.2s ease-out;
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 100%;
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--color-sun-shade), var(--color-sun-shade));
+  }
+}
+
+/* A link whose word floats on a river. */
+@utility river-word {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* The canvas draws these links, and the rings around them. */
+.river-word.text-transparent:focus-visible,
+.river-droplet:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/*
+ * The hero's stage fills the first screen. It can be up to 1.25 times as wide as its picture, or 1.4
+ * times on tall screens, because the land and rivers stretch that far. Sizes inside it use cqh, so
+ * they follow the picture. The backgrounds show until the canvas has drawn.
+ */
+.river-stage {
+  position: relative;
+  container-type: size;
+  height: clamp(45vw, 100svh, 56.25vw);
+  overflow: hidden;
+  background: #9fb097 url("/images/hero/wide-dry.webp") 0 0 / 100% 100%;
+
+  @variant motion-reduce {
+    background-image: url("/images/hero/wide-full.webp");
+  }
+
+  &[data-river="full"] {
+    background-image: url("/images/hero/wide-full.webp");
+  }
+
+  @variant tall {
+    height: clamp(121.5vw, 100svh, 175vw);
+    background-image: url("/images/hero/tall-dry.webp");
+
+    @variant motion-reduce {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+
+    &[data-river="full"] {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+  }
+}
+
+/* Where the words roughly are, until the canvas knows exactly. */
+.river-links {
+  position: absolute;
+  inset: 3% 1% auto 18%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.river-sign {
+  position: absolute;
+  top: 8.9cqh;
+  left: 74.5%;
+  width: 59.3cqh;
+  translate: -50%;
+
+  @variant tall {
+    top: 24.1cqh;
+    left: 65.3%;
+    width: 39.5cqh;
+  }
+}
+
+.river-date {
+  position: absolute;
+  top: 52.4cqh;
+  left: 77.2%;
+  translate: -50%;
+  rotate: -1deg;
+  padding: 0.4cqh 2.6cqh 0.7cqh;
+  background: var(--color-cream);
+  box-shadow: 0.6cqh 0.7cqh 0 var(--color-shade);
+  color: var(--color-navy);
+  font-family: var(--font-body);
+  font-size: clamp(2.7cqh, 1rem, 4cqh);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+
+  @variant tall {
+    top: 52.4cqh;
+    left: 65%;
+    font-size: clamp(2.7cqh, 1rem, 3.1cqh);
+  }
+}
+
+.river-school {
+  font-size: clamp(0.72em, 0.8rem, 0.9em);
+
+  @variant tall {
+    font-size: 0.82em;
+  }
+}
+
+/* Without scripts nothing is drawn, so the words show on the full river. */
+@media (scripting: none) {
+  .river-stage {
+    background-image: url("/images/hero/wide-full.webp");
+
+    @variant tall {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+  }
+
+  .river-links {
+    background: var(--color-deep-water);
+  }
+
+  .river-word {
+    color: var(--color-foam) !important;
+  }
+}
+
 /* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
 @utility halftone {
   position: relative;
@@ -85,27 +253,6 @@ body {
   }
 }
 
-/* Light moving along the navbar river. */
-.river-glint {
-  fill: none;
-  stroke: var(--color-mist);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 50 210 18 322;
-  animation: river-flow 14s linear infinite;
-}
-
-.river-glint-slow {
-  stroke-dasharray: 30 270 80 220;
-  animation-duration: 22s;
-}
-
-@keyframes river-flow {
-  from {
-    stroke-dashoffset: 600;
-  }
-}
-
 /* Light moving down a river. Each path is measured as 100 units long. */
 .river-current {
   fill: none;
@@ -119,16 +266,6 @@ body {
 @keyframes river-current {
   from {
     stroke-dashoffset: 50;
-  }
-}
-
-.hero-float {
-  animation: hero-float 2.8s ease-in-out infinite alternate;
-}
-
-@keyframes hero-float {
-  to {
-    translate: 0 -10px;
   }
 }
 

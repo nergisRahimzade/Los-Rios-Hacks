@@ -22,7 +22,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 | Hacker portal | `/portal` | Signed-in hackers | Their own application and its status |
 | Admin | `/admin` | Admins only | Every submitted application, filters, scores, decisions |
 
-**Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages.
+**Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages. On the home page these links float on the upper river of the hero. Once that scrolls away, and on every other page, they float on a slim river at the top. Narrow screens show the word Menu, which opens the full list.
 
 ## Tech stack
 
@@ -50,6 +50,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 ├── public/
 │   ├── docs/                 # Sponsorship packet PDF (FE-10)
 │   └── images/
+│       ├── hero/             # Scenery of the home page hero: wide for computers, tall for phones
 │       ├── organizers/       # Organizer photos (FE-9)
 │       └── sponsors/         # Sponsor logos (FE-6)
 ├── src/
@@ -88,6 +89,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   ├── email/            # Resend sender (BE-8)
 │   │   │   └── templates/    #   Confirmation and decision emails
 │   │   ├── validation/       # One rules file used by both the form and the API, plus option lists (DA-4)
+│   │   ├── river/            # Draws the hero: rivers, floating words, droplets and the opening
 │   │   └── rate-limit/       # Request limits for sign-up, sign-in, submit and upload (BE-13)
 │   └── types/                # Shared TypeScript types
 ├── supabase/
