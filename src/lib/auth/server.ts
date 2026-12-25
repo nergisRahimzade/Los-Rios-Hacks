@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { apiError } from "@/lib/api/errors";
 import { createClient } from "@/lib/supabase/server";
+import type { Role } from "./types";
 
 export type CurrentUser = { id: string; email: string };
 
@@ -31,4 +32,34 @@ export async function requireUser(): Promise<Signed | Refused> {
   const user = await getCurrentUser(supabase);
   if (!user) return { response: apiError(401, "not-signed-in", "Sign in to continue.") };
   return { user, supabase };
+}
+
+/**
+ * Whether the signed-in user is on the approved admin list. The database decides, with
+ * `public.is_admin()` (supabase/migrations/..._admins.sql), so the list never leaves it.
+ */
+export async function getRole(supabase: SupabaseClient): Promise<Role> {
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) throw new Error(`Could not check the admin role: ${error.message}`);
+  return data === true ? "admin" : "hacker";
+}
+
+/**
+ * For every Route Handler under /api/admin. Like `requireUser`, but also answers 403 to anyone who
+ * isn't an admin. Hiding the admin link is not enough: this is the check.
+ *
+ *   const { user, supabase, response } = await requireAdmin();
+ *   if (response) return response;
+ */
+export async function requireAdmin(): Promise<Signed | Refused> {
+  const signed = await requireUser();
+  if (signed.response) return signed;
+  try {
+    if ((await getRole(signed.supabase)) !== "admin") {
+      return { response: apiError(403, "forbidden", "Only admins can do this.") };
+    }
+  } catch {
+    return { response: apiError(500, "server-error", "Could not check the admin role.") };
+  }
+  return signed;
 }

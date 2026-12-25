@@ -13,6 +13,12 @@ export type AuthResult =
 
 export type Session = { email: string };
 
+/** Admins come from an approved list (BE-4). Everyone else who signs in is a hacker. */
+export type Role = "hacker" | "admin";
+
+/** What GET /api/me answers. */
+export type Me = { email: string; role: Role };
+
 /** Which code to send again: the one that checks a new email, or the one that resets a password. */
 export type CodePurpose = "verify" | "reset";
 
