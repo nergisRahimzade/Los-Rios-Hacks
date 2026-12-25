@@ -41,6 +41,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 ├── docs/                     # Design documents agreed between the teams
 │   ├── api-contract.md       #   Endpoints, inputs, outputs, errors (BE-2)
 │   ├── auth-setup.md         #   Supabase sign-in, Google and Resend settings (BE-3)
+│   ├── email-setup.md        #   Resend domain, keys and the daily limit (BE-8)
 │   ├── application-questions.md  # Approved question list (DA-1)
 │   ├── schema.md             #   Database tables (DA-2)
 │   ├── scoring-rubric.md     #   Reviewer criteria (DA-8)
@@ -144,7 +145,7 @@ npm run typecheck  # check the TypeScript types
 
 ### Environment variables
 
-Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase project's values (Supabase: Project Settings > API Keys). `.env.local` is never committed.
+Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase project's and Resend's values (Supabase: Project Settings > API Keys). `.env.local` is never committed.
 
 | Variable | Where it runs | What it is |
 |---|---|---|
@@ -152,6 +153,8 @@ Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase pr
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server | The public key (`sb_publishable_...`). Row level security limits what it can do |
 | `SUPABASE_SECRET_KEY` | Server only | The secret key (`sb_secret_...`). It skips row level security, so only `src/lib/supabase/admin.ts` reads it |
 | `NEXT_PUBLIC_SITE_URL` | Browser and server | Where this copy of the site runs. Email links and Google sign-in return here |
+| `RESEND_API_KEY` | Server only | Resend key with sending access only (see [docs/email-setup.md](docs/email-setup.md)) |
+| `EMAIL_FROM` | Server only | The sender, on our verified domain |
 
 Without a `.env.local` the site still runs, using the browser-only preview services. That keeps frontend work possible without a Supabase project.
 
@@ -195,7 +198,7 @@ There are two Supabase projects, **test** and **production**, so testing never t
 
 1. Import the GitHub repository into Vercel.
 2. In **Settings > Git**, set the production branch to `production` (it is created in BE-15). Every merge to `main` then makes a preview deploy at a fixed address ending in `-git-main-...vercel.app`: that is the test environment.
-3. In **Settings > Environment Variables**, add the four variables above twice: once for **Preview** with the test project's values, and once for **Production** with the production project's values. Set `SUPABASE_SECRET_KEY` as **Sensitive**.
+3. In **Settings > Environment Variables**, add the variables above twice: once for **Preview** with the test project's values, and once for **Production** with the production project's values. Set `SUPABASE_SECRET_KEY` and `RESEND_API_KEY` as **Sensitive**.
 4. Open `/api/health` on the `main` preview and check that it says `ok`.
 
 ### Keeping the secret key secret

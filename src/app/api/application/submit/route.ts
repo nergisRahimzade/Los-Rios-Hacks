@@ -1,12 +1,16 @@
+import { after } from "next/server";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { currentPeriod } from "@/lib/application/period";
 import type { StoredStatus } from "@/lib/application/server";
 import type { SubmitResult } from "@/lib/application/types";
 import { requireUser } from "@/lib/auth/server";
+import { sendOnce } from "@/lib/email/send-once";
+import { confirmationEmail } from "@/lib/email/templates/confirmation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { cleanAnswers, findAllErrors, type Answers } from "@/lib/validation/application";
+import { cleanAnswers, findAllErrors, textOf, type Answers } from "@/lib/validation/application";
 
 type Row = {
+  id: string;
   answers: Answers;
   status: StoredStatus;
   submitted_at: string | null;
@@ -23,7 +27,7 @@ const submitted = (at: string) =>
  * POST /api/application/submit (BE-6). Checks the saved answers again on the server, with the same
  * rules file the form uses, then locks them. The browser's own checks don't count: anyone can skip
  * them. Eligibility is part of those rules: being 18 or older, and being a current student or a
- * graduate since April 2025.
+ * graduate since April 2025. Then it emails a confirmation (BE-8).
  */
 export async function POST() {
   const { user, supabase, response } = await requireUser();
@@ -32,7 +36,7 @@ export async function POST() {
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     const { data: row, error } = await supabase
       .from("applications")
-      .select("answers, status, submitted_at, updated_at")
+      .select("id, answers, status, submitted_at, updated_at")
       .eq("user_id", user.id)
       .maybeSingle<Row>();
     if (error) return apiError(500, "server-error", "Could not load the application.");
@@ -59,7 +63,13 @@ export async function POST() {
       },
     );
     if (submitError) return apiError(500, "server-error", "Could not submit the application.");
-    if (typeof submittedAt === "string") return submitted(submittedAt);
+    if (typeof submittedAt === "string") {
+      // After the answer is sent, so a slow email never holds up the hacker. To the account's own
+      // (checked) email. If it fails, email_log keeps it waiting for a later batch.
+      const firstName = textOf(row.answers, "firstName").trim();
+      after(() => sendOnce(row.id, "confirmation", user.email, confirmationEmail(firstName)));
+      return submitted(submittedAt);
+    }
     // Null: the draft changed after it was checked. Check the newer answers.
   }
   return apiError(500, "server-error", "The application kept changing. Try again.");
