@@ -53,16 +53,14 @@ function Underwater() {
           />
         ))}
       </svg>
-      {/* The surface, seen as you sink below it */}
+      {/* The water of the section above. It gets darker further down. */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         className="absolute inset-x-0 -top-px -z-10 h-20 w-full sm:h-28"
       >
-        <path className="fill-river" d="M0 0H1440V84C1260 120 1080 60 900 84C700 110 520 62 340 88C200 106 90 96 0 78Z" />
-        <path className="fill-glint" d="M0 0H1440V56C1260 92 1080 32 900 56C700 82 520 34 340 60C200 78 90 68 0 50Z" />
-        <path className="fill-night" d="M0 0H1440V38C1260 74 1080 14 900 38C700 64 520 16 340 42C200 60 90 50 0 32Z" />
+        <path className="fill-deep-water" d="M0 0H1440V62C1260 98 1080 38 900 62C700 88 520 40 340 66C200 84 90 74 0 56Z" />
       </svg>
       <svg
         aria-hidden="true"
