@@ -1974,20 +1974,712 @@ main section.falcon-track {
   animation-play-state: paused;
 }
 
-/* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
-@utility halftone {
+/*
+ * Meet the Organizers: the river's end. --unit is one unit of the picture, which is 1920 wide, or 780 in tall windows.
+ * src/lib/meadow/layout.ts and the pictures in public/images/meadow use the same units.
+ */
+.river-end {
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 1920 / 2260;
+  overflow: clip;
+  color: var(--color-navy);
+  font-weight: 500;
 
-  &::before {
+  @variant tall {
+    aspect-ratio: 780 / 2930;
+  }
+
+  & > * {
+    --unit: calc(100cqw / 1920);
+
+    @variant tall {
+      --unit: calc(100cqw / 780);
+    }
+  }
+}
+
+.meadow-river {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-deep-water);
+
+  & img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  & canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  &:not([data-drawn]) canvas,
+  &[data-drawn] .meadow-current {
+    visibility: hidden;
+  }
+}
+
+.organizers-title {
+  position: absolute;
+  top: calc(222 * var(--unit));
+  left: 50%;
+  display: flex;
+  gap: calc(30 * var(--unit));
+  align-items: center;
+  translate: -50%;
+
+  & svg {
+    width: calc(74 * var(--unit));
+    fill: #d9836f;
+  }
+
+  & h2 {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+    padding: calc(16 * var(--unit)) calc(54 * var(--unit)) calc(18 * var(--unit));
+    color: var(--color-letter);
+    font-size: calc(92 * var(--unit));
+
+    @variant tall {
+      flex-direction: column;
+      padding-inline: calc(34 * var(--unit));
+      font-size: calc(74 * var(--unit));
+    }
+  }
+
+  /* The board, with a gold edge around it and its shadow on the sky */
+  & h2::before,
+  & h2::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 7px 7px;
-    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.3), transparent 65%);
-    pointer-events: none;
+    background: var(--color-navy);
+    clip-path: polygon(0.8% 10%, 98.6% 4%, 99.2% 91%, 1.8% 95%);
+  }
+
+  & h2::before {
+    background: var(--color-sun);
+    clip-path: polygon(0 4%, 99.2% -3%, 100% 97%, 1.1% 102%);
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+  }
+
+  & .cut-out-title:first-child {
+    @variant tall {
+      font-size: 0.8em;
+    }
+
+    & span:first-child {
+      background: var(--color-cream);
+    }
+  }
+
+  & .cut-out-title span:first-child {
+    color: var(--color-navy);
+  }
+}
+
+.organizers-soon {
+  position: absolute;
+  top: calc(560 * var(--unit));
+  left: 50%;
+  padding: 0.6em 1.4em;
+  background: var(--color-cream);
+  clip-path: polygon(0 6%, 100% 0, 98.6% 95%, 1.4% 100%);
+  font-size: max(1.25rem, calc(46 * var(--unit)));
+  white-space: nowrap;
+  translate: -50%;
+}
+
+/* The names on the left, or below the card in tall windows. --gap is the way from one name to the next. */
+.reel-place {
+  --gap: calc(112 * var(--unit));
+  position: absolute;
+  top: calc(492 * var(--unit));
+  left: calc(250 * var(--unit));
+  width: calc(740 * var(--unit));
+  height: calc(5 * var(--gap));
+
+  @variant tall {
+    --gap: calc(96 * var(--unit));
+    top: calc(1196 * var(--unit));
+    left: calc(40 * var(--unit));
+    width: calc(700 * var(--unit));
+  }
+}
+
+.reel {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+
+  &[role] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  &[data-dragged] {
+    cursor: grabbing;
+  }
+}
+
+.reel-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.reel-name {
+  position: absolute;
+  inset-inline: calc(44 * var(--unit));
+  top: calc(50% - var(--gap) / 2);
+  height: var(--gap);
+  padding-inline: calc(26 * var(--unit));
+  transform-origin: 0 50%;
+  font-size: min(max(1.05rem, 46 * var(--unit)), 60 * var(--unit));
+
+  & > div {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    font-size: calc(1em * var(--fit));
+    white-space: nowrap;
+  }
+
+  & > [data-stacked] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  & span {
+    line-height: 1.3;
+  }
+}
+
+.reel-role {
+  flex-shrink: 0;
+  font-size: min(max(0.95rem, 0.76em), 1em);
+}
+
+.reel-board {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 62 * var(--unit));
+  height: calc(124 * var(--unit));
+  pointer-events: none;
+
+  @variant tall {
+    top: calc(50% - 56 * var(--unit));
+    height: calc(112 * var(--unit));
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(0 7%, 100% 0, 98.9% 95%, 1.3% 100%);
+  }
+
+  &::before {
+    background: rgb(76 44 92 / 0.26);
+    translate: calc(12 * var(--unit)) calc(15 * var(--unit));
+  }
+}
+
+.reel:focus-visible .reel-board::after {
+  background: var(--color-cream);
+}
+
+.reel-board-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-navy);
+  clip-path: polygon(1% 12.5%, 98.9% 6%, 98% 89%, 2.1% 93.5%);
+  color: var(--color-cream);
+
+  & .reel-name {
+    inset: 0 calc(26 * var(--unit));
+    height: 100%;
+    font-size: min(max(1.1rem, 50 * var(--unit)), 58 * var(--unit));
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+
+    & span {
+      rotate: none;
+      translate: none;
+    }
+
+    & span:first-child {
+      rotate: -4deg;
+      margin-right: 0.05em;
+      box-shadow: none;
+      color: var(--color-navy);
+    }
+  }
+}
+
+.reel-arrow {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  min-width: 2.75rem;
+  height: max(2.75rem, calc(56 * var(--unit)));
+  place-items: center;
+  cursor: pointer;
+  translate: -50%;
+
+  & svg {
+    width: max(1.4rem, calc(52 * var(--unit)));
+    fill: #b95f58;
+    transition: fill 0.15s;
+  }
+
+  &:is(:hover, :focus-visible) svg {
+    fill: var(--color-navy);
+  }
+}
+
+.reel-up {
+  bottom: 100%;
+}
+
+.reel-down {
+  top: 100%;
+}
+
+/* The person in the middle. They rise from behind their name plate, over the top of the card. */
+.organizer-card {
+  position: absolute;
+  top: calc(486 * var(--unit));
+  left: calc(1056 * var(--unit));
+  display: flex;
+  width: calc(560 * var(--unit));
+  min-height: calc(612 * var(--unit));
+  flex-direction: column;
+  padding-top: calc(308 * var(--unit));
+
+  @variant tall {
+    top: calc(470 * var(--unit));
+    left: calc(110 * var(--unit));
+    min-height: calc(600 * var(--unit));
+  }
+}
+
+.card-paper {
+  position: absolute;
+  inset: 0;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-8 * var(--unit));
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(0.7% 1.3%, 99% 0, 100% 98.7%, 0 100%);
+  }
+
+  &::before {
+    background: rgb(76 44 92 / 0.26);
+    translate: calc(12 * var(--unit)) calc(15 * var(--unit));
+  }
+
+  & svg {
+    width: 100%;
+    height: 100%;
+    background: var(--color-cream);
+    clip-path: polygon(0.7% 1.3%, 99% 0, 100% 98.7%, 0 100%);
+  }
+}
+
+.card-rays {
+  fill: #f9e3bf;
+  transform-origin: 0 -30px;
+  transition: rotate 0.8s ease-out;
+}
+
+.card-people {
+  position: absolute;
+  inset: calc(-140 * var(--unit)) 0 auto;
+  height: calc(500 * var(--unit));
+  overflow: hidden;
+
+  /* Whoever leaves drops first, and then the next one pops up. */
+  & > div {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    translate: 0 105%;
+    visibility: hidden;
+    transition:
+      translate 0.27s cubic-bezier(0.5, 0, 0.9, 0.5),
+      visibility 0s 0.27s;
+  }
+
+  & > [data-shown] {
+    translate: none;
+    visibility: visible;
+    transition:
+      translate 0.55s 0.2s cubic-bezier(0.3, 1.45, 0.55, 1),
+      visibility 0s 0.2s;
+  }
+
+  [data-held] & > div {
+    transition: none;
+  }
+}
+
+.portrait-drawing {
+  width: calc(448 * var(--unit));
+
+  /* It overshoots a little on its way up, so it goes on below the plate. */
+  margin-bottom: calc(-30 * var(--unit));
+}
+
+.portrait-photo {
+  position: relative;
+  overflow: hidden;
+  width: calc(428 * var(--unit));
+  height: calc(364 * var(--unit));
+  margin-bottom: calc(-30 * var(--unit));
+  border-radius: calc(214 * var(--unit)) calc(214 * var(--unit)) 0 0;
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  /* Somebody who is cut out stands free, over the top of the card. */
+  &[data-clear] {
+    height: calc(490 * var(--unit));
+    border-radius: 0;
+
+    & > * {
+      object-fit: contain;
+      object-position: 50% 100%;
+    }
+  }
+}
+
+.card-plate {
+  position: relative;
+  isolation: isolate;
+  width: calc(100% + 46 * var(--unit));
+  display: grid;
+  align-content: center;
+  min-height: calc(98 * var(--unit));
+  margin-inline: calc(-23 * var(--unit));
+  padding: calc(17 * var(--unit)) calc(20 * var(--unit)) calc(12 * var(--unit));
+  color: var(--color-cream);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-navy);
+    clip-path: polygon(1% 14%, 98.9% 6%, 97.6% 89%, 2.4% 94%);
+  }
+
+  &::before {
+    inset: calc(-2 * var(--unit)) 0;
+    background: var(--color-sun);
+    clip-path: polygon(0 9%, 100% 0, 98.4% 95%, 1.6% 100%);
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: calc(max(1.25rem, 48 * var(--unit)) * var(--fit));
+
+    & span:first-child {
+      box-shadow: none;
+      color: var(--color-navy);
+    }
+  }
+
+  /* The role on a slip of paper that hangs over the plate's corner */
+  & p {
+    position: absolute;
+    right: calc(8 * var(--unit));
+    bottom: calc(100% - 14 * var(--unit));
+    padding: 0.1em 0.7em 0.2em;
+    background: var(--color-cream);
+    clip-path: polygon(0 8%, 100% 0, 97% 100%, 3% 95%);
+    color: var(--color-navy);
+    font-size: min(max(1.05rem, 33 * var(--unit)), 48 * var(--unit));
+    rotate: -2deg;
+  }
+}
+
+.card-links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  flex-grow: 1;
+  align-content: center;
+  justify-content: center;
+  gap: calc(18 * var(--unit));
+  padding: calc(24 * var(--unit)) calc(8 * var(--unit));
+}
+
+.card-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.1em 0.8em 0.2em;
+  border-radius: 99px;
+  background-color: var(--color-deep-water);
+  color: var(--color-foam);
+  font-size: min(max(1.05rem, 33 * var(--unit)), 54 * var(--unit));
+
+  @variant tall {
+    font-size: min(max(1.05rem, 33 * var(--unit)), 40 * var(--unit));
+  }
+
+  &:not(:focus-visible) {
+    box-shadow: calc(5 * var(--unit)) calc(7 * var(--unit)) rgb(76 44 92 / 0.26);
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--color-navy);
+  }
+}
+
+.card-star {
+  position: absolute;
+  width: calc(80 * var(--unit));
+  fill: var(--color-sun);
+  stroke: var(--color-navy);
+  stroke-width: 5;
+  paint-order: stroke;
+  overflow: visible;
+  translate: -50% -50%;
+}
+
+/*
+ * The footer of the home page. It has no background, because it's pulled up over the last stretch of the river:
+ * 270 of its 1920 units, or 420 of its 780. Where the words need more room, the deep water goes on below.
+ */
+.river-footer {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  margin-top: calc(-270 / 1920 * 100%);
+  color: var(--color-foam);
+  font-weight: 500;
+  pointer-events: none;
+
+  @variant tall {
+    margin-top: calc(-420 / 780 * 100%);
+  }
+
+  & > div {
+    --unit: calc(100cqw / 1920);
+    display: flex;
+    min-height: calc(270 * var(--unit));
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(60 * var(--unit));
+    padding: calc(20 * var(--unit)) calc(200 * var(--unit)) calc(40 * var(--unit)) calc(280 * var(--unit));
+    font-size: max(1.0625rem, calc(32 * var(--unit)));
+
+    @media (max-width: 64rem) {
+      padding-inline: calc(130 * var(--unit));
+    }
+
+    @variant tall {
+      --unit: calc(100cqw / 780);
+      min-height: calc(420 * var(--unit));
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: calc(16 * var(--unit));
+      padding: calc(26 * var(--unit)) calc(20 * var(--unit)) calc(80 * var(--unit));
+      text-align: center;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(270 * var(--unit)) 0 0;
+      z-index: -1;
+      background: var(--color-deep-water);
+
+      @variant tall {
+        top: calc(420 * var(--unit));
+      }
+    }
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(8 * var(--unit)) max(1rem, calc(52 * var(--unit)));
+    margin-top: calc(78 * var(--unit));
+
+    @variant tall {
+      column-gap: max(0.9rem, calc(40 * var(--unit)));
+      margin-top: 0;
+    }
+  }
+}
+
+/* Plants in the lower corners, wherever the footer ends */
+.river-footer-plants {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(200 * var(--unit));
+
+  @variant tall {
+    height: calc(150 * var(--unit));
+  }
+
+  & img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.river-footer-name {
+  flex-shrink: 0;
+
+  & > p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.34em;
+    color: var(--color-cream);
+    font-size: max(1.5rem, calc(52 * var(--unit)));
+
+    @variant tall {
+      justify-content: center;
+    }
+  }
+
+  & > p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.2em;
+
+    @variant tall {
+      justify-content: center;
+    }
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+
+    & span {
+      rotate: none;
+      translate: none;
+    }
+
+    & span:first-child {
+      rotate: -3deg;
+      background: var(--color-cream);
+      box-shadow: 0.05em 0.06em rgb(12 16 50 / 0.5);
+      color: var(--color-navy);
+    }
+
+    &:nth-of-type(odd) span:first-child {
+      rotate: 2.5deg;
+      background: var(--color-sun);
+    }
+
+    /* A year is no name, so it keeps plain numbers. */
+    &:last-child span:first-child {
+      margin: 0;
+      padding: 0;
+      rotate: none;
+      background: none;
+      box-shadow: none;
+      color: inherit;
+    }
+  }
+}
+
+/* A link that lies on the water like a leaf, with rings around it, and rocks a little */
+.afloat {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  pointer-events: auto;
+  rotate: var(--tilt);
+  translate: 0 var(--y);
+  transition: color 0.15s;
+  animation: afloat 3.4s var(--start) ease-in-out infinite alternate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 40% -0.5em 0.12em;
+    border-bottom: max(1.5px, calc(2.6 * var(--unit))) solid var(--color-pale-water);
+    border-radius: 50%;
+    transition: border-color 0.15s;
+  }
+
+  &::after {
+    inset: 45% 0.9em -0.1em;
+    opacity: 0.55;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--color-sun);
+    animation-play-state: paused;
+
+    &::before,
+    &::after {
+      border-color: var(--color-sun);
+    }
+  }
+}
+
+.river-footer[data-held] .afloat {
+  animation-play-state: paused;
+}
+
+@keyframes afloat {
+  from {
+    transform: translateY(-3px) rotate(-0.7deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.7deg);
   }
 }
 
@@ -2004,22 +2696,6 @@ main section.falcon-track {
 @keyframes river-current {
   from {
     stroke-dashoffset: 50;
-  }
-}
-
-.ripple {
-  pointer-events: none;
-  animation: ripple 1.1s ease-out both;
-}
-
-@keyframes ripple {
-  from {
-    opacity: 0.9;
-    scale: 0.1;
-  }
-  to {
-    opacity: 0;
-    scale: 1;
   }
 }
 

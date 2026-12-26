@@ -22,7 +22,7 @@ function useBigMenuShown(isHome: boolean) {
   useEffect(() => {
     const menu = isHome && document.getElementById(BIG_MENU_ID);
     if (!menu) return;
-    const observer = new IntersectionObserver(([entry]) => setShown(entry.isIntersecting));
+    const observer = new IntersectionObserver((entries) => setShown(entries[entries.length - 1].isIntersecting));
     observer.observe(menu);
     return () => observer.disconnect();
   }, [isHome]);

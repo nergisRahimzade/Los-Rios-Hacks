@@ -125,8 +125,8 @@ export class FalconStage {
     const resizes = new ResizeObserver(() => this.layOut());
     // Drawing the scenery takes a moment, so it's ready before the visitor gets here.
     const views = new IntersectionObserver(
-      ([entry]) => {
-        this.near = entry.isIntersecting;
+      (entries) => {
+        this.near = entries[entries.length - 1].isIntersecting;
         if (!this.near) return;
         if (!this.layout) resizes.observe(view);
         this.wake();
