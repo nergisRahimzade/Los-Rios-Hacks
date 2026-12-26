@@ -4,13 +4,13 @@ project_id = "los-rios-hacks"
 
 [auth]
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+additional_redirect_urls = ["http://localhost:3000/**"]
 enable_signup = true
 # Matches MIN_PASSWORD_LENGTH in src/components/auth/step-form.tsx.
 minimum_password_length = 8
 
 [auth.email]
-enable_signup = true
+enabled = true
 # A new account must enter the emailed code before it can sign in.
 enable_confirmations = true
 otp_length = 6

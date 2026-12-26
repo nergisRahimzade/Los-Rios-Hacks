@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { usePeriod } from "@/lib/application/use-period";
 import { useSession } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { dateTimeLabel } from "@/lib/sacramento-time";
 import { findErrors, finishedSteps, isComplete, shownQuestions } from "@/lib/validation/application";
 import { steps } from "@/lib/validation/application-questions";
@@ -116,10 +117,13 @@ function Application({ email }: { email: string }) {
 
   return (
     <div className="text-lg">
-      <p className="mb-6 rounded-xl bg-butter px-4 py-2 text-base">
-        <strong>Preview:</strong> answers are saved only in this browser and aren’t sent to anyone,
-        even after you submit. Resume files aren’t kept. Use made-up details.
-      </p>
+      {/* Only true of the browser-only mock, used when Supabase isn't set up. */}
+      {!isSupabaseConfigured && (
+        <p className="mb-6 rounded-xl bg-butter px-4 py-2 text-base">
+          <strong>Preview:</strong> answers are saved only in this browser and aren’t sent to anyone,
+          even after you submit. Resume files aren’t kept. Use made-up details.
+        </p>
+      )}
       {!submittedAt && (
         <StepProgress
           steps={steps}
