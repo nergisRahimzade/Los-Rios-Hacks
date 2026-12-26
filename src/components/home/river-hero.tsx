@@ -11,12 +11,13 @@ import { useMenu } from "@/components/layout/use-menu";
 import { InlineScript } from "@/components/ui/inline-script";
 import { cx } from "@/lib/cx";
 import type { DropletText } from "@/lib/river/droplets";
-import { HeroStage, type Box } from "@/lib/river/hero-stage";
+import { HeroStage, type Box, type Frame } from "@/lib/river/hero-stage";
 import { LinkStates } from "@/lib/river/link-states";
 import { lessMotion, useHeldStill } from "@/lib/river/stillness";
 import { dateLabel, daysBetween } from "@/lib/sacramento-time";
 import { useToday } from "@/lib/use-today";
 import { event } from "../../../content/event";
+import { HawkStats } from "./hawk-stats";
 import { HoldStill } from "./hold-still";
 
 const labels = menuLinks.map(({ label }) => label);
@@ -56,9 +57,25 @@ function countdown(today: string | null): { face: DropletText["countdown"]; labe
   return { face: { number: String(days), unit }, label: `${days} ${unit}` };
 }
 
-/** The big rivers. Everything that moves is drawn on a canvas, with the real links lying over it. */
+/** Once the page has scrolled this part of the scene, the words and droplets start to leave. */
+const LINKS_LEAVE = 0.035;
+
+/** Moves what lies over the picture along with it. This runs every frame, so it skips React. */
+function moveOverlay(root: HTMLElement, { part, signLift, cards }: Frame) {
+  root.toggleAttribute("data-away", part > LINKS_LEAVE);
+  root.querySelector<HTMLElement>("[data-signs]")!.style.transform = `translateY(${signLift}px)`;
+  root.querySelectorAll<HTMLElement>("[data-stat]").forEach((stat, i) => {
+    const { x, y, tilt, size, open } = cards[i];
+    stat.style.opacity = open > 0.02 ? "1" : "0";
+    stat.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${tilt}deg) scale(${size}, ${size * Math.max(0.02, open)})`;
+  });
+}
+
+/** The big rivers, and the hawk's flight over them. Everything that moves is drawn on a canvas, with the real links lying over it. */
 export function RiverHero({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HeroStage>(null);
   const [states] = useState(() => new LinkStates());
@@ -81,6 +98,9 @@ export function RiverHero({ children }: { children: ReactNode }) {
     }
     const open = !hasOpened() && !location.hash && window.scrollY < 10 && !lessMotion().matches;
     stage.current = new HeroStage({
+      track: root.current!,
+      picture: picture.current!,
+      screen: screen.current!,
       canvas: canvas.current!,
       links: labels,
       states,
@@ -94,6 +114,7 @@ export function RiverHero({ children }: { children: ReactNode }) {
         rememberOpened();
         setOpened(true);
       },
+      onFrame: (frame) => root.current && moveOverlay(root.current, frame),
       onError: () => setFailed(true),
     });
   }, [states, today]);
@@ -118,7 +139,7 @@ export function RiverHero({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill(held || motion.matches);
+    const update = () => stage.current?.setStill({ held, calm: motion.matches });
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
@@ -145,77 +166,87 @@ export function RiverHero({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div
-      ref={root}
-      id="river-stage"
-      data-river={failed ? "full" : undefined}
-      suppressHydrationWarning
-      className="river-stage font-river"
-      {...menu.containerProps}
-    >
-      <InlineScript html={skipDryBeds} />
-      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
-      <div id={BIG_MENU_ID} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[18%]" />
-      {children}
-      <nav aria-label="Main">
-        <ul className={cx("river-links", placed && "contents", failed && "bg-deep-water")}>
-          {menuLinks.map(({ href, label }) => (
-            <li key={href} className="hidden long-river:contents">
-              <Link
-                href={href}
-                data-word={label}
-                onClick={(event) => followLink(event, href)}
-                className={wordClass}
-                style={place(label)}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <button
-          ref={menuButton}
-          type="button"
-          data-word="Menu"
-          aria-expanded={menu.open}
-          aria-controls="big-menu"
-          onClick={menu.toggle}
-          className={cx(wordClass, !placed && "absolute top-[6%] right-[8%]", "long-river:hidden")}
-          style={place("Menu")}
-        >
-          Menu
-        </button>
-        <MenuPanel
-          id="big-menu"
-          open={menu.open}
-          onFollow={menu.follow}
-          className="top-[calc(12cqh+1rem)] max-h-[84cqh] long-river:hidden"
-        />
-      </nav>
-      <ul aria-label="Dates and application" className="contents">
-        <li className="contents">
-          <Link
-            href="/#schedule"
-            data-word="countdown"
-            onClick={(event) => followLink(event, "/#schedule")}
-            className={dropletClass}
-            style={place("countdown")}
+    <div ref={root} className={cx("river-track", failed && "river-idle")}>
+      {/* The page's own header comes down once this has scrolled away, as the words on the river fade. */}
+      <div id={BIG_MENU_ID} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[36svh]" />
+      <div className="river-view">
+        <div ref={screen} className="relative h-svh">
+          <div
+            ref={picture}
+            id="river-stage"
+            data-river={failed ? "full" : undefined}
+            suppressHydrationWarning
+            className="river-stage font-river"
+            {...menu.containerProps}
           >
-            <span className="sr-only">{label}. See the schedule</span>
-          </Link>
-        </li>
-        <li className="contents">
-          <ApplyLink data-word="applyBy" className={dropletClass} style={place("applyBy")}>
-            <span className="sr-only">Apply by: {deadline}. Open the application</span>
-          </ApplyLink>
-        </li>
-        <li className="contents">
-          <ApplyLink data-word="apply" className={dropletClass} style={place("apply")}>
-            <span className="sr-only">Apply</span>
-          </ApplyLink>
-        </li>
-      </ul>
-      <HoldStill />
+            <InlineScript html={skipDryBeds} />
+            <canvas ref={canvas} aria-hidden="true" className="absolute inset-x-0 top-0 h-lvh w-full" />
+            <div data-signs className="absolute inset-0">
+              {children}
+            </div>
+            <nav aria-label="Main" className="river-leaves">
+              <ul className={cx("river-links", placed && "contents", failed && "bg-deep-water")}>
+                {menuLinks.map(({ href, label }) => (
+                  <li key={href} className="hidden long-river:contents">
+                    <Link
+                      href={href}
+                      data-word={label}
+                      onClick={(event) => followLink(event, href)}
+                      className={wordClass}
+                      style={place(label)}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <button
+                ref={menuButton}
+                type="button"
+                data-word="Menu"
+                aria-expanded={menu.open}
+                aria-controls="big-menu"
+                onClick={menu.toggle}
+                className={cx(wordClass, !placed && "absolute top-[6%] right-[8%]", "long-river:hidden")}
+                style={place("Menu")}
+              >
+                Menu
+              </button>
+              <MenuPanel
+                id="big-menu"
+                open={menu.open}
+                onFollow={menu.follow}
+                className="top-[calc(12cqh+1rem)] max-h-[84cqh] long-river:hidden"
+              />
+            </nav>
+            <ul aria-label="Dates and application" className="river-leaves">
+              <li className="contents">
+                <Link
+                  href="/#schedule"
+                  data-word="countdown"
+                  onClick={(event) => followLink(event, "/#schedule")}
+                  className={dropletClass}
+                  style={place("countdown")}
+                >
+                  <span className="sr-only">{label}. See the schedule</span>
+                </Link>
+              </li>
+              <li className="contents">
+                <ApplyLink data-word="applyBy" className={dropletClass} style={place("applyBy")}>
+                  <span className="sr-only">Apply by: {deadline}. Open the application</span>
+                </ApplyLink>
+              </li>
+              <li className="contents">
+                <ApplyLink data-word="apply" className={dropletClass} style={place("apply")}>
+                  <span className="sr-only">Apply</span>
+                </ApplyLink>
+              </li>
+            </ul>
+            <HawkStats />
+          </div>
+          <HoldStill />
+        </div>
+      </div>
     </div>
   );
 }
