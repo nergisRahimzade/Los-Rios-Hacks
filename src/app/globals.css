@@ -58,6 +58,13 @@
   }
 }
 
+/* Phones held upright. They get their own arrangement of the clearing. */
+@custom-variant upright {
+  @media (max-aspect-ratio: 1/1) and (max-width: 48rem) {
+    @slot;
+  }
+}
+
 /* Screens where all the links fit on the hero's river. The others show the word Menu there. */
 @custom-variant long-river {
   @media (min-width: 64rem) and (min-aspect-ratio: 1001/1000) {
@@ -234,6 +241,11 @@ body {
 
 /* The words and droplets fade into the picture, so their links go with them. */
 .river-track[data-away] .river-leaves {
+  visibility: hidden;
+}
+
+/* The button makes way for the trees that rise over the end of the hawk's scene. */
+.river-track[data-landed] .hold-still {
   visibility: hidden;
 }
 
@@ -447,6 +459,124 @@ body {
   }
 }
 
+/*
+ * The About section: a clearing under the river's ledge. --unit is one unit of the picture, which is 1920
+ * wide, or 780 on phones. Very wide windows stretch the land and the rivers instead of growing everything.
+ */
+.clearing {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  view-timeline: --clearing;
+  background: #5f938c;
+
+  /* Links to it stop where the stone is in view. The river's ledge above it stays out of the way. */
+  main &[id] {
+    scroll-margin-top: calc(min(6rem, 12svh) - 512 * min(100vw / 1920, 1.1px));
+
+    @variant upright {
+      scroll-margin-top: calc(min(6rem, 12svh) - 718 * min(100vw / 780, 0.72px));
+    }
+  }
+}
+
+.clearing-picture,
+.clearing > .clearing-layer {
+  --unit: min(100cqw / 1920, 1.1px);
+
+  @variant upright {
+    --unit: min(100cqw / 780, 0.72px);
+  }
+}
+
+.clearing-picture {
+  position: relative;
+  overflow: clip;
+  padding-block: calc(512 * var(--unit)) calc(288 * var(--unit));
+
+  @variant upright {
+    padding-block: calc(718 * var(--unit)) calc(372 * var(--unit));
+  }
+}
+
+.clearing-layer {
+  position: absolute;
+  inset: var(--wide-inset);
+  width: var(--wide-width);
+  height: var(--wide-height);
+  pointer-events: none;
+
+  @variant upright {
+    inset: var(--upright-inset);
+    width: var(--upright-width);
+    height: var(--upright-height);
+  }
+}
+
+/* The stone grows when the text needs more room, and everything below it moves down. */
+.clearing-stone {
+  position: relative;
+  isolation: isolate;
+  left: calc(-20 * var(--unit));
+  width: calc(1120 * var(--unit));
+  min-height: calc(640 * var(--unit));
+  margin-inline: auto;
+  padding: calc(116 * var(--unit)) calc(150 * var(--unit)) calc(104 * var(--unit)) calc(226 * var(--unit));
+  color: var(--color-navy);
+  font-size: max(1.0625rem, 35 * var(--unit));
+  font-weight: 500;
+  line-height: 1.343;
+
+  /* Small windows need more of the stone for the text. */
+  @container (max-width: 64rem) {
+    padding-inline: calc(176 * var(--unit)) calc(110 * var(--unit));
+  }
+
+  @variant upright {
+    left: 0;
+    width: calc(740 * var(--unit));
+    min-height: calc(770 * var(--unit));
+    padding: calc(84 * var(--unit)) calc(50 * var(--unit)) 4em calc(102 * var(--unit));
+    font-size: max(1.0625rem, 37 * var(--unit));
+    line-height: 1.4;
+  }
+
+  & p + p {
+    margin-top: 0.58em;
+  }
+}
+
+/* A heading in the sign's letters. The first one is cut out of gold paper, and the others stand unevenly. */
+.cut-out-title {
+  margin-bottom: 0.24em;
+  font-size: min(2.75em, 20cqw);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+
+  & span {
+    display: inline-block;
+    margin-left: 0.02em;
+    translate: 0 var(--y, 0.014em);
+    rotate: var(--r, 1.7deg);
+  }
+
+  & span:nth-child(even) {
+    --y: -0.016em;
+    --r: -1.7deg;
+  }
+
+  & span:first-child {
+    --y: 0;
+    --r: -3deg;
+    margin-right: 0.08em;
+    padding: 0 0.1em 0.06em;
+    background: var(--color-sun);
+    box-shadow: 0.05em 0.06em var(--color-sun-shade);
+    line-height: 1;
+  }
+}
+
 /* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
 @utility halftone {
   position: relative;
@@ -529,6 +659,28 @@ body {
   }
 }
 
+/* A vine of the clearing, hanging from its top. */
+.vine-sway {
+  transform-origin: 50% 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: vine-sway 6s ease-in-out infinite alternate;
+  }
+
+  &[data-held] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes vine-sway {
+  from {
+    rotate: -1.8deg;
+  }
+  to {
+    rotate: 1.8deg;
+  }
+}
+
 /* Sways from the riverbed, which is each strand's origin. */
 .seaweed {
   transform-origin: 0 0;
@@ -556,6 +708,25 @@ body {
       animation-range: entry 0% entry 55%;
     }
 
+    /* The clearing comes in by layers: the trees and rocks, then the vines, then the stone. */
+    .clearing-trees,
+    .clearing-vine,
+    .clearing-stone {
+      animation: clearing-trees linear both;
+      animation-timeline: --clearing;
+      animation-range: entry 20% entry 50%;
+    }
+
+    .clearing-vine {
+      animation-name: clearing-vine;
+      animation-range: entry 45% entry 70%;
+    }
+
+    .clearing-stone {
+      animation-name: clearing-stone;
+      animation-range: entry 65% entry 95%;
+    }
+
     /* Feathers drift down from where the falcon passes. */
     .feather-fall {
       animation: feather-fall linear both;
@@ -569,6 +740,27 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
     }
+  }
+}
+
+@keyframes clearing-trees {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The vines let themselves down from behind the moss. */
+@keyframes clearing-vine {
+  from {
+    opacity: 0;
+    translate: 0 -25%;
+  }
+}
+
+@keyframes clearing-stone {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
   }
 }
 

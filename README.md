@@ -91,7 +91,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   ├── email/            # Resend sender (BE-8)
 │   │   │   └── templates/    #   Confirmation and decision emails
 │   │   ├── validation/       # One rules file used by both the form and the API, plus option lists (DA-4)
-│   │   ├── river/            # Draws the hero: rivers, floating words, droplets and the opening
+│   │   ├── river/            # Draws the hero (rivers, floating words, droplets and the opening) and the rivers of the About section
 │   │   ├── flyover/          # Draws the scroll scene after it: the high view, the hawk and the bursting shapes
 │   │   └── rate-limit/       # Request limits for sign-up, sign-in, submit and upload (BE-13)
 │   └── types/                # Shared TypeScript types

@@ -59,10 +59,13 @@ function countdown(today: string | null): { face: DropletText["countdown"]; labe
 
 /** Once the page has scrolled this part of the scene, the words and droplets start to leave. */
 const LINKS_LEAVE = 0.035;
+/** From this part on, the trees of the next section rise over the bottom of the picture. */
+const TREES_RISE = 0.98;
 
 /** Moves what lies over the picture along with it. This runs every frame, so it skips React. */
 function moveOverlay(root: HTMLElement, { part, signLift, cards }: Frame) {
   root.toggleAttribute("data-away", part > LINKS_LEAVE);
+  root.toggleAttribute("data-landed", part > TREES_RISE);
   root.querySelector<HTMLElement>("[data-signs]")!.style.transform = `translateY(${signLift}px)`;
   root.querySelectorAll<HTMLElement>("[data-stat]").forEach((stat, i) => {
     const { x, y, tilt, size, open } = cards[i];
