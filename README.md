@@ -26,6 +26,8 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 **Hawk scene:** The hero holds still while the page scrolls. The view climbs over the valley, and the hawk flies in and lifts its wing over four stats. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `.river-track` in `src/app/globals.css` sets how long the scene lasts.
 
+**Falcon scene:** Scrolling past About, the falcon shoots by. The view chases it, six feathers tear off, and the Tracks box opens. Each feather shows one track of `content/tracks.ts`. `scenes` in `src/lib/falcon/story.ts` sets when everything happens, and `.falcon-track` in `src/app/globals.css` how long it lasts.
+
 ## Tech stack
 
 | Part | Tool |

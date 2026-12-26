@@ -247,7 +247,7 @@ export function RiverHero({ children }: { children: ReactNode }) {
             </ul>
             <HawkStats />
           </div>
-          <HoldStill />
+          <HoldStill className="left-[54%] tall:left-3" />
         </div>
       </div>
     </div>

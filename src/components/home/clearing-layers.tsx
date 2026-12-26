@@ -7,8 +7,8 @@ type Box = [x: number, y: number, width: number, height: number];
 
 /** Size of each arrangement's picture. All boxes use its units. */
 const pictures = {
-  wide: { width: 1920, height: 1440 },
-  upright: { width: 780, height: 1860 },
+  wide: { width: 1920, height: 1320 },
+  upright: { width: 780, height: 1690 },
 };
 
 type LayerPlan = {
@@ -34,9 +34,7 @@ export const layers = {
   left: { name: "left", wide: [0, 396, 646, 760], upright: [0, 462, 390, 1104], side: "left", end: "both" },
   right: { name: "right", wide: [1350, 332, 570, 820], upright: [390, 414, 390, 1152], side: "right", end: "both" },
   foot: { name: "foot", wide: [430, 1100, 1012, 74], upright: [0, 1444, 780, 226], end: "bottom" },
-  riverBottom: { name: "river-bottom", wide: [0, 1090, 1920, 350], upright: [0, 1530, 780, 330], end: "bottom" },
-  cornerLeft: { name: "corner-left", wide: [0, 864, 200, 576], upright: [0, 1746, 102, 114], side: "left", end: "bottom" },
-  cornerRight: { name: "corner-right", wide: [1706, 852, 214, 588], upright: [658, 1736, 122, 124], side: "right", end: "bottom" },
+  riverBottom: { name: "river-bottom", wide: [0, 1090, 1920, 230], upright: [0, 1530, 780, 160], end: "bottom" },
 } satisfies Record<string, LayerPlan>;
 
 /** From back to front */

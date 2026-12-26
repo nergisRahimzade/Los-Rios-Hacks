@@ -492,10 +492,20 @@ body {
 .clearing-picture {
   position: relative;
   overflow: clip;
-  padding-block: calc(512 * var(--unit)) calc(288 * var(--unit));
+  padding-block: calc(512 * var(--unit)) calc(168 * var(--unit));
 
   @variant upright {
-    padding-block: calc(718 * var(--unit)) calc(372 * var(--unit));
+    padding-block: calc(718 * var(--unit)) calc(202 * var(--unit));
+  }
+}
+
+/* The land reaches farther down than the section. The river that goes on in Tracks covers the end of it. */
+.clearing-land {
+  position: absolute;
+  inset: 0 0 calc(-120 * var(--unit));
+
+  @variant upright {
+    bottom: calc(-170 * var(--unit));
   }
 }
 
@@ -552,7 +562,7 @@ body {
   font-size: min(2.75em, 20cqw);
   line-height: 1.2;
   text-align: center;
-  white-space: nowrap;
+  white-space: pre;
 
   & span {
     display: inline-block;
@@ -574,6 +584,265 @@ body {
     background: var(--color-sun);
     box-shadow: 0.05em 0.06em var(--color-sun-shade);
     line-height: 1;
+  }
+}
+
+/*
+ * The Tracks section. Like the hero, it stays put for a while as the page scrolls. --unit is one unit of the
+ * scene, which is 1920 by 1080. The height sets how long the scene lasts, and `scenes` in
+ * src/lib/falcon/story.ts divides it up. The box is open after the page has scrolled past two windows of it.
+ */
+.falcon-track {
+  position: relative;
+  height: 400vh;
+  background: #4d8a83;
+
+  @variant tall {
+    height: 300vh;
+  }
+
+  @variant motion-reduce {
+    height: auto;
+  }
+}
+
+/* Links to it go to the open box. */
+main section.falcon-track {
+  scroll-margin-top: calc(-220vh - 6.5rem);
+
+  @variant tall {
+    scroll-margin-top: calc(-150vh - 6.5rem);
+  }
+
+  @variant motion-reduce {
+    scroll-margin-top: -6.5rem;
+  }
+}
+
+.falcon-view {
+  --unit: min(100vw / 1920, 100svh / 1080);
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #e3b9b8;
+}
+
+/* The falcon first flies by over the end of About, so its canvas starts one window earlier. */
+.falcon-pass {
+  position: absolute;
+  inset: -100vh 0 0;
+  pointer-events: none;
+
+  & canvas {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+
+  @variant motion-reduce {
+    display: none;
+  }
+}
+
+.falcon-hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.4em 1em;
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-size: 1rem;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+
+  .falcon-track[data-landed] & {
+    opacity: 0;
+  }
+
+  @variant motion-reduce {
+    display: none;
+  }
+}
+
+/* The box blows in from the left. Everything in it is sized by its text, which follows the scene. */
+.track-box {
+  position: absolute;
+  isolation: isolate;
+  top: max(7rem, calc(50% - 380 * var(--unit)));
+  left: max(3.4em, calc(50% - 828 * var(--unit)));
+  display: flex;
+  flex-direction: column;
+  width: 17em;
+  min-height: 18.25em;
+  padding: 1.2em 1.3em 1.1em;
+  color: var(--color-navy);
+  font-size: max(0.95rem, 25 * var(--unit));
+  font-weight: 500;
+  line-height: 1.16;
+
+  @variant tall {
+    top: 7rem;
+    left: 50%;
+    width: min(100% - 6.4em, 22em);
+    min-height: 15.5em;
+    margin-left: calc(min(100% - 6.4em, 22em) / -2);
+    font-size: max(1.0625rem, 25 * var(--unit));
+  }
+
+  /* Phones held sideways */
+  @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+    top: 6.5rem;
+    left: 3.4em;
+    width: 15em;
+    min-height: 0;
+    padding-block: 0.8em;
+  }
+
+  /* It would sit there at first, and then jump to where the scroll has it. */
+  @media (scripting: enabled) {
+    .falcon-track:not([data-ready]) & {
+      visibility: hidden;
+    }
+  }
+
+  & .cut-out-title {
+    margin-bottom: 0.1em;
+    font-size: 3.1em;
+
+    @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+      font-size: 2em;
+    }
+  }
+}
+
+.track-details {
+  flex: 1;
+  min-height: 3em;
+
+  & .cut-out-title {
+    margin-bottom: 0.3em;
+    font-size: 1.55em;
+    text-align: left;
+  }
+}
+
+.track-prompt {
+  max-width: 11em;
+  margin-inline: auto;
+  font-size: 1.2em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Devices without a mouse have nothing to hover with. */
+.track-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .track-hover {
+    display: none;
+  }
+
+  .track-tap {
+    display: inline;
+  }
+}
+
+.track-squares {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.64em;
+  margin-top: 0.6em;
+}
+
+.track-square {
+  --surface: #cfe6ef;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: max(4.16em, 2.75rem);
+  background: var(--surface);
+  clip-path: polygon(0 2%, 100% -2%, 98% 98%, 3% 97%);
+  cursor: pointer;
+
+  @variant tall {
+    height: max(3.2em, 2.75rem);
+  }
+
+  @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+    height: 2.75rem;
+  }
+
+  &[aria-pressed="true"] {
+    --surface: var(--color-sun);
+  }
+
+  /* The clipped corners would cut off an outline around it. */
+  &:focus-visible {
+    outline-color: var(--color-navy);
+    outline-offset: -4px;
+    box-shadow: none;
+  }
+}
+
+.track-icon {
+  height: 2.6em;
+  fill: currentColor;
+}
+
+.track-icon-cut {
+  fill: var(--surface);
+}
+
+/* Without scripts nobody can pick a feather, so the box lists every track. */
+.track-list {
+  display: grid;
+  gap: 0.6em;
+  margin-top: 1em;
+
+  & dt {
+    font-weight: 700;
+  }
+}
+
+@media (scripting: none) {
+  .falcon-track {
+    height: auto;
+  }
+
+  main section.falcon-track {
+    scroll-margin-top: -1.5rem;
+  }
+
+  .falcon-view {
+    position: relative;
+    height: auto;
+    padding: 7rem 5rem 4rem;
+    border-top: 3rem solid var(--color-mid-water);
+  }
+
+  .falcon-view > .h-svh {
+    height: auto;
+  }
+
+  .falcon-view .hold-still,
+  .falcon-hint,
+  .track-prompt,
+  .track-squares {
+    display: none;
+  }
+
+  .track-box {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: 34rem;
+    margin-inline: auto;
   }
 }
 
@@ -607,21 +876,6 @@ body {
 @keyframes river-current {
   from {
     stroke-dashoffset: 50;
-  }
-}
-
-.feather-sway {
-  animation: feather-sway 4s ease-in-out infinite alternate;
-}
-
-@keyframes feather-sway {
-  from {
-    rotate: -2deg;
-    translate: 0 -4px;
-  }
-  to {
-    rotate: 2deg;
-    translate: 0 5px;
   }
 }
 
@@ -727,13 +981,6 @@ body {
       animation-range: entry 65% entry 95%;
     }
 
-    /* Feathers drift down from where the falcon passes. */
-    .feather-fall {
-      animation: feather-fall linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-
     /* The sponsors rise into focus, as if you're sinking toward them. */
     .submerge {
       animation: submerge linear both;
@@ -761,14 +1008,6 @@ body {
   from {
     opacity: 0;
     translate: 0 2rem;
-  }
-}
-
-@keyframes feather-fall {
-  from {
-    opacity: 0;
-    translate: 3rem -4rem;
-    rotate: 25deg;
   }
 }
 
