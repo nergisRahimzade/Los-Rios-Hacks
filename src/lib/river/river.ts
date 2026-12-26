@@ -115,7 +115,7 @@ export type RiverLook = {
 };
 
 /** Small, uneven swings that make an edge look drawn by hand. */
-const byHand = (along: number, phase: number) =>
+export const byHand = (along: number, phase: number) =>
   0.55 * Math.sin(along * 2.3 + phase) +
   0.3 * Math.sin(along * 5.1 + phase * 2.7) +
   0.15 * Math.sin(along * 11.3 + phase * 1.3);

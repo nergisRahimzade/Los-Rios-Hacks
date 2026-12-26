@@ -1279,14 +1279,19 @@ main section.falcon-track {
   width: 100%;
 }
 
-/* The boxes that the canvases cover, as in src/lib/beaver/stage.ts. The still pictures cover the same. */
-.beaver,
-.beaver-underside {
+/* The box that the canvas covers, as in src/lib/beaver/stage.ts. The still picture covers the same. */
+.beaver {
   --size: var(--unit);
   position: absolute;
+  bottom: calc(586 * var(--unit) - 380 * var(--size));
+  left: calc(956 * var(--unit) - 560 * var(--size));
+  width: calc(1120 * var(--size));
+  height: calc(800 * var(--size));
 
   @variant tall {
     --size: calc(0.78 * var(--unit));
+    bottom: calc(490 * var(--unit) - 380 * var(--size));
+    left: calc(390 * var(--unit) - 560 * var(--size));
   }
 
   & > * {
@@ -1298,29 +1303,6 @@ main section.falcon-track {
 
   .beaver-river[data-ready] & img {
     visibility: hidden;
-  }
-}
-
-.beaver {
-  bottom: calc(586 * var(--unit) - 380 * var(--size));
-  left: calc(956 * var(--unit) - 560 * var(--size));
-  width: calc(1120 * var(--size));
-  height: calc(800 * var(--size));
-
-  @variant tall {
-    bottom: calc(490 * var(--unit) - 380 * var(--size));
-    left: calc(390 * var(--unit) - 560 * var(--size));
-  }
-}
-
-.beaver-underside {
-  top: calc(-20 * var(--size));
-  left: calc(956 * var(--unit) - 420 * var(--size));
-  width: calc(860 * var(--size));
-  height: calc(450 * var(--size));
-
-  @variant tall {
-    left: calc(390 * var(--unit) - 420 * var(--size));
   }
 }
 
@@ -1546,20 +1528,60 @@ main section.falcon-track {
 }
 
 .river-depths {
-  min-height: calc(860 * var(--unit));
-  padding-block: calc(468 * var(--unit)) calc(110 * var(--unit));
+  /* The logos and the title keep their places, because the current winds around them. Below, there's room for the plants. */
+  padding-block: calc(220 * var(--unit)) calc(490 * var(--unit));
 
   @variant tall {
-    min-height: calc(1010 * var(--unit));
-    padding-block: calc(420 * var(--unit)) calc(60 * var(--unit));
+    padding-block: calc(190 * var(--unit)) calc(430 * var(--unit));
+  }
+}
+
+/* The still pictures cover the same boxes that src/lib/river/deep-river.ts draws in. */
+.deep-water {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  & > * {
+    position: absolute;
+    inset-inline: 0;
   }
 
-  & img:not(li *, .beaver-underside *) {
-    position: absolute;
-    inset: 0;
+  & > canvas {
+    top: 0;
     width: 100%;
-    height: 100%;
   }
+
+  &[data-drawn] :is(.deep-top, .deep-bed) {
+    visibility: hidden;
+  }
+}
+
+.deep-top {
+  top: 0;
+  height: calc(880 * var(--unit));
+
+  @variant tall {
+    height: calc(750 * var(--unit));
+  }
+}
+
+.deep-bed {
+  bottom: 0;
+  height: calc(480 * var(--unit));
+}
+
+.deep-stones {
+  bottom: 0;
+  height: calc(170 * var(--unit));
+}
+
+.deep-water img,
+.river-front img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* The bushes, and the lily pads on the surface */
@@ -1567,59 +1589,375 @@ main section.falcon-track {
   position: absolute;
   inset-inline: 0;
   top: calc(-516 * var(--unit));
-  height: calc(1076 * var(--unit));
+  height: calc(816 * var(--unit));
 
   @variant tall {
     top: calc(-340 * var(--unit));
-    height: calc(690 * var(--unit));
+    height: calc(560 * var(--unit));
   }
 }
 
 .depths-bubble {
   position: absolute;
   aspect-ratio: 1;
-  border: max(1.5px, 2 * var(--unit)) solid var(--color-pale-water);
+  border: max(1.5px, 2.5 * var(--unit)) solid var(--color-pale-water);
   border-radius: 50%;
-  background: rgb(163 207 227 / 0.35);
+  background: var(--color-mid-water);
+
+  /* Its glint */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 16%;
+    left: 18%;
+    width: 34%;
+    height: 34%;
+    border: solid var(--color-foam);
+    border-width: max(1px, 2.5 * var(--unit)) 0 0 max(1px, 2.5 * var(--unit));
+    border-radius: 100% 0 0;
+  }
+}
+
+.college-row {
+  display: flex;
+  justify-content: center;
+  gap: calc(62 * var(--unit));
+
+  @variant tall {
+    gap: calc(6 * var(--unit));
+  }
+}
+
+.college-star {
+  width: calc(100 * var(--unit));
+  height: calc(140 * var(--unit));
+  margin-top: calc(6 * var(--unit));
+  overflow: visible;
+  animation: twinkle 3.4s ease-in-out infinite alternate;
+
+  @variant tall {
+    width: calc(60 * var(--unit));
+    height: calc(84 * var(--unit));
+    margin-top: calc(16 * var(--unit));
+  }
+
+  &:last-child {
+    animation-delay: -4.6s;
+  }
+
+  & .star-shadow {
+    fill: rgb(38 44 102 / 0.3);
+    translate: 8px 10px;
+  }
+
+  & .star-heart {
+    transform-origin: 50% 50%;
+    animation: star-heart 1.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    scale: 0.8;
+    rotate: -7deg;
+  }
+  to {
+    scale: 1.08;
+    rotate: 5deg;
+  }
+}
+
+@keyframes star-heart {
+  from {
+    scale: 0.55;
+  }
+  to {
+    scale: 1.15;
+  }
 }
 
 .college-logos {
   display: flex;
-  justify-content: center;
-  gap: calc(132 * var(--unit));
+  gap: calc(68 * var(--unit));
 
   @variant tall {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: calc(44 * var(--unit)) calc(70 * var(--unit));
+    gap: calc(24 * var(--unit));
   }
 
   & li {
     display: grid;
-    width: calc(250 * var(--unit));
+    width: calc(176 * var(--unit));
     aspect-ratio: 1;
     place-items: center;
     overflow: hidden;
-    border: calc(9 * var(--unit)) solid var(--color-sun);
+    border: calc(6 * var(--unit)) solid var(--color-sun);
     border-radius: 50%;
     background: white;
-    box-shadow: calc(8 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.25);
+    box-shadow: calc(8 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.3);
     animation: float 5s ease-in-out infinite alternate;
+
+    @variant tall {
+      width: calc(136 * var(--unit));
+    }
   }
 
   & li:nth-child(2),
   & li:nth-child(3) {
-    margin-top: calc(34 * var(--unit));
-    margin-bottom: calc(-34 * var(--unit));
+    margin-top: calc(14 * var(--unit));
+    margin-bottom: calc(-14 * var(--unit));
     animation-delay: -2.6s;
-
-    @variant tall {
-      margin-block: 0;
-    }
   }
 
   & li:nth-child(even) {
     animation-duration: 6.2s;
+  }
+}
+
+/*
+ * The sponsors float in the deep water. The title's place and size match the wave around it. Further down, sizes
+ * have a lower limit, so that names stay readable in small windows.
+ */
+.sponsors {
+  display: grid;
+  justify-items: center;
+  padding-top: calc(94 * var(--unit));
+  padding-inline: calc(60 * var(--unit));
+
+  @variant tall {
+    padding-top: calc(92 * var(--unit));
+    padding-inline: calc(16 * var(--unit));
+  }
+
+  main &[id] {
+    scroll-margin-top: -1rem;
+  }
+
+  & > .cut-out-title {
+    margin-bottom: 0;
+    color: var(--color-cream);
+    font-size: calc(152 * var(--unit));
+    line-height: 1;
+    text-shadow: 0.035em 0.045em rgb(38 44 102 / 0.45);
+
+    @variant tall {
+      font-size: calc(92 * var(--unit));
+    }
+
+    & > .title-gap {
+      width: 0.3em;
+    }
+
+    /* Both words start with a letter on a scrap of its own. */
+    & > span:first-child,
+    & > .title-gap + span {
+      --y: 0;
+      --r: -3deg;
+      margin-right: 0.05em;
+      padding: 0.02em 0.11em 0.1em;
+      background: var(--color-sun);
+      box-shadow: 0.05em 0.06em rgb(38 44 102 / 0.45);
+      color: var(--color-navy);
+      text-shadow: none;
+    }
+
+    & > .title-gap + span {
+      --r: 2.4deg;
+      background: var(--color-cream);
+    }
+  }
+}
+
+.sponsors-soon {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  margin-block: calc(110 * var(--unit)) calc(240 * var(--unit));
+  color: var(--color-cream);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.sponsor-tier {
+  --bubble: max(11rem, 280 * var(--unit));
+  --name: max(1.35rem, 40 * var(--unit));
+  display: grid;
+  justify-items: center;
+  margin-top: calc(100 * var(--unit));
+
+  &[data-size="medium"] {
+    --bubble: max(8.5rem, 216 * var(--unit));
+    --name: max(1.1rem, 32 * var(--unit));
+  }
+
+  &[data-size="small"] {
+    --bubble: max(7.5rem, 164 * var(--unit));
+    --name: max(1rem, 23 * var(--unit));
+  }
+
+  @variant tall {
+    --bubble: max(9rem, 320 * var(--unit));
+    --name: max(1.35rem, 46 * var(--unit));
+    margin-top: calc(84 * var(--unit));
+
+    &[data-size="medium"] {
+      --bubble: max(7rem, 232 * var(--unit));
+      --name: max(1.05rem, 34 * var(--unit));
+    }
+
+    &[data-size="small"] {
+      --bubble: max(6.6rem, 212 * var(--unit));
+      --name: max(1rem, 33 * var(--unit));
+    }
+  }
+
+  & h3 {
+    position: relative;
+    isolation: isolate;
+    padding: 0.16em 0.62em 0.24em;
+    color: var(--color-navy);
+    font-size: max(1.05rem, 0.84 * var(--name));
+    line-height: 1.2;
+    rotate: -1.6deg;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-cream);
+      clip-path: polygon(0 4%, 100% 0, 97% 100%, 3% 96%);
+    }
+
+    &::before {
+      background: rgb(38 44 102 / 0.34);
+      translate: 0.18em 0.24em;
+    }
+  }
+
+  &:nth-of-type(even) h3 {
+    rotate: 1.4deg;
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(40 * var(--unit)) calc(60 * var(--unit));
+    margin-top: calc(14 * var(--unit));
+
+    @variant tall {
+      gap: calc(30 * var(--unit)) calc(22 * var(--unit));
+    }
+  }
+
+  &[data-size="medium"] ul,
+  &[data-size="small"] ul {
+    column-gap: calc(92 * var(--unit));
+
+    @variant tall {
+      column-gap: calc(18 * var(--unit));
+    }
+  }
+
+  /* Phones show the smallest ones two by two. */
+  @variant tall {
+    &[data-size="small"] ul {
+      max-width: calc(2 * var(--bubble) + 140 * var(--unit));
+      column-gap: calc(100 * var(--unit));
+    }
+  }
+
+  & li {
+    animation: float 5.4s ease-in-out infinite alternate;
+  }
+
+  & li:nth-child(even) {
+    margin-top: calc(22 * var(--unit));
+    margin-bottom: calc(-22 * var(--unit));
+    animation-duration: 6.6s;
+    animation-delay: -2.9s;
+  }
+
+  & li:nth-child(3n) {
+    animation-duration: 6s;
+    animation-delay: -4.7s;
+  }
+
+  /* It settles while someone reaches for it. */
+  & li:is(:hover, :focus-within) {
+    animation-play-state: paused;
+  }
+}
+
+/* A sponsor's bubble, made like the droplets in the hero: the whole of it turns gold, and its edge cream. */
+.sponsor-bubble {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: var(--bubble);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-sun);
+  color: var(--color-navy);
+  transition: translate 0.2s ease-out;
+
+  &:not(:focus-visible) {
+    box-shadow: calc(9 * var(--unit)) calc(13 * var(--unit)) rgb(38 44 102 / 0.34);
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    clip-path: circle(46.3%);
+  }
+
+  & .bubble-shade {
+    fill: var(--color-pale-water);
+  }
+
+  & .bubble-face {
+    fill: #edf6f8;
+    transition: fill 0.2s ease-out;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-cream);
+    translate: 0 calc(-6 * var(--unit));
+
+    & .bubble-shade {
+      fill: var(--color-sun-shade);
+    }
+
+    & .bubble-face {
+      fill: var(--color-sun);
+    }
+  }
+
+  &:active {
+    translate: none;
+
+    & .bubble-face {
+      fill: var(--color-sun-shade);
+    }
+  }
+}
+
+.sponsor-name {
+  max-width: 88%;
+  font-family: var(--font-river);
+  font-size: var(--name);
+  line-height: 1.12;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+
+  &[data-long] {
+    font-size: max(1rem, 0.78 * var(--name));
   }
 }
 
@@ -1632,7 +1970,7 @@ main section.falcon-track {
   }
 }
 
-.beaver-river[data-held] :is(.bubble, .college-logos li) {
+.beaver-river[data-held] :is(.bubble, .college-star, .star-heart, .college-logos li, .sponsor-tier li) {
   animation-play-state: paused;
 }
 
@@ -1725,21 +2063,6 @@ main section.falcon-track {
   }
 }
 
-/* Sways from the riverbed, which is each strand's origin. */
-.seaweed {
-  transform-origin: 0 0;
-  animation: seaweed 5s ease-in-out infinite alternate;
-}
-
-@keyframes seaweed {
-  from {
-    rotate: -5deg;
-  }
-  to {
-    rotate: 6deg;
-  }
-}
-
 /*
  * The clearing fades in as it scrolls into view. Browsers without scroll timelines just show it.
  * Sections around these need overflow-clip: overflow-hidden would tie the timeline to the section.
@@ -1764,13 +2087,6 @@ main section.falcon-track {
       animation-name: clearing-stone;
       animation-range: entry 65% entry 95%;
     }
-
-    /* The sponsors rise into focus, as if you're sinking toward them. */
-    .submerge {
-      animation: submerge linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
   }
 }
 
@@ -1792,13 +2108,6 @@ main section.falcon-track {
   from {
     opacity: 0;
     translate: 0 2rem;
-  }
-}
-
-@keyframes submerge {
-  from {
-    opacity: 0;
-    scale: 0.8;
   }
 }
 

@@ -17,11 +17,17 @@ export default function Home() {
       <About />
       <Tracks />
       <GetInvolved />
-      <BeaverRiver below={<CollegeLogos />}>
+      <BeaverRiver
+        below={
+          <>
+            <CollegeLogos />
+            <Sponsors />
+          </>
+        }
+      >
         <Faq />
         <Schedule />
       </BeaverRiver>
-      <Sponsors />
       <Organizers />
     </>
   );

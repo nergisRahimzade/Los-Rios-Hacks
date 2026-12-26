@@ -3,43 +3,35 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BeaverStage } from "@/lib/beaver/stage";
 import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { DeepWater } from "./deep-water";
 import { HoldStill } from "./hold-still";
-
-/** A still picture with one file for each arrangement. It loads as the visitor comes near. */
-function Still({ name }: { name: string }) {
-  return (
-    <picture>
-      <source media="(max-aspect-ratio: 1/1)" srcSet={`/images/faq-schedule/tall-${name}.webp`} />
-      <img src={`/images/faq-schedule/wide-${name}.webp`} alt="" loading="lazy" decoding="async" />
-    </picture>
-  );
-}
+import { Still } from "./still";
 
 /** A picture of the whole bank. When the text needs more room, only its middle stretches, so the beaver's pond keeps its shape. */
 function BankPicture({ name }: { name: string }) {
   return ["bank-top", "bank-middle", "bank-bottom"].map((part) => (
     <div key={part} className={part}>
-      <Still name={name} />
+      <Still folder="faq-schedule" name={name} />
     </div>
   ));
 }
 
-/** Their places in percent, their sizes in units, and when they rise */
+/** Their places: how far across in percent, and how far down in units. Then their sizes in units. */
 const bubbles = [
-  [36, 44, 13], [38, 36, 8], [63, 52, 15], [65, 42, 9], [69, 32, 7], [28, 56, 10], [73, 55, 9], [11, 44, 12], [92, 40, 14], [90, 30, 8],
+  [36, 150, 11], [34, 100, 7], [64, 130, 10], [51, 120, 8], [12, 390, 14], [88, 320, 12], [90, 270, 7],
+  [8, 850, 18], [10, 790, 10], [92, 910, 20], [94, 850, 11], [21, 1290, 14], [79, 1230, 16], [81, 1180, 9], [23, 1234, 8],
 ];
 
 /**
  * The river between FAQ and Schedule, with a beaver at its wide end. Opening a question drops a leaf into the
- * river, and the beaver catches it. Below the bushes the river is cut open: there are the beaver's feet, and
- * `below` floats in the deep water.
+ * river, and the beaver catches it. Below the bushes the river is cut open, and `below` floats
+ * in the deep water, all the way down to the river's bed.
  */
 export function BeaverRiver({ children, below }: { children: ReactNode; below: ReactNode }) {
   const picture = useRef<HTMLDivElement>(null);
   const bank = useRef<HTMLDivElement>(null);
   const river = useRef<HTMLCanvasElement>(null);
   const beaver = useRef<HTMLCanvasElement>(null);
-  const underside = useRef<HTMLCanvasElement>(null);
   const stage = useRef<BeaverStage>(null);
   const held = useHeldStill();
 
@@ -55,7 +47,6 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
           bank: bank.current!,
           river: river.current!,
           beaver: beaver.current!,
-          underside: underside.current!,
         });
         setReady(true);
       },
@@ -96,19 +87,14 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
       </div>
       <div className="river-depths">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-deep-water">
-          <Still name="depths" />
-          <div className="beaver-underside">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/faq-schedule/underside.webp" alt="" loading="lazy" decoding="async" />
-            <canvas ref={underside} />
-          </div>
+          <DeepWater />
           {bubbles.map(([x, y, size], i) => (
             <span
-              key={x}
+              key={`${x} ${y}`}
               className="depths-bubble bubble"
               style={{
                 left: `${x}%`,
-                top: `${y}%`,
+                top: `calc(${y} * var(--unit))`,
                 width: `calc(${2 * size} * var(--unit))`,
                 animationDelay: `${i * -1.7}s`,
                 animationDuration: `${8 + (i % 4) * 2}s`,
@@ -116,7 +102,7 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
             />
           ))}
           <div className="river-front">
-            <Still name="front" />
+            <Still folder="faq-schedule" name="front" />
           </div>
         </div>
         {below}
