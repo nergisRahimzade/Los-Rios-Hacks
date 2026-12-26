@@ -1,5 +1,5 @@
 import { clamp01, fill, spline, type Canvas, type Point } from "@/lib/river/shapes";
-import { mix } from "./wing";
+import { blend } from "@/lib/falcon/ink";
 
 /** The middle of a river, from its spring to its end: x, y, width. */
 type Course = [x: number, y: number, width: number][];
@@ -247,7 +247,7 @@ export class Vista {
     const { horizon, height } = this.plan;
     for (const { x, y, size, pine, shape, tint } of this.trees) {
       const near = clamp01((y - horizon) / (height - horizon));
-      const shade = (warm: string, cool: string) => mix(warm, cool, near ** 0.8);
+      const shade = (warm: string, cool: string) => blend(warm, cool, near ** 0.8);
       const [lit, dim] = pine
         ? [shade("#8fae92", "#4b8088"), shade("#769a8e", "#33597c")]
         : tint < 0.5

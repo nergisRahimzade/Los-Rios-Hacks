@@ -1,4 +1,4 @@
-/** A spot, or a direction, on the falcon: forward, down, and out of the page toward the viewer */
+/** A spot, or a direction, on a bird: along it, down, and out of the page toward the viewer */
 export type Spot = [x: number, y: number, z: number];
 
 /** Where a spot shows up on the canvas, and how many pixels one unit has there */
@@ -35,7 +35,11 @@ export type View = {
 export class Camera {
   private readonly turns: number[];
 
-  constructor(private readonly view: View) {
+  constructor(
+    private readonly view: View,
+    /** The spot that stays put as the bird turns */
+    private readonly middle: Spot = MIDDLE,
+  ) {
     const { yaw, pitch, roll } = view;
     this.turns = [yaw, pitch, roll].flatMap((angle) => [Math.cos(angle), Math.sin(angle)]);
   }
@@ -49,7 +53,7 @@ export class Camera {
   }
 
   private place(spot: Spot) {
-    return plus(this.turn(plus(spot, MIDDLE, -1)), this.view.at);
+    return plus(this.turn(plus(spot, this.middle, -1)), this.view.at);
   }
 
   see(spot: Spot): Seen {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MeadowStage } from "@/lib/meadow/stage";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { Still } from "./still";
 
 /**
@@ -16,7 +16,6 @@ export function MeadowRiver() {
   const stage = useRef<MeadowStage>(null);
   const [ready, setReady] = useState(false);
   const [drawn, setDrawn] = useState(false);
-  const held = useHeldStill();
 
   // It loads apart from the page. Until then, a still picture shows the same water.
   useEffect(() => {
@@ -47,11 +46,11 @@ export function MeadowRiver() {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill(held || motion.matches);
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, ready]);
+  }, [ready]);
 
   return (
     <div ref={picture} aria-hidden="true" className="meadow-river" data-drawn={drawn || undefined}>

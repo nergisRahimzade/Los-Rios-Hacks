@@ -55,9 +55,6 @@ const strays = list(64, 9, (dice) => ({
   phase: dice.roll(0, 9),
 }));
 
-/** `held` stops what moves by itself, and `calm` is for visitors who ask for less motion. */
-export type Stillness = { held: boolean; calm: boolean };
-
 /** Where a feather hangs, in CSS pixels, for the button over it */
 export type FeatherSpot = { x: number; y: number; length: number; width: number; angle: number };
 
@@ -111,7 +108,8 @@ export class FalconStage {
   private onScreen = false;
   private picked: number | null = null;
   private pickable: boolean | null = null;
-  private stillness: Stillness = { held: false, calm: false };
+  /** For visitors who ask for less motion */
+  private still = false;
   /** Slow devices get a softer picture instead of a jerky one. */
   private quality = 1;
   private slowFrames = 0;
@@ -150,8 +148,8 @@ export class FalconStage {
     if (this.layout && !this.cleanup.signal.aborted) this.loop.wake();
   };
 
-  setStill(stillness: Stillness) {
-    this.stillness = stillness;
+  setStill(still: boolean) {
+    this.still = still;
     this.wake();
   }
 
@@ -159,10 +157,6 @@ export class FalconStage {
   pick(index: number | null) {
     this.picked = index;
     this.wake();
-  }
-
-  private get still() {
-    return this.stillness.held || this.stillness.calm;
   }
 
   private layOut() {
@@ -240,13 +234,13 @@ export class FalconStage {
     const { top, bottom } = track.getBoundingClientRect();
     const windows = -top / view.clientHeight;
     this.onScreen = this.near && windows > -1.05 && bottom > 0;
-    if (this.stillness.calm) {
+    if (this.still) {
       this.story = scenes.end;
       return false;
     }
     const pace = windows > 0 && this.layout!.tall ? TALL_PACE : 1;
     const goal = Math.max(-1.2, Math.min(scenes.end, windows * pace));
-    if (this.story === null || this.still || Math.abs(goal - this.story) < 0.0004) this.story = goal;
+    if (this.story === null || Math.abs(goal - this.story) < 0.0004) this.story = goal;
     // This keeps up with the wheel, and smooths out its steps.
     else this.story += (goal - this.story) * (1 - Math.exp(-seconds * 9));
     return this.story !== goal;
@@ -293,11 +287,11 @@ export class FalconStage {
   }
 
   private drawScene(layout: Layout, world: World, story: number) {
-    const { context: c, clock, stillness } = this;
+    const { context: c, clock, still } = this;
     const { width, height, pixels, tall } = layout;
     // Tall windows keep still, and so does the picture for visitors who ask for less motion.
     const start = tall ? 1 : FAR_ZOOM;
-    const zoom = mixed(start, 1, stillness.calm ? 0 : closeUp(story));
+    const zoom = mixed(start, 1, still ? 0 : closeUp(story));
     // The view closes in on this spot, by the falcon's wing.
     const [focusX, focusY] = [layout.x + 1080 * layout.scale, layout.y + 600 * layout.scale];
     const lookAt = ({ scale, x, y }: { scale: number; x: number; y: number }, close: number) => {
@@ -314,7 +308,7 @@ export class FalconStage {
 
     // The river from About sits at the top of the window until the view starts to close in.
     lookAt({ scale: layout.riverUnit, x: 0, y: 0 }, zoom / start);
-    if (story < 1.2 || stillness.calm) drawUpperRiver(c, layout.river, riverTime(this.still), this.alongRiver);
+    if (story < 1.2 || still) drawUpperRiver(c, layout.river, riverTime(still), this.alongRiver);
 
     lookAt(layout, zoom);
     world.drawAir(c, frame, story, clock.travelled, false);
@@ -359,7 +353,7 @@ export class FalconStage {
   private drawPass({ width, height, pixels }: Layout, story: number) {
     const { overlayContext: c, clock } = this;
     const { overlay } = this.options;
-    const pose = this.stillness.calm ? null : passPose(story, clock, Math.max(width / 600, height / 430));
+    const pose = this.still ? null : passPose(story, clock, Math.max(width / 600, height / 430));
     overlay.hidden = !pose;
     if (!pose) return;
     c.setTransform(1, 0, 0, 1, 0, 0);

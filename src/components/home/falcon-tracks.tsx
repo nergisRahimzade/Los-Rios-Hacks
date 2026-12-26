@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import type { FalconStage, FeatherSpot } from "@/lib/falcon/stage";
 import { cx } from "@/lib/cx";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import type { Track } from "../../../content/tracks";
-import { HoldStill } from "./hold-still";
 import { TrackBox } from "./track-box";
 
 /** Fingers need at least this much room, in CSS pixels. */
@@ -27,7 +26,6 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
   /** Clicking chooses a track, and hovering or focusing only previews one. */
   const [chosen, setChosen] = useState<number | null>(null);
   const [previewed, setPreviewed] = useState<number | null>(null);
-  const held = useHeldStill();
   const shown = pickable ? (previewed ?? chosen) : null;
 
   // The scene is a lot of drawing code, so it loads apart from the page.
@@ -62,11 +60,11 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill({ held, calm: motion.matches });
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, ready]);
+  }, [ready]);
 
   useEffect(() => stage.current?.pick(shown), [shown, ready]);
 
@@ -110,7 +108,6 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
           <p aria-hidden="true" className="falcon-hint sunlit font-river">
             Keep scrolling
           </p>
-          <HoldStill className="right-3" />
         </div>
       </div>
       <div aria-hidden="true" className="falcon-pass">

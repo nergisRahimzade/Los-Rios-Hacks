@@ -8,7 +8,7 @@ import { LinkStates } from "@/lib/river/link-states";
 import { Loop } from "@/lib/river/loop";
 import { easeOut } from "@/lib/river/shapes";
 import { layOutSlimRiver, SLIM_HEIGHT } from "@/lib/river/slim-river";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { menuLinks } from "./nav-links";
 
 const labels = menuLinks.map(({ label }) => label);
@@ -129,7 +129,6 @@ export function SlimRiver({ current, running, home, menuButton, onFollow }: Slim
   const river = useRef<ReturnType<typeof runSlimRiver>>(null);
   const [states] = useState(() => new LinkStates());
   const [spots, setSpots] = useState<Record<string, Spot> | null>(null);
-  const held = useHeldStill();
 
   useEffect(() => {
     const page = new AbortController();
@@ -146,11 +145,11 @@ export function SlimRiver({ current, running, home, menuButton, onFollow }: Slim
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => river.current?.setStill(held || motion.matches);
+    const update = () => river.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held]);
+  }, []);
 
   useEffect(() => river.current?.setRunning(running), [running]);
   useEffect(() => states.setCurrent(current), [states, current]);

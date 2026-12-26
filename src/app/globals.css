@@ -244,13 +244,8 @@ body {
   visibility: hidden;
 }
 
-/* The button makes way for the trees that rise over the end of the hawk's scene. */
-.river-track[data-landed] .hold-still {
-  visibility: hidden;
-}
-
 /*
- * The numbers under the hawk's wing, cut out like the sign: a stepped navy panel, a thick gold edge and
+ * The numbers on the hawk's wing, cut out like the sign: a stepped navy panel, a thick gold edge and
  * a solid gold shadow. --k is a pixel of the design, so they grow and shrink with the picture.
  */
 .hawk-stats {
@@ -260,7 +255,7 @@ body {
 }
 
 .hawk-stat {
-  --k: 0.113cqh;
+  --k: 0.09cqh;
   position: absolute;
   top: 0;
   left: 0;
@@ -830,7 +825,6 @@ main section.falcon-track {
     height: auto;
   }
 
-  .falcon-view .hold-still,
   .falcon-hint,
   .track-prompt,
   .track-squares {
@@ -1970,10 +1964,6 @@ main section.falcon-track {
   }
 }
 
-.beaver-river[data-held] :is(.bubble, .college-star, .star-heart, .college-logos li, .sponsor-tier li) {
-  animation-play-state: paused;
-}
-
 /*
  * Meet the Organizers: the river's end. --unit is one unit of the picture, which is 1920 wide, or 780 in tall windows.
  * src/lib/meadow/layout.ts and the pictures in public/images/meadow use the same units.
@@ -2349,10 +2339,6 @@ main section.falcon-track {
       translate 0.55s 0.2s cubic-bezier(0.3, 1.45, 0.55, 1),
       visibility 0s 0.2s;
   }
-
-  [data-held] & > div {
-    transition: none;
-  }
 }
 
 .portrait-drawing {
@@ -2670,10 +2656,6 @@ main section.falcon-track {
   }
 }
 
-.river-footer[data-held] .afloat {
-  animation-play-state: paused;
-}
-
 @keyframes afloat {
   from {
     transform: translateY(-3px) rotate(-0.7deg);
@@ -2723,10 +2705,6 @@ main section.falcon-track {
 
   @media (prefers-reduced-motion: no-preference) {
     animation: vine-sway 6s ease-in-out infinite alternate;
-  }
-
-  &[data-held] {
-    animation-play-state: paused;
   }
 }
 

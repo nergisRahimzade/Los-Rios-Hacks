@@ -8,7 +8,6 @@ import { event } from "../../../content/event";
 import { CutOutLetters } from "@/components/home/cut-out-letters";
 import { Still } from "@/components/home/still";
 import { ExternalLink } from "@/components/ui/external-link";
-import { useHeldStill } from "@/lib/river/stillness";
 
 const linkStyle =
   "inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 transition-colors hover:text-gold hover:decoration-4";
@@ -51,10 +50,8 @@ const floating = (i: number): ComponentProps<"a"> => ({ className: "afloat", sty
 
 /** On the home page the footer lies in the last stretch of the river, so it has no background of its own. */
 function RiverFooter() {
-  const held = useHeldStill();
-
   return (
-    <footer data-held={held || undefined} className="river-footer">
+    <footer className="river-footer">
       <div>
         <div className="river-footer-plants">
           <Still folder="meadow" name="foot" />

@@ -1,6 +1,6 @@
 import { stats } from "../../../content/stats";
 
-/** Lies over the picture. The hero's stage puts each stat under the hawk's wing as it lifts. */
+/** Lies over the picture. The hero's stage puts each stat on the hawk's near wing as it spreads. */
 export function HawkStats() {
   return (
     <dl aria-label="The event in numbers" className="hawk-stats">

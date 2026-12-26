@@ -4,7 +4,7 @@ export type Stat = {
   label: string;
 };
 
-/** The numbers under the hawk's wing. Placeholders until the organizers have the real ones. */
+/** The numbers on the hawk's wing. Placeholders until the organizers have the real ones. */
 export const stats: [Stat, Stat, Stat, Stat] = [
   { value: "00+", label: "hackers" },
   { value: "$00k", label: "in prizes" },
