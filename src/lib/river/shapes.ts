@@ -88,15 +88,8 @@ export function fillEdge(c: Canvas, points: Point[], width: number, color: strin
   c.restore();
 }
 
-/** A brush stroke. The tapers are the parts of its length, 0 to 1, that thin out at each end. */
-export function brush(
-  c: Canvas,
-  points: Point[],
-  width: number,
-  color: string,
-  startTaper = 0.35,
-  endTaper = 0.6,
-) {
+/** The outline of a brush stroke. The tapers are the parts of its length, 0 to 1, that thin out at each end. */
+export function brushOutline(points: Point[], width: number, startTaper = 0.35, endTaper = 0.6) {
   const line = spline(points, 10) as Point[];
   const last = line.length - 1;
   const left: Point[] = [];
@@ -115,5 +108,9 @@ export function brush(
     left.push([x + nx, y + ny]);
     right.push([x - nx, y - ny]);
   });
-  fill(c, [...left, ...right.reverse()], color);
+  return [...left, ...right.reverse()];
+}
+
+export function brush(c: Canvas, points: Point[], width: number, color: string, startTaper?: number, endTaper?: number) {
+  fill(c, brushOutline(points, width, startTaper, endTaper), color);
 }
