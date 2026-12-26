@@ -2,145 +2,64 @@ import Image from "next/image";
 import { sponsorTiers, type Sponsor } from "../../../content/sponsors";
 import { ButtonLink } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
-import { cx } from "@/lib/cx";
-import { Rocks } from "./scenery";
+import { CutOutLetters } from "./cut-out-letters";
 
-/** Box and text sizes, largest tier first. Any further tiers use the last one. */
-const sizes = [
-  "min-h-28 w-64 text-2xl sm:min-h-36 sm:w-80 sm:text-3xl",
-  "min-h-24 w-56 text-xl sm:min-h-28 sm:w-64 sm:text-2xl",
-  "min-h-20 w-36 text-lg sm:min-h-24 sm:w-52 sm:text-xl",
-];
+/** The largest tier comes first and gets the largest bubbles. Any further tiers use the last size. */
+const sizes = ["large", "medium", "small"];
 
-const bubbles = [
-  [90, 560, 14], [130, 380, 8], [210, 640, 10], [330, 480, 7], [1130, 600, 12],
-  [1190, 420, 8], [1290, 560, 16], [1340, 340, 9], [1400, 660, 8], [40, 300, 9],
-];
-
-const weeds = [
-  [70, 190, "stroke-reed"], [110, 130, "stroke-moss"], [150, 220, "stroke-reed"],
-  [330, 110, "stroke-moss"], [380, 160, "stroke-reed"], [480, 100, "stroke-moss"], [560, 90, "stroke-reed"],
-  [620, 150, "stroke-moss"], [670, 80, "stroke-reed"], [760, 170, "stroke-reed"],
-  [820, 100, "stroke-moss"], [1010, 150, "stroke-reed"], [1050, 100, "stroke-moss"],
-  [1240, 210, "stroke-reed"], [1290, 140, "stroke-moss"], [1330, 240, "stroke-reed"],
-  [1390, 160, "stroke-moss"],
-] as const;
-
-/** A strand of seaweed. Origin is where it meets the riverbed. */
-function weedPath(height: number) {
-  const step = height / 3;
-  return `M0 0C-22 ${-step / 2} 22 ${-step} 0 ${-step * 1.5}C-18 ${-step * 2} 16 ${-step * 2.5} 4 ${-height}`;
-}
-
-function Underwater() {
+/** A bubble made like the hero's droplets */
+function SponsorBubble({ sponsor }: { sponsor: Sponsor }) {
   return (
-    <>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 800"
-        preserveAspectRatio="xMidYMin slice"
-        className="absolute inset-0 -z-10 size-full"
-      >
-        <path className="fill-glint opacity-15" d="M260 0H420L180 800H-120ZM640 0H730L700 800H480ZM1010 0H1180L1420 800H1120Z" />
-        {bubbles.map(([x, y, r], i) => (
-          <circle
-            key={x}
-            className="bubble fill-glint/20 stroke-glint stroke-2"
-            cx={x}
-            cy={y}
-            r={r}
-            style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${8 + (i % 4) * 2}s` }}
-          />
-        ))}
+    <ExternalLink href={sponsor.url} className="sponsor-bubble">
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        <circle className="bubble-shade" cx="50" cy="50" r="46.3" />
+        <circle className="bubble-face" cx="46.5" cy="45" r="45.4" />
+        <path className="fill-white" d="M14 42C18 26 28 16 42 13C32 19 23 28 19 41C18 45 13 46 14 42Z" />
       </svg>
-      {/* The water of the section above. It gets darker further down. */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 -top-px -z-10 h-20 w-full sm:h-28"
-      >
-        <path className="fill-deep-water" d="M0 0H1440V62C1260 98 1080 38 900 62C700 88 520 40 340 66C200 84 90 74 0 56Z" />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 280"
-        preserveAspectRatio="xMidYMax slice"
-        className="absolute inset-x-0 -bottom-px -z-10 h-48 w-full sm:h-64"
-      >
-        {weeds.map(([x, height, color], i) => (
-          <g key={x} transform={`translate(${x} 262)`}>
-            <path
-              className={cx("seaweed fill-none stroke-14", color)}
-              strokeLinecap="round"
-              d={weedPath(height)}
-              style={{ animationDelay: `${i * -0.8}s` }}
-            />
-          </g>
-        ))}
-        <Rocks x={230} y={258} scale={0.9} />
-        <Rocks x={920} y={260} scale={0.7} />
-        <path className="fill-bark" d="M0 244C240 222 480 262 760 246C1020 232 1220 262 1440 240V280H0Z" />
-      </svg>
-    </>
-  );
-}
-
-function SponsorLink({ sponsor, size }: { sponsor: Sponsor; size: string }) {
-  return (
-    <ExternalLink
-      href={sponsor.url}
-      className={cx(
-        "relative grid grid-cols-[minmax(0,1fr)] content-center rounded-[2rem] border-4 border-glint bg-mist px-4 py-2 text-center hyphens-auto font-display leading-tight font-black text-night transition duration-200 hover:-translate-y-1 hover:border-gold hover:bg-white",
-        size,
-      )}
-    >
       {sponsor.logo ? (
-        <span className="absolute inset-4">
-          <Image src={sponsor.logo} alt={sponsor.name} fill sizes="20rem" className="object-contain" />
+        <span className="relative size-[66%]">
+          <Image src={sponsor.logo} alt={sponsor.name} fill sizes="16rem" className="object-contain" />
         </span>
       ) : (
-        sponsor.name
+        <span className="sponsor-name" data-long={sponsor.name.length > 18 || undefined}>
+          {sponsor.name}
+        </span>
       )}
     </ExternalLink>
   );
 }
 
+/** They float in the river under the beaver, below the college logos. See BeaverRiver. */
 export function Sponsors() {
   const tiers = sponsorTiers.filter((tier) => tier.sponsors.length > 0);
 
   return (
-    <section
-      id="sponsors"
-      aria-labelledby="sponsors-heading"
-      className="relative isolate overflow-clip bg-deep px-5 pt-32 pb-60 text-mist sm:pt-40 sm:pb-80"
-    >
-      <Underwater />
-      <div className="submerge mx-auto max-w-5xl text-center">
-        <h2 id="sponsors-heading" className="font-display text-4xl font-black text-butter sm:text-5xl">
-          Our sponsors
-        </h2>
-        {tiers.length === 0 && (
-          <>
-            <p className="mt-6 mb-7 text-xl">Our first sponsors will appear here.</p>
-            <ButtonLink href="/sponsor">Sponsor us</ButtonLink>
-          </>
-        )}
-        {tiers.map((tier, i) => (
-          <div key={tier.name} className="mt-10">
-            <h3 id={`sponsors-${i}`} className="font-display text-2xl font-black">
-              {tier.name}
-            </h3>
-            <ul aria-labelledby={`sponsors-${i}`} className="mt-4 flex flex-wrap justify-center gap-4 sm:gap-6">
-              {tier.sponsors.map((sponsor) => (
-                <li key={sponsor.name}>
-                  <SponsorLink sponsor={sponsor} size={sizes[Math.min(i, sizes.length - 1)]} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <section id="sponsors" aria-labelledby="sponsors-heading" className="sponsors">
+      <h2 id="sponsors-heading" aria-label="Our Sponsors" className="cut-out-title font-river">
+        <CutOutLetters text="Our" />
+        <span aria-hidden="true" className="title-gap" />
+        <CutOutLetters text="Sponsors" />
+      </h2>
+      {tiers.length === 0 && (
+        <div className="sponsors-soon">
+          <p>Our first sponsors will appear here.</p>
+          <ButtonLink href="/sponsor">Sponsor us</ButtonLink>
+        </div>
+      )}
+      {tiers.map((tier, i) => (
+        <div key={tier.name} className="sponsor-tier" data-size={sizes[Math.min(i, sizes.length - 1)]}>
+          <h3 id={`sponsors-${i}`} className="font-river">
+            {tier.name}
+          </h3>
+          <ul aria-labelledby={`sponsors-${i}`}>
+            {tier.sponsors.map((sponsor) => (
+              <li key={sponsor.name}>
+                <SponsorBubble sponsor={sponsor} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }
