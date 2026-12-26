@@ -21,8 +21,8 @@ export class DeepStage {
   /** The river fills `box`, and `onDrawn` is called once it shows. */
   constructor(canvas: HTMLCanvasElement, private readonly box: HTMLElement, private readonly onDrawn: () => void) {
     this.view = new ViewCanvas(canvas, box);
-    this.views = new IntersectionObserver(([entry]) => {
-      this.onScreen = entry.isIntersecting;
+    this.views = new IntersectionObserver((entries) => {
+      this.onScreen = entries[entries.length - 1].isIntersecting;
       this.wake();
     }, { rootMargin: "20%" });
     this.resizes.observe(box);

@@ -111,8 +111,8 @@ export class HeroStage {
       this.layOut().catch(onError);
     });
     resizes.observe(canvas);
-    const views = new IntersectionObserver(([entry]) => {
-      this.onScreen = entry.isIntersecting;
+    const views = new IntersectionObserver((entries) => {
+      this.onScreen = entries[entries.length - 1].isIntersecting;
       if (this.onScreen) this.wake();
       else this.finish();
     });

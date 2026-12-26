@@ -23,23 +23,6 @@ export function Tree(props: PlacedProps) {
   );
 }
 
-/** A clump of reeds and brush. Origin is the middle of the base. */
-export function Brush(props: PlacedProps) {
-  return (
-    <g transform={place(props)}>
-      <path
-        className="fill-reed"
-        d="M-60 0C-66-26-48-40-34-34C-32-58-6-62 2-46C14-62 40-54 38-34C56-38 68-20 60 0Z"
-      />
-      <path
-        className="fill-none stroke-deep stroke-5"
-        strokeLinecap="round"
-        d="M-20 0C-22-30-28-54-38-74M0 0C0-34 2-64 8-92M20 0C24-26 32-46 44-62"
-      />
-    </g>
-  );
-}
-
 /** Origin is the middle of the base. */
 export function Rocks(props: PlacedProps) {
   return (

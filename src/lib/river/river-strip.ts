@@ -41,8 +41,8 @@ export class RiverStrip {
     private readonly onDrawn: () => void,
   ) {
     this.context = canvas.getContext("2d")!;
-    this.views = new IntersectionObserver(([entry]) => {
-      this.onScreen = entry.isIntersecting;
+    this.views = new IntersectionObserver((entries) => {
+      this.onScreen = entries[entries.length - 1].isIntersecting;
       this.wake();
     });
     this.resizes.observe(canvas);

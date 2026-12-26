@@ -147,8 +147,8 @@ export class PantherStage {
     resizes.observe(picture);
     window.addEventListener("resize", () => this.layOut(), { signal });
     const views = new IntersectionObserver(
-      ([entry]) => {
-        this.near = entry.isIntersecting;
+      (entries) => {
+        this.near = entries[entries.length - 1].isIntersecting;
         if (this.near) this.wake();
       },
       { rootMargin: "40% 0px 20%" },

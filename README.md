@@ -28,6 +28,8 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 **Falcon scene:** Scrolling past About, the falcon shoots by. The view chases it, six feathers tear off, and the Tracks box opens. Each feather shows one track of `content/tracks.ts`. `scenes` in `src/lib/falcon/story.ts` sets when everything happens, and `.falcon-track` in `src/app/globals.css` how long it lasts.
 
+**Meet the Organizers and the end of the river:** The names come from `content/organizers.ts`. Each photo goes in `public/images/organizers/`, and the page repaints it in its own four flat tones. Whoever has no photo gets a drawing. The names turn by themselves until somebody uses them. `src/lib/meadow/` runs the river and the four mascots, and `layout.ts` there says where each one lives. On the home page, the footer lies in the same water.
+
 ## Tech stack
 
 | Part | Tool |
@@ -55,7 +57,8 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   ├── docs/                 # Sponsorship packet PDF (FE-10)
 │   └── images/
 │       ├── hero/             # Scenery of the home page hero: wide for computers, tall for phones
-│       ├── organizers/       # Organizer photos (FE-9)
+│       ├── meadow/           # The end of the river, and the mascots' sprites
+│       ├── organizers/       # Organizer photos (FE-9), and the drawings for whoever has none
 │       └── sponsors/         # Sponsor logos (FE-6)
 ├── src/
 │   ├── app/                  # Next.js routes: one folder = one URL
