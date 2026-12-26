@@ -129,14 +129,20 @@ export function waterline(river: River, extra = 0) {
   return river.outline(uneven(1), uneven(4));
 }
 
-export function drawBanks(c: Canvas, river: River, { sand = 1, sandColors = bank }: RiverLook) {
-  const wobble = (width: number, phase: number) => (slice: Slice) =>
+/** The outer edge of the sand, or of its shaded side. */
+export function sandline(river: River, width: number) {
+  const wobble = (phase: number) => (slice: Slice) =>
     width *
     scaleOf(slice) *
-    sand *
     (1 + 0.42 * Math.sin(slice.along * 4.1 + phase) + 0.25 * Math.sin(slice.along * 9.7 + phase * 2));
-  fill(c, river.outline(wobble(24, 1), wobble(24, 4)), sandColors.shade);
-  fill(c, river.outline(wobble(17, 1), wobble(17, 4)), sandColors.lit);
+  return river.outline(wobble(1), wobble(4));
+}
+
+export const SAND = { shade: 24, lit: 17 };
+
+export function drawBanks(c: Canvas, river: River, { sand = 1, sandColors = bank }: RiverLook) {
+  fill(c, sandline(river, SAND.shade * sand), sandColors.shade);
+  fill(c, sandline(river, SAND.lit * sand), sandColors.lit);
 }
 
 /** `time` is in seconds. The ribbons' edges travel downstream with it. */

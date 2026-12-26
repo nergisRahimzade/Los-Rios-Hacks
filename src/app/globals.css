@@ -1166,6 +1166,476 @@ main section.falcon-track {
   }
 }
 
+/*
+ * FAQ and Schedule: a river between two meadows, and below its bushes the same river cut open. --unit is one unit
+ * of the picture, which is 1920 wide, or 780 in tall windows. --height, --top and --bottom are the picture's, as in
+ * src/lib/river/widening-river.ts: what lies between its top and its bottom stretches when the text needs more room.
+ */
+.beaver-river {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  color: var(--color-navy);
+  font-weight: 500;
+
+  /* The river's mouth reaches into the section above. */
+  overflow-x: clip;
+}
+
+.beaver-bank,
+.river-depths {
+  --unit: calc(100cqw / 1920);
+  position: relative;
+
+  @variant tall {
+    --unit: calc(100cqw / 780);
+  }
+}
+
+.beaver-bank {
+  --height: 2186;
+  --top: 410;
+  --bottom: 886;
+  --mouth: 110;
+  --side: 85;
+  --column: 550;
+  display: grid;
+  grid-template-columns: repeat(2, calc(var(--column) * var(--unit)));
+  align-content: start;
+  justify-content: space-between;
+  min-height: calc(var(--height) * var(--unit));
+  padding: calc(66 * var(--unit)) calc(var(--side) * var(--unit)) calc(var(--bottom) * var(--unit));
+
+  /* Small windows need all the room beside the river. */
+  @media (max-width: 64rem) {
+    --side: 40;
+    --column: 620;
+  }
+
+  @variant tall {
+    --height: 4600;
+    --top: 420;
+    --bottom: 900;
+    --side: 36;
+    --column: 566;
+    grid-template-columns: calc(var(--column) * var(--unit));
+    row-gap: calc(110 * var(--unit));
+    min-height: calc(3560 * var(--unit));
+    padding-top: calc(130 * var(--unit));
+  }
+}
+
+/* One picture in three parts */
+.bank-top,
+.bank-middle,
+.bank-bottom {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+
+  & img {
+    position: absolute;
+    inset-inline: 0;
+    width: 100%;
+    max-width: none;
+    height: calc((var(--height) + var(--mouth)) * var(--unit));
+  }
+}
+
+/* A pixel more hides the seams. */
+.bank-top {
+  top: calc(-1 * var(--mouth) * var(--unit));
+  height: calc((var(--top) + var(--mouth)) * var(--unit) + 1px);
+
+  & img {
+    top: 0;
+  }
+}
+
+.bank-middle {
+  --middle: calc(var(--height) - var(--top) - var(--bottom));
+  top: calc(var(--top) * var(--unit));
+  bottom: calc(var(--bottom) * var(--unit));
+
+  & img {
+    top: calc(-100% * (var(--top) + var(--mouth)) / var(--middle));
+    height: calc(100% * (var(--height) + var(--mouth)) / var(--middle));
+  }
+}
+
+.bank-bottom {
+  bottom: 0;
+  height: calc(var(--bottom) * var(--unit) + 1px);
+
+  & img {
+    bottom: 0;
+  }
+}
+
+.bank-river {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* The boxes that the canvases cover, as in src/lib/beaver/stage.ts. The still pictures cover the same. */
+.beaver,
+.beaver-underside {
+  --size: var(--unit);
+  position: absolute;
+
+  @variant tall {
+    --size: calc(0.78 * var(--unit));
+  }
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .beaver-river[data-ready] & img {
+    visibility: hidden;
+  }
+}
+
+.beaver {
+  bottom: calc(586 * var(--unit) - 380 * var(--size));
+  left: calc(956 * var(--unit) - 560 * var(--size));
+  width: calc(1120 * var(--size));
+  height: calc(800 * var(--size));
+
+  @variant tall {
+    bottom: calc(490 * var(--unit) - 380 * var(--size));
+    left: calc(390 * var(--unit) - 560 * var(--size));
+  }
+}
+
+.beaver-underside {
+  top: calc(-20 * var(--size));
+  left: calc(956 * var(--unit) - 420 * var(--size));
+  width: calc(860 * var(--size));
+  height: calc(450 * var(--size));
+
+  @variant tall {
+    left: calc(390 * var(--unit) - 420 * var(--size));
+  }
+}
+
+.bank-section {
+  main &[id] {
+    scroll-margin-top: 1rem;
+  }
+
+  & > .cut-out-title {
+    width: fit-content;
+    margin-bottom: 0.52em;
+    font-size: calc(110 * var(--unit));
+    line-height: 1;
+
+    @variant tall {
+      font-size: calc(102 * var(--unit));
+    }
+  }
+}
+
+/* A window onto the sunrise, with a tab for its name. The corners are a little crooked, like the other boards. */
+.sunrise-board {
+  --name-size: min(max(1.6rem, 54 * var(--unit)), 66 * var(--unit));
+  --tab: calc(0.88 * var(--name-size));
+  --edge: calc(7.5 * var(--unit));
+  position: relative;
+  isolation: isolate;
+  padding: 0 calc(34 * var(--unit)) calc(24 * var(--unit));
+  font-size: max(1.0625rem, 31 * var(--unit));
+  line-height: 1.2;
+
+  @variant tall {
+    font-size: max(1.0625rem, 28 * var(--unit));
+  }
+
+  & + & {
+    margin-top: calc(48 * var(--unit));
+  }
+
+  & h3 {
+    position: relative;
+    width: fit-content;
+    height: calc(1.6 * var(--name-size));
+    margin-left: calc(-34 * var(--unit));
+    padding: calc(0.12 * var(--name-size)) calc(48 * var(--unit)) 0 calc(34 * var(--unit));
+    font-size: var(--name-size);
+  }
+
+  & .cut-out-title {
+    display: block;
+    margin: 0;
+    font-size: 1em;
+    line-height: 1.25;
+    text-align: left;
+
+    & span:first-child {
+      background: var(--color-cream);
+      box-shadow: 0.05em 0.06em #dc9f6c;
+    }
+  }
+}
+
+/*
+ * Both pieces of a board reach --rim past their place, which leaves room for the edge. The corners count from there,
+ * and --grow pushes them outward for the edge and its shadow.
+ */
+.board-body,
+.board-tab {
+  --rim: calc(20 * var(--unit));
+  --grow: 0px;
+  position: absolute;
+  z-index: -1;
+}
+
+.board-body {
+  inset: calc(var(--tab) - var(--rim)) calc(-1 * var(--rim)) calc(-1 * var(--rim));
+  clip-path: polygon(
+    calc(var(--rim) - var(--grow)) calc(var(--rim) - var(--grow)),
+    calc(100% - var(--rim) + var(--grow)) calc(var(--rim) - 4 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) - 6 * var(--unit) + var(--grow)) calc(100% - var(--rim) - 8 * var(--unit) + var(--grow)),
+    calc(var(--rim) + 5 * var(--unit) - var(--grow)) calc(100% - var(--rim) + var(--grow))
+  );
+}
+
+.board-tab {
+  inset: calc(-1 * var(--rim)) calc(-1 * var(--rim)) auto;
+  height: calc(var(--tab) + 2 * var(--rim));
+  clip-path: polygon(
+    calc(var(--rim) - 2 * var(--unit) - var(--grow)) calc(var(--rim) + 6 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) - 3 * var(--unit) + var(--grow)) calc(var(--rim) - 4 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) + var(--grow)) calc(100% - var(--rim) + 2 * var(--unit)),
+    calc(var(--rim) - var(--grow)) calc(100% - var(--rim) + 2 * var(--unit))
+  );
+}
+
+.board-shadow {
+  --grow: calc(7.5 * var(--unit));
+  z-index: -3;
+  translate: calc(13 * var(--unit)) calc(15 * var(--unit));
+  background: rgb(38 44 102 / 0.28);
+}
+
+.board-edge {
+  --grow: calc(7.5 * var(--unit));
+  z-index: -2;
+  background: #eaae63;
+}
+
+/* All the faces show parts of the same picture, so the sun stands in one place behind them. */
+.board-face {
+  --across: var(--side);
+  background: #f5d3b1 url("/images/faq-schedule/sunrise.svg") no-repeat;
+  background-position:
+    calc(-1 * var(--across) * var(--unit) + var(--rim))
+    calc(-1 * var(--down) * var(--unit) + var(--rim));
+  background-size: calc(1920 * var(--unit)) auto;
+
+  .bank-section + .bank-section & {
+    --across: calc(1920 - var(--side) - var(--column));
+
+    @variant tall {
+      --across: 660;
+    }
+  }
+
+  /* One sun for each board, so that all of them get some */
+  @variant tall {
+    --across: 660;
+    --down: 480 !important;
+  }
+
+  &.board-body {
+    background-position-y: calc(-1 * var(--down) * var(--unit) + var(--rim) - var(--tab));
+  }
+}
+
+.board-note {
+  position: absolute;
+  top: calc(var(--tab) + 2 * var(--unit));
+  right: calc(34 * var(--unit));
+  font-size: min(max(1rem, 27 * var(--unit)), 36 * var(--unit));
+  line-height: 1;
+}
+
+.board-rule {
+  width: 94%;
+  height: calc(4 * var(--unit));
+  margin-bottom: calc(10 * var(--unit));
+  fill: #d98f58;
+}
+
+.question {
+  & summary {
+    display: flex;
+    min-height: 1.5rem;
+    align-items: baseline;
+    gap: calc(14 * var(--unit));
+    margin-inline: calc(-10 * var(--unit));
+    padding: calc(4 * var(--unit)) calc(10 * var(--unit)) calc(6 * var(--unit));
+    border-radius: calc(8 * var(--unit));
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* Room for a finger */
+    @media (pointer: coarse) {
+      min-height: 2.75rem;
+      padding-block: 0.65rem;
+    }
+  }
+
+  & svg {
+    flex: none;
+    width: 0.48em;
+    fill: #c3303f;
+    transition: rotate 0.15s ease-out;
+  }
+
+  &[open] svg {
+    rotate: 90deg;
+  }
+
+  & p {
+    padding: calc(2 * var(--unit)) 0 calc(12 * var(--unit)) calc(0.48em + 14 * var(--unit));
+    color: #3a3f78;
+    font-size: max(1rem, 0.9em);
+    text-wrap: pretty;
+  }
+}
+
+.event {
+  display: grid;
+  grid-template-columns: calc(214 * var(--unit)) 1fr;
+  gap: 0 calc(4 * var(--unit));
+  margin-right: calc(-16 * var(--unit));
+  padding-block: calc(4.5 * var(--unit));
+  font-size: max(1.0625rem, 29 * var(--unit));
+  line-height: 1.1;
+
+  /* The time goes above the title where the boards are narrow. */
+  @media (max-width: 80rem) and (min-aspect-ratio: 1001/1000), (max-width: 40rem) {
+    display: block;
+    padding-block: 0.4rem;
+  }
+
+  & h4 {
+    font-weight: 500;
+  }
+
+  & div p {
+    color: #4a4d80;
+    font-size: max(1rem, 0.78em);
+  }
+}
+
+.event-time {
+  color: #8c2f4b;
+  font-size: max(1rem, 0.82em);
+  line-height: 1.34;
+}
+
+.river-depths {
+  min-height: calc(860 * var(--unit));
+  padding-block: calc(468 * var(--unit)) calc(110 * var(--unit));
+
+  @variant tall {
+    min-height: calc(1010 * var(--unit));
+    padding-block: calc(420 * var(--unit)) calc(60 * var(--unit));
+  }
+
+  & img:not(li *, .beaver-underside *) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The bushes, and the lily pads on the surface */
+.river-front {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-516 * var(--unit));
+  height: calc(1076 * var(--unit));
+
+  @variant tall {
+    top: calc(-340 * var(--unit));
+    height: calc(690 * var(--unit));
+  }
+}
+
+.depths-bubble {
+  position: absolute;
+  aspect-ratio: 1;
+  border: max(1.5px, 2 * var(--unit)) solid var(--color-pale-water);
+  border-radius: 50%;
+  background: rgb(163 207 227 / 0.35);
+}
+
+.college-logos {
+  display: flex;
+  justify-content: center;
+  gap: calc(132 * var(--unit));
+
+  @variant tall {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: calc(44 * var(--unit)) calc(70 * var(--unit));
+  }
+
+  & li {
+    display: grid;
+    width: calc(250 * var(--unit));
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: hidden;
+    border: calc(9 * var(--unit)) solid var(--color-sun);
+    border-radius: 50%;
+    background: white;
+    box-shadow: calc(8 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.25);
+    animation: float 5s ease-in-out infinite alternate;
+  }
+
+  & li:nth-child(2),
+  & li:nth-child(3) {
+    margin-top: calc(34 * var(--unit));
+    margin-bottom: calc(-34 * var(--unit));
+    animation-delay: -2.6s;
+
+    @variant tall {
+      margin-block: 0;
+    }
+  }
+
+  & li:nth-child(even) {
+    animation-duration: 6.2s;
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 calc(-7 * var(--unit));
+  }
+  to {
+    translate: 0 calc(7 * var(--unit));
+  }
+}
+
+.beaver-river[data-held] :is(.bubble, .college-logos li) {
+  animation-play-state: paused;
+}
+
 /* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
 @utility halftone {
   position: relative;

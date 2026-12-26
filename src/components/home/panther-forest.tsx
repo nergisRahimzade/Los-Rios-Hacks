@@ -90,7 +90,8 @@ export function PantherForest({ children }: { children: ReactNode }) {
         </div>
       </div>
       {children}
-      <div className="pointer-events-none absolute inset-0">
+      {/* It ends above the mouth of the next river. */}
+      <div className="pointer-events-none absolute inset-0 bottom-[calc(110*var(--unit))]">
         <div className="sticky top-[calc(100svh-4rem)] h-16">
           <HoldStill className="pointer-events-auto right-3" />
         </div>

@@ -1,37 +1,37 @@
 import { faqGroups } from "../../../content/faq";
+import { CutOutLetters } from "./cut-out-letters";
+import { SunriseBoard } from "./sunrise-board";
 
+/** How far down each board stands, in units of the picture */
+const places = [220, 560, 1000];
+
+/** Opening a question drops a leaf into the river beside it. See BeaverStage. */
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-heading">
-      <h2 id="faq-heading" className="font-display text-5xl font-black">
-        FAQ
+    <section id="faq" aria-labelledby="faq-heading" className="bank-section">
+      <h2 id="faq-heading" aria-label="FAQ" className="cut-out-title font-river">
+        <CutOutLetters text="FAQ" />
       </h2>
-      {faqGroups.length === 0 && <p className="mt-6 text-xl text-mist">Coming soon.</p>}
-      {faqGroups.map((group) => (
-        <div key={group.name} className="mt-8">
-          <h3 className="border-b-2 border-dusk pb-2 font-display text-2xl font-black">
-            {group.name}
-          </h3>
-          <ul className="mt-2 text-xl text-mist">
+      {faqGroups.length === 0 && <p>Coming soon.</p>}
+      {faqGroups.map((group, i) => (
+        <SunriseBoard key={group.name} name={group.name} down={places[Math.min(i, places.length - 1)]}>
+          <ul>
             {group.questions.map(({ question, answer }) => (
               <li key={question}>
-                <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-baseline gap-3 rounded-lg py-2 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 12 14"
-                      className="w-3 shrink-0 fill-gold transition-transform group-open:rotate-90"
-                    >
-                      <path d="M0 0L12 7L0 14Z" />
+                {/* The shared name closes the last question when the next one opens. */}
+                <details name="faq" className="question">
+                  <summary className="sunlit">
+                    <svg aria-hidden="true" viewBox="0 0 15 20">
+                      <path d="M0 0L15 10L0 20Z" />
                     </svg>
                     {question}
                   </summary>
-                  <p className="pb-4 pl-6 text-lg leading-relaxed">{answer}</p>
+                  <p>{answer}</p>
                 </details>
               </li>
             ))}
           </ul>
-        </div>
+        </SunriseBoard>
       ))}
     </section>
   );
