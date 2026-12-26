@@ -1,7 +1,7 @@
 import { droplets, drawHanging, type DropletName, type DropletText } from "./droplets";
 import { arrivalAt, drawCourse, drawThrown, frontAt, openingTimes, type Course, type Stone } from "./opening";
 import { River, type RiverLook } from "./river";
-import { easeOut, type Canvas } from "./shapes";
+import { easeOut, fill, spline, type Canvas, type Point } from "./shapes";
 import { floatWords, type FloatingWord, type LinkState } from "./words";
 
 /** Parts of the still scenery, from back to front. The water is drawn between them. */
@@ -37,6 +37,12 @@ export type Moment = {
   text: DropletText;
   linkState: (name: string) => LinkState;
 };
+
+/** How far down the window reaches, which can be past the picture. `height` counts the space under a phone's toolbar. */
+export type Reach = { floor: number; height: number };
+
+/** The edge of the near ground, where the window shows more than the picture */
+const NEAR_GROUND: Point[] = [[-60, -26], [260, -52], [620, -14], [980, -40], [1360, -58], [1700, -24], [1980, -46]];
 
 /** Seconds from the authored start of a river to its end */
 const seconds = { upper: 1.62, lower: 1.81, pond: 0.73 };
@@ -125,11 +131,19 @@ export class Scene {
     };
   };
 
-  draw(c: Canvas, scenery: Scenery, moment: Moment) {
+  /** Ground in front of the picture, down to the bottom of the window */
+  drawGround(c: Canvas, { floor, height }: Reach) {
+    const bottom = this.layout.height;
+    if (floor < bottom + 1) return;
+    const edge = spline(NEAR_GROUND, 12).map(([x, y]): Point => [x * this.stretch, bottom + y]);
+    fill(c, [...edge, [this.width + 100, height + 900], [-100, height + 900]], "#48708a");
+  }
+
+  draw(c: Canvas, scenery: Scenery, moment: Moment, reach: Reach) {
     const { time, opening, linkState } = moment;
-    const drawLayer = (name: LayerName) => {
+    const drawLayer = (name: LayerName, down = 0) => {
       const { x, y, width, height } = this.layout.layers[name];
-      c.drawImage(scenery[name], x * this.stretch, y, width * this.stretch, height);
+      c.drawImage(scenery[name], x * this.stretch, y + down, width * this.stretch, height);
     };
 
     drawLayer("land");
@@ -145,9 +159,10 @@ export class Scene {
     drawCourse(c, this.pond, time, opening);
     drawLayer("near");
     if (opening === null || frontAt(this.pond, opening) > this.pond.river.length * 0.8) drawLayer("pondLife");
+    this.drawGround(c, reach);
     this.drawDroplet(c, "applyBy", moment);
     this.drawDroplet(c, "countdown", moment);
-    drawLayer("leaves");
+    drawLayer("leaves", reach.floor - this.layout.height);
     this.drawDroplet(c, "apply", moment);
   }
 

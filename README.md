@@ -24,6 +24,8 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 **Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages. On the home page these links float on the upper river of the hero. Once that scrolls away, and on every other page, they float on a slim river at the top. Narrow screens show the word Menu, which opens the full list.
 
+**Hawk scene:** The hero holds still while the page scrolls. The view climbs over the valley, and the hawk flies in and lifts its wing over four stats. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `.river-track` in `src/app/globals.css` sets how long the scene lasts.
+
 ## Tech stack
 
 | Part | Tool |
@@ -37,7 +39,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 ```
 .
 ├── assets/fonts/             # Font for the link preview picture (FE-19)
-├── content/                  # Home page content files: tracks, FAQ, schedule, organizers, sponsors (DA-5, DA-6)
+├── content/                  # Home page content files: tracks, FAQ, schedule, organizers, sponsors, the hawk's stats (DA-5, DA-6)
 ├── docs/                     # Design documents agreed between the teams
 │   ├── api-contract.md       #   Endpoints, inputs, outputs, errors (BE-2)
 │   ├── auth-setup.md         #   Supabase sign-in, Google and Resend settings (BE-3)
@@ -90,6 +92,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   │   └── templates/    #   Confirmation and decision emails
 │   │   ├── validation/       # One rules file used by both the form and the API, plus option lists (DA-4)
 │   │   ├── river/            # Draws the hero: rivers, floating words, droplets and the opening
+│   │   ├── flyover/          # Draws the scroll scene after it: the high view, the hawk and the bursting shapes
 │   │   └── rate-limit/       # Request limits for sign-up, sign-in, submit and upload (BE-13)
 │   └── types/                # Shared TypeScript types
 ├── supabase/
