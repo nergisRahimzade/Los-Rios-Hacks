@@ -1,20 +1,11 @@
-import { drawRiver, type Ribbon, type River } from "./river";
-import type { Canvas } from "./shapes";
+import { drawRiver, type Ribbon } from "./river";
+import type { StripLayout, StripLayouts } from "./river-strip";
 import { drawValleyRiver, valleyBanks } from "./valley-river";
 
 /** Windows that show the tall, narrow arrangement of the clearing. This matches the `upright` variant in globals.css. */
 export const UPRIGHT = "(max-aspect-ratio: 1/1) and (max-width: 48rem)";
 
-/** One river across the clearing, on a strip that spans the window. */
-export type StripLayout = {
-  /** Size of the strip, in the units of the picture */
-  width: number;
-  height: number;
-  banks: number[][];
-  draw: (c: Canvas, river: River, time: number) => void;
-};
-
-export type StripName = "top" | "bottom";
+type StripName = "top" | "bottom";
 
 const ledgeRiver = (width: number, height: number, banks: number[][], ribbons: Ribbon[]): StripLayout => ({
   width,
@@ -32,7 +23,7 @@ const valleyRiver = (width: number, height: number, banks: number[][]): StripLay
 });
 
 /** The river over the ledge leaves on the left, turns out of sight, and comes back along the bottom. */
-export const clearingRivers: Record<"wide" | "upright", Record<StripName, StripLayout>> = {
+const strips: Record<"wide" | "upright", Record<StripName, StripLayout>> = {
   wide: {
     top: ledgeRiver(
       1920,
@@ -89,3 +80,11 @@ export const clearingRivers: Record<"wide" | "upright", Record<StripName, StripL
     bottom: valleyRiver(780, 160, valleyBanks.upright),
   },
 };
+
+const layoutsOf = (name: StripName): StripLayouts => ({
+  wide: strips.wide[name],
+  narrow: strips.upright[name],
+  narrowWindows: UPRIGHT,
+});
+
+export const clearingRivers = { top: layoutsOf("top"), bottom: layoutsOf("bottom") };

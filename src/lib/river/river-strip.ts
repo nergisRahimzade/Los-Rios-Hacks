@@ -1,7 +1,23 @@
-import { clearingRivers, UPRIGHT, type StripLayout, type StripName } from "./clearing-rivers";
 import { Loop } from "./loop";
 import { River } from "./river";
+import type { Canvas } from "./shapes";
 import { riverTime } from "./valley-river";
+
+/** One river that spans the window. */
+export type StripLayout = {
+  /** Size of the strip, in the units of the picture */
+  width: number;
+  height: number;
+  banks: number[][];
+  draw: (c: Canvas, river: River, time: number) => void;
+};
+
+export type StripLayouts = {
+  wide: StripLayout;
+  narrow: StripLayout;
+  /** The windows that get the narrow one, as a media query */
+  narrowWindows: string;
+};
 
 /** Sharper than this costs more time than it shows. */
 const MAX_PIXELS = 2_500_000;
@@ -21,7 +37,7 @@ export class RiverStrip {
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    private readonly name: StripName,
+    private readonly layouts: StripLayouts,
     private readonly onDrawn: () => void,
   ) {
     this.context = canvas.getContext("2d")!;
@@ -49,10 +65,10 @@ export class RiverStrip {
   }
 
   private layOut() {
-    const { canvas, name } = this;
+    const { canvas, layouts } = this;
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
-    const layout = clearingRivers[matchMedia(UPRIGHT).matches ? "upright" : "wide"][name];
+    const layout = matchMedia(layouts.narrowWindows).matches ? layouts.narrow : layouts.wide;
     const pixels = Math.min(devicePixelRatio, Math.sqrt(MAX_PIXELS / (clientWidth * clientHeight)));
     canvas.width = Math.round(clientWidth * pixels);
     canvas.height = Math.round(clientHeight * pixels);

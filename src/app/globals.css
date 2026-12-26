@@ -846,6 +846,326 @@ main section.falcon-track {
   }
 }
 
+/*
+ * The Get involved section: a forest with the panther's tree on the left. --unit is one unit of the picture,
+ * which is 1920 wide, or 780 in tall windows. It grows when the text of a role needs more room.
+ */
+.forest {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  background: #5f938c;
+
+  main &[id] {
+    scroll-margin-top: calc(-6.5rem - 110 * 100vw / 1920);
+
+    @variant tall {
+      scroll-margin-top: calc(-6.5rem + 40 * 100vw / 780);
+    }
+  }
+}
+
+.forest-picture {
+  --unit: calc(100cqw / 1920);
+  position: relative;
+  overflow: clip;
+  padding-block: calc(400 * var(--unit)) calc(300 * var(--unit));
+  color: var(--color-navy);
+  font-weight: 500;
+
+  @variant tall {
+    --unit: calc(100cqw / 780);
+    padding-block: calc(640 * var(--unit)) calc(360 * var(--unit));
+  }
+
+  /* Text at the visitor's own size pushes the forest floor down, and the trees grow along. */
+  & > div > picture {
+    display: block;
+    height: 100%;
+  }
+}
+
+.forest-river,
+.forest-top,
+.forest-foot {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.forest-river {
+  bottom: 0;
+  height: calc(336 * var(--unit));
+}
+
+.forest-top {
+  top: 0;
+  height: calc(736 * var(--unit));
+
+  @variant tall {
+    height: calc(596 * var(--unit));
+  }
+}
+
+.forest-foot {
+  bottom: 0;
+  height: calc(620 * var(--unit));
+
+  @variant tall {
+    height: calc(560 * var(--unit));
+  }
+}
+
+/* A leafy branch in front of the tree. It turns where it grows out of the edge. */
+.forest-branch {
+  --size: var(--unit);
+  position: absolute;
+  top: calc(570 * var(--unit));
+  left: calc(-160 * var(--unit));
+  width: calc(400 * var(--size));
+  height: calc(360 * var(--size));
+  transform-origin: 0 calc(80 * var(--size));
+
+  & + & {
+    top: calc(1200 * var(--unit));
+    left: calc(-170 * var(--unit));
+  }
+
+  @variant tall {
+    --size: calc(0.5 * var(--unit));
+    top: calc(1125 * var(--unit));
+    left: calc(-70 * var(--unit));
+
+    & + & {
+      top: calc(2160 * var(--unit));
+      left: calc(-75 * var(--unit));
+    }
+  }
+}
+
+.forest-title {
+  position: absolute;
+  top: calc(470 * var(--unit));
+  left: calc(1668 * var(--unit));
+  translate: -50% -50%;
+  font-size: calc(92 * var(--unit));
+  line-height: 1;
+  text-align: center;
+
+  @variant tall {
+    top: calc(350 * var(--unit));
+    left: calc(540 * var(--unit));
+  }
+
+  & > * {
+    display: block;
+    font-size: 0.72em;
+  }
+
+  & > .cut-out-title {
+    margin-bottom: 0.1em;
+    font-size: 1em;
+    line-height: 1;
+  }
+}
+
+/* One way to get involved: a picture, and a board with a button. They take turns on the left. */
+.role {
+  display: flex;
+  gap: calc(40 * var(--unit));
+  min-height: calc(620 * var(--unit));
+  padding-bottom: calc(60 * var(--unit));
+  margin-left: calc(518 * var(--unit));
+
+  &:last-child {
+    min-height: calc(460 * var(--unit));
+  }
+
+  .forest-picture[data-ready] &:not([data-in]) {
+    pointer-events: none;
+  }
+
+  /* Someone who gets here with the keyboard sees it at once. */
+  .forest-picture[data-ready] &:not([data-in], :focus-within) {
+    opacity: 0;
+    translate: 0 calc(34 * var(--unit));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.55s,
+      translate 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  @media (min-aspect-ratio: 1001/1000) {
+    &:nth-child(even) {
+      flex-direction: row-reverse;
+      margin-right: calc(164 * var(--unit));
+    }
+  }
+
+  @variant tall {
+    flex-direction: column;
+    gap: calc(26 * var(--unit));
+    min-height: calc(800 * var(--unit));
+    margin-left: calc(296 * var(--unit));
+
+    &:last-child {
+      min-height: calc(700 * var(--unit));
+    }
+  }
+}
+
+.role-picture {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: calc(14 * var(--unit));
+  width: calc(398 * var(--unit));
+  height: calc(298 * var(--unit));
+  border: calc(8 * var(--unit)) solid var(--color-sun);
+  background: #cfe6ef;
+  box-shadow: calc(9 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.26);
+  font-size: max(0.875rem, 26 * var(--unit));
+  text-align: center;
+  rotate: 0.5deg;
+
+  @variant tall {
+    width: calc(440 * var(--unit));
+    height: calc(270 * var(--unit));
+  }
+
+  & svg {
+    width: calc(137 * var(--unit));
+    overflow: visible;
+    color: #8fb7cf;
+  }
+}
+
+.role-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(26 * var(--unit));
+  padding-top: calc(16 * var(--unit));
+
+  @media (min-aspect-ratio: 1001/1000) {
+    .role:nth-child(even) & {
+      align-items: flex-end;
+    }
+  }
+
+  @variant tall {
+    padding-top: 0;
+  }
+}
+
+/* Crooked like the hero's sign. The board behind the text stretches along with it. */
+.role-card {
+  --name-size: min(max(1.8rem, 62 * var(--unit)), 84 * var(--unit));
+  position: relative;
+  isolation: isolate;
+  width: calc(456 * var(--unit));
+  padding: calc(20 * var(--unit)) calc(34 * var(--unit)) calc(34 * var(--unit));
+  color: var(--color-cream);
+  font-size: max(1rem, 29 * var(--unit));
+  line-height: 1.2;
+
+  @variant tall {
+    width: calc(440 * var(--unit));
+  }
+
+  & p {
+    text-wrap: pretty;
+  }
+
+  & .cut-out-title {
+    margin-bottom: 0.23em;
+    color: var(--color-letter);
+    font-size: var(--name-size);
+    line-height: 1.1;
+    text-align: left;
+
+    & span:first-child {
+      --r: -4deg;
+      padding-inline: 0.12em;
+      color: var(--color-navy);
+    }
+  }
+
+  .role:nth-child(even) & .cut-out-title {
+    text-align: right;
+
+    & span:first-child {
+      --r: 3deg;
+      background: var(--color-cream);
+    }
+  }
+}
+
+/* The shadow, then the gold edge, then the navy face, so that the tab and the body look like one piece */
+.role-board {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  font-size: var(--name-size);
+
+  & svg {
+    position: absolute;
+    overflow: visible;
+  }
+
+  & path {
+    stroke-width: calc(18 * var(--unit));
+    stroke-miterlimit: 7;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.role-board-shadow {
+  translate: calc(14 * var(--unit)) calc(12 * var(--unit));
+  fill: var(--color-navy);
+  stroke: var(--color-navy);
+  opacity: 0.3;
+}
+
+.role-board-edge {
+  fill: var(--color-sun);
+  stroke: var(--color-sun);
+}
+
+.role-board-face {
+  fill: var(--color-navy);
+}
+
+.role-star {
+  position: absolute;
+  width: calc(46 * var(--unit));
+  overflow: visible;
+  font-size: var(--name-size);
+}
+
+.role-button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.45em 1em 0.6em;
+  border-radius: 99px;
+  background-color: var(--color-deep-water);
+  color: var(--color-foam);
+  font-size: max(1rem, 28 * var(--unit));
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:not(:focus-visible) {
+    box-shadow: 5px 7px rgb(38 44 102 / 0.26);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-navy);
+  }
+}
+
 /* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
 @utility halftone {
   position: relative;
@@ -956,12 +1276,6 @@ main section.falcon-track {
  */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .about-reveal {
-      animation: about-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-
     /* The clearing comes in by layers: the trees and rocks, then the vines, then the stone. */
     .clearing-trees,
     .clearing-vine,
@@ -1015,13 +1329,6 @@ main section.falcon-track {
   from {
     opacity: 0;
     scale: 0.8;
-  }
-}
-
-@keyframes about-reveal {
-  from {
-    opacity: 0;
-    translate: 0 3rem;
   }
 }
 
