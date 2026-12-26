@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PantherStage } from "@/lib/panther/stage";
 import { forestRiver } from "@/lib/river/forest-river";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { FlowingRiver } from "./flowing-river";
-import { HoldStill } from "./hold-still";
 
 /** A still picture with one file for each arrangement. It loads as the visitor comes near. */
 function Still({ name }: { name: string }) {
@@ -27,7 +26,6 @@ export function PantherForest({ children }: { children: ReactNode }) {
   const picture = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<PantherStage>(null);
-  const held = useHeldStill();
 
   // The panther is a lot of drawing code, so it loads apart from the page. Until then all the rows just show.
   const [ready, setReady] = useState(false);
@@ -60,11 +58,11 @@ export function PantherForest({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill({ held, calm: motion.matches });
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, ready]);
+  }, [ready]);
 
   return (
     <div ref={picture} className="forest-picture">
@@ -90,12 +88,6 @@ export function PantherForest({ children }: { children: ReactNode }) {
         </div>
       </div>
       {children}
-      {/* It ends above the mouth of the next river. */}
-      <div className="pointer-events-none absolute inset-0 bottom-[calc(110*var(--unit))]">
-        <div className="sticky top-[calc(100svh-4rem)] h-16">
-          <HoldStill className="pointer-events-auto right-3" />
-        </div>
-      </div>
     </div>
   );
 }

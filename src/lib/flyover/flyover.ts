@@ -1,4 +1,5 @@
-import { breast, drawHawk, type HawkPose } from "./bird";
+import { mixed } from "@/lib/falcon/ink";
+import { drawHawk, onWing, type HawkPose } from "@/lib/hawk/hawk";
 import { drawHanging, droplets, type DropletName } from "@/lib/river/droplets";
 import { drawRiver, River, type Ribbon, type RiverLook } from "@/lib/river/river";
 import type { LayerName, Moment, Reach, Scene, Scenery } from "@/lib/river/scene";
@@ -6,17 +7,15 @@ import { clamp01, easeOut, smooth, type Canvas, type Point } from "@/lib/river/s
 import { tallLayout } from "@/lib/river/tall-layout";
 import { drawShards } from "./shards";
 import { tallPlan, unfold, Vista, widePlan } from "./vista";
-import { mixed } from "./view";
-import { flap, underWing, type WingPose } from "./wing";
 
 /** The part of a stretch of scrolling that has passed, 0 to 1. */
 const part = (p: number, from: number, to: number) => clamp01((p - from) / (to - from));
 
 /**
- * Where the hawk is along its flight: the breast's x and y as parts of the stage, its size, and how far it
- * has turned from flying at the viewer, 0, to the side view, 1. The last four keys follow the four circles of the storyboard.
+ * A moment of the flight: the breast's x and y as parts of the stage, the hawk's size, how far it turns from the
+ * side view toward the viewer, how far its nose points up, how far its near wing dips, and how strong its strokes are.
  */
-type Key = [at: number, x: number, y: number, size: number, turn: number];
+type Key = [at: number, x: number, y: number, size: number, yaw: number, pitch: number, roll: number, power: number];
 
 /** A smooth path through the keys, which are not evenly spaced. It comes to rest at the last one. */
 function follow(keys: Key[], at: number) {
@@ -26,7 +25,8 @@ function follow(keys: Key[], at: number) {
   const [a, b] = [keys[i], keys[i + 1]];
   const span = b[0] - a[0];
   const t = clamp01((at - a[0]) / span);
-  const read = (k: 1 | 2 | 3 | 4) => {
+  const read = (k: number) => {
+    // The size grows by the same part of itself, the way something looks when it comes closer.
     const value = (key: Key) => (k === 3 ? Math.log(key[3]) : key[k]);
     const slope = (j: number) => {
       if (j === last) return 0;
@@ -41,29 +41,32 @@ function follow(keys: Key[], at: number) {
       (t3 - t2) * span * slope(i + 1);
     return k === 3 ? Math.exp(result) : result;
   };
-  return { x: read(1), y: read(2), size: read(3), turn: clamp01(read(4)) };
+  return { x: read(1), y: read(2), size: read(3), yaw: read(4), pitch: read(5), roll: read(6), power: clamp01(read(7)) };
 }
 
 /**
- * A stat's spot under the wing, in the pixels of the sketch. On phones the wing is too small to read
+ * A stat's spot on the near wing, in the pixels of the sketch. On phones the wing is too small to read
  * from, so each stat slides out from there to a place of its own: a part of the width, and units down.
  */
-export type CardSpot = { under: Point; tilt: number; out?: Point };
+export type CardSpot = { on: Point; tilt: number; out?: Point };
 
-/** In from the upper right, down through the middle, and up into the pose of the sketch on the left. */
+/**
+ * Coby's sketch: it comes out of the upper right with its wings up, dives toward the viewer in a wide banked glide,
+ * sweeps low to the left, and pulls up into the side view.
+ */
 const wideKeys: Key[] = [
-  [0, 0.955, 0.4, 0.012, 0],
-  [0.16, 0.9, 0.445, 0.05, 0.02],
-  [0.42, 0.8, 0.55, 0.17, 0.22],
-  [0.72, 0.56, 0.63, 0.52, 0.6],
-  [1, 0.257, 0.53, 1.18, 1],
+  [0, 0.965, 0.33, 0.014, 1.4, 0, 0, 1],
+  [0.22, 0.875, 0.5, 0.09, 1.3, -0.08, 0.06, 1],
+  [0.5, 0.7, 0.62, 0.34, 1.05, -0.3, 0.5, 0.3],
+  [0.76, 0.505, 0.67, 0.58, 0.72, -0.06, 0.3, 0.55],
+  [1, 0.386, 0.565, 0.88, 0.3, 0.05, 0, 0.4],
 ];
 const tallKeys: Key[] = [
-  [0, 0.955, 0.27, 0.02, 0],
-  [0.16, 0.9, 0.3, 0.06, 0.02],
-  [0.42, 0.79, 0.36, 0.15, 0.22],
-  [0.72, 0.56, 0.4, 0.33, 0.6],
-  [1, 0.255, 0.32, 0.605, 1],
+  [0, 0.955, 0.25, 0.014, 1.4, 0, 0, 1],
+  [0.22, 0.86, 0.32, 0.07, 1.3, -0.08, 0.06, 1],
+  [0.5, 0.64, 0.4, 0.24, 1.05, -0.3, 0.5, 0.3],
+  [0.76, 0.44, 0.4, 0.36, 0.72, -0.06, 0.3, 0.6],
+  [1, 0.315, 0.35, 0.47, 0.3, 0.05, 0, 0.4],
 ];
 
 /** Stretches of the scroll in which each thing happens */
@@ -84,10 +87,10 @@ const arrangements = {
     /** Height of the horizon in the hero */
     horizon: 200,
     cards: [
-      { under: [340, 284], tilt: -4 },
-      { under: [541, 162], tilt: 3 },
-      { under: [778, 214], tilt: -3 },
-      { under: [590, 303], tilt: 4 },
+      { on: [752, 532], tilt: -4 },
+      { on: [990, 350], tilt: 3 },
+      { on: [1388, 430], tilt: -4 },
+      { on: [1138, 572], tilt: 4 },
     ] as CardSpot[],
   },
   tall: {
@@ -95,10 +98,10 @@ const arrangements = {
     keys: tallKeys,
     horizon: 190,
     cards: [
-      { under: [470, 260], tilt: -4, out: [0.27, 965] },
-      { under: [563, 193], tilt: 4, out: [0.725, 920] },
-      { under: [586, 284], tilt: 3, out: [0.265, 1248] },
-      { under: [752, 226], tilt: -4, out: [0.73, 1205] },
+      { on: [760, 560], tilt: -4, out: [0.27, 1020] },
+      { on: [1000, 372], tilt: 4, out: [0.725, 975] },
+      { on: [1160, 610], tilt: 3, out: [0.265, 1303] },
+      { on: [1370, 420], tilt: -4, out: [0.73, 1260] },
     ] as CardSpot[],
   },
 };
@@ -142,7 +145,7 @@ function longer({ ribbons, ...look }: RiverLook): RiverLook {
 /** What the page needs to place its own text over the picture. */
 export type Placed = { cards: { x: number; y: number; tilt: number; size: number; open: number }[]; signLift: number };
 
-/** Seconds since the last frame, or 0 while the river holds still */
+/** Seconds since the last frame, or 0 for visitors who ask for less motion */
 type FlyoverMoment = Omit<Moment, "opening"> & { seconds: number };
 
 /** The scroll scene that carries on from the hero: the view climbs, the hawk flies in, and the stats open. */
@@ -191,7 +194,7 @@ export class Flyover {
 
   /**
    * The wings beat at their own speed, never at the speed of the scroll. Once the hawk is close, it finishes the
-   * beat it is in, and the upstroke that follows opens over the stats and holds. No beat is cut short or repeated.
+   * beat it is in, and the upstroke that follows opens into the pose with the stats and holds. No beat is cut short or repeated.
    */
   private beat(p: number, flown: number, seconds: number) {
     const near = p >= (this.rising ? landing.until : landing.from);
@@ -361,24 +364,33 @@ export class Flyover {
     const { raised, phase } = this;
     const glide = Math.min(1, this.gliding / 1.5);
     const flying = this.rising ? 1 - smooth(raised) : 1;
-    const wings: WingPose = flap(phase, 1, { root: 1, tip: 1 });
-    const sway = 0.02 * (1 - Math.cos(this.gliding * 1.4)) * glide;
-    wings.root -= sway;
-    wings.tip -= sway * 1.8;
+    const open = this.rising ? smooth(raised) : 0;
+    const { yaw, pitch, roll } = hawk;
+    const power = hawk.power * flying;
+    /** Every part answers the wings a little later than the one before it: the body, the head, and then the tail. */
+    const answer = (late: number) => Math.sin(phase + 0.7 - late) * power;
+    const breath = (late: number) => Math.sin(this.gliding * 1.4 - late) * glide;
     const pose: HawkPose = {
-      near: wings,
-      far: wings,
-      tail: 1 + 0.1 * Math.sin(phase - 1) * flying,
-      legs: 0.05 * Math.sin(phase) * flying + 0.012 * Math.sin(this.gliding * 1.4) * glide,
-      turn: hawk.turn,
+      phase,
+      power: hawk.power,
+      open,
+      sway: 0.05 * breath(0),
+      time,
+      wind: mixed(0.4, 1, flying),
+      body: { yaw, pitch: pitch + 0.07 * answer(0) + 0.012 * breath(0.4), roll: roll + 0.05 * Math.sin(phase * 0.5) * flying },
+      // The head stays level and looks where the hawk is going, and in the end at the visitor.
+      neck: { yaw: mixed(-0.12, 0.3, smooth(flown)), pitch: -0.55 * pitch - 0.09 * answer(0.5) - 0.02 * breath(0.9), roll: -0.55 * roll },
+      rear: { yaw: 0.25 * roll, pitch: mixed(0.05, 0.2, flown) + 0.16 * answer(1.3) + 0.03 * breath(1.2), roll: 0.35 * roll },
+      // It fans its tail out to slow down.
+      fan: 0.9 + 0.35 * Math.sin(Math.PI * raised) + 0.2 * Math.abs(roll) + 0.1 * open,
+      legs: 0.25 + 0.25 * answer(1) * 0.5 + 0.6 * Math.sin(Math.PI * raised),
     };
     // The body rises as the wings push down. Then it glides: a slow rise and fall that never stops.
     const bob = 22 * Math.sin(phase + 0.5) * flying + 9 * Math.sin(this.gliding * 1.4) * glide;
     // On short windows the header takes a large part of the sky, so the hawk settles lower.
     const under = Math.max(0, this.header - 215);
-    const [bx, by] = breast(hawk.turn);
-    const x = hawk.x * width - bx * hawk.size;
-    const y = hawk.y * (this.tall ? floor : layout.height) + under * flown + (bob - by) * hawk.size;
+    const x = hawk.x * width;
+    const y = hawk.y * (this.tall ? floor : layout.height) + under * flown + bob * hawk.size;
     // Fast at first, like an impact
     const burst = 1 - (1 - this.burst) ** 2;
     if (flown > 0) {
@@ -391,12 +403,15 @@ export class Flyover {
       c.restore();
     }
 
-    // The stats sit under the wing and come into view with it, one after the other.
-    const placed = cards.map(({ under, tilt, out }, i) => {
+    // The stats open on the raised wing, one after the other. They hold still while the hawk breathes, so they are easy to read.
+    const level = { yaw: 0, pitch: 0, roll: 0 };
+    const [, , , , yawEnd, pitchEnd, rollEnd] = keys[keys.length - 1];
+    const resting: HawkPose = { ...pose, body: { yaw: yawEnd, pitch: pitchEnd, roll: rollEnd }, neck: level, rear: level };
+    const placed = cards.map(({ on, tilt, out }, i) => {
       const shown = smooth(part(raised, 0.4 + i * 0.07, 0.76 + i * 0.07));
-      const { point, open } = underWing(wings, under);
-      const [ux, uy] = [x + (point[0] - 430) * 1.48 * hawk.size, y + (point[1] - 250) * 1.48 * hawk.size];
-      if (!out) return { x: ux, y: uy, tilt, size: 0.6 + 0.4 * shown + 0.16 * Math.sin(Math.PI * shown), open: mixed(Math.min(shown * 1.4, Math.max(0, open)), 1, smooth(part(raised, 0.8, 1))) };
+      const [dx, dy] = onWing(c, on, resting);
+      const [ux, uy] = [x + dx * hawk.size, y + dy * hawk.size];
+      if (!out) return { x: ux, y: uy, tilt, size: 0.6 + 0.4 * shown + 0.16 * Math.sin(Math.PI * shown), open: Math.min(1, shown * 1.4) };
       const drift = 5 * Math.sin(time * 1.1 + i * 1.9) * shown;
       return {
         x: mixed(ux, out[0] * width, shown),

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { DeepStage } from "@/lib/river/deep-stage";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { Still } from "./still";
 
 /** The river below its surface, down to its bed. It fills the box around it. */
@@ -12,7 +12,6 @@ export function DeepWater() {
   const stage = useRef<DeepStage>(null);
   const [ready, setReady] = useState(false);
   const [drawn, setDrawn] = useState(false);
-  const held = useHeldStill();
 
   // It loads apart from the page. Until then, still pictures show the same water.
   useEffect(() => {
@@ -38,11 +37,11 @@ export function DeepWater() {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill(held || motion.matches);
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, ready]);
+  }, [ready]);
 
   return (
     <div ref={box} className="deep-water" data-drawn={drawn || undefined}>

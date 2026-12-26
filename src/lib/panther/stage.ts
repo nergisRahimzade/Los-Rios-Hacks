@@ -92,8 +92,6 @@ type Going = Move & {
   seconds: number;
 };
 
-type Stillness = { held: boolean; calm: boolean };
-
 type Options = {
   picture: HTMLElement;
   canvas: HTMLCanvasElement;
@@ -114,10 +112,11 @@ export class PantherStage {
   private readonly loop = new Loop((ms) => this.step(ms));
   private readonly cleanup = new AbortController();
   private layout: Layout | null = null;
-  private stillness: Stillness = { held: false, calm: false };
+  /** For visitors who ask for less motion */
+  private still = false;
   private near = false;
 
-  /** Seconds for its breath and tail. They stand while everything is held still. */
+  /** Seconds for its breath and tail. They stand for visitors who ask for less motion. */
   private time = 0;
   /** The spot it rests at: 0 is the hideout, and null is out of sight. */
   private spot: number | null = null;
@@ -166,9 +165,9 @@ export class PantherStage {
     this.cleanup.abort();
   }
 
-  setStill(stillness: Stillness) {
-    this.stillness = stillness;
-    if (this.layout && stillness.calm) this.settle();
+  setStill(still: boolean) {
+    this.still = still;
+    if (this.layout && still) this.settle();
     this.wake();
   }
 
@@ -229,7 +228,7 @@ export class PantherStage {
   /** Puts it at rest where it is, or where it was going. */
   private settle() {
     const { spots } = this.layout!;
-    const spot = this.stillness.calm ? spots.length - 1 : (this.going?.spot ?? this.spot);
+    const spot = this.still ? spots.length - 1 : (this.going?.spot ?? this.spot);
     this.going = null;
     if (spot !== null) this.restAt(spot);
   }
@@ -249,7 +248,7 @@ export class PantherStage {
   /** How many rows the visitor has come to */
   private get reached() {
     const { rows, view, height, arrangement } = this.layout!;
-    if (this.stillness.calm) return rows.length;
+    if (this.still) return rows.length;
     const { top } = this;
     const bottom = top + view;
     const shows = (middle: number, i: number) => {
@@ -269,16 +268,16 @@ export class PantherStage {
     rows.forEach((row, i) => i < reached && row.toggleAttribute("data-in", true));
     if (!this.near) return "none";
 
-    const { held, calm } = this.stillness;
+    const { still } = this;
     // Rows that have shown stay, so there's no way back to the hideout.
     const goal = Math.max(reached, rows[0].hasAttribute("data-in") ? 1 : 0);
-    const moving = !calm && this.move(seconds, goal);
-    if (!held && !calm) this.time += seconds;
+    const moving = !still && this.move(seconds, goal);
+    if (!still) this.time += seconds;
     const looking = this.look(seconds, goal);
     const pushing = this.pushBranches(seconds, moving);
     this.draw();
     if (moving || looking || pushing || this.pause > 0) return "every";
-    return held || calm ? "none" : "some";
+    return still ? "none" : "some";
   }
 
   /** Returns whether it's on its way. */
@@ -373,25 +372,25 @@ export class PantherStage {
    */
   private look(seconds: number, goal: number) {
     const { texts, spots, arrangement } = this.layout!;
-    const { calm, held } = this.stillness;
+    const { still } = this;
     const watched = Math.max(0, goal - 1);
     this.sinceBlink += seconds;
-    if (watched !== this.watched || (this.sinceBlink > 6.5 && !held)) this.sinceBlink = 0;
+    if (watched !== this.watched || this.sinceBlink > 6.5) this.sinceBlink = 0;
     this.watched = watched;
 
     const last = spots.length - 1;
     this.rested = this.spot === last && goal === last && !this.going ? this.rested + seconds : 0;
-    const content = calm || this.rested > 1.6;
+    const content = still || this.rested > 1.6;
     const [dx, dy] = [texts[watched].x - this.place.x, texts[watched].y - this.place.y - 230 * arrangement.size];
     const distance = Math.hypot(dx, dy) || 1;
     const gaze: Gaze = content ? [0, 0.5] : [dx / distance, dy / distance];
     const head: HeadTurn = content ? [0, 0.03] : [0.38 * gaze[0], (gaze[1] < 0 ? 0.2 : 0.1) * gaze[1]];
 
-    const toward = (now: number, goal: number, speed: number) => (calm ? goal : now + (goal - now) * (1 - Math.exp(-seconds * speed)));
+    const toward = (now: number, goal: number, speed: number) => (still ? goal : now + (goal - now) * (1 - Math.exp(-seconds * speed)));
     this.gaze = [toward(this.gaze[0], gaze[0], 9), toward(this.gaze[1], gaze[1], 9)];
     this.head = [toward(this.head[0], head[0], 3.6), toward(this.head[1], head[1], 3.6)];
     const open = content ? 0 : 1;
-    this.eyes = calm ? 0 : this.eyes + Math.max(-seconds * 2.2, Math.min(seconds * 4, open - this.eyes));
+    this.eyes = still ? 0 : this.eyes + Math.max(-seconds * 2.2, Math.min(seconds * 4, open - this.eyes));
     const settled = Math.abs(this.head[0] - head[0]) < 0.004 && this.eyes === open && this.sinceBlink > 0.4;
     const waiting = this.spot === last && goal === last && !content;
     return !settled || waiting;
@@ -399,7 +398,7 @@ export class PantherStage {
 
   /** Its eyelids, with the blinks in */
   private get openness() {
-    const blink = this.stillness.calm || this.sinceBlink > 0.34 ? 1 : Math.max(0.13, Math.abs(this.sinceBlink - 0.17) / 0.17);
+    const blink = this.still || this.sinceBlink > 0.34 ? 1 : Math.max(0.13, Math.abs(this.sinceBlink - 0.17) / 0.17);
     return Math.min(this.eyes, blink);
   }
 
@@ -413,7 +412,7 @@ export class PantherStage {
       const over = moving && y + 450 * size > at && y - 650 * size < at;
       this.pushed[i] += (Number(over) - this.pushed[i]) * (1 - Math.exp(-seconds * (over ? 14 : 3)));
       const shiver = this.pushed[i] * (3 + 2.4 * Math.sin(performance.now() * 0.022));
-      const sway = this.stillness.calm ? 0 : 0.7 * Math.sin(this.time * 1.1 + i * 2);
+      const sway = this.still ? 0 : 0.7 * Math.sin(this.time * 1.1 + i * 2);
       branch.style.rotate = `${(shiver + sway).toFixed(3)}deg`;
     });
     return this.pushed.some((push) => push > 0.01);

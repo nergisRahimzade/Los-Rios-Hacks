@@ -1,4 +1,3 @@
-import { fromSketch } from "./bird";
 import { sun, water } from "@/lib/river/colors";
 import { clamp01, easeOut, fill, smooth, type Canvas, type Point } from "@/lib/river/shapes";
 
@@ -32,7 +31,7 @@ const shards: Shard[] = [
   { end: "circle", from: [144, 112], to: [284, 134], size: 18, taper: 0.22, color: "deep" },
   { end: "square", from: [238, 84], to: [306, 104], size: 8, taper: 0.45, color: "gold" },
   { end: "circle", from: [306, 40], to: [392, 126], size: 21, taper: 0.2, color: "rust" },
-  { end: "square", from: [424, 62], to: [440, 150], size: 18, taper: 0.28, color: "deep" },
+  { end: "square", from: [398, 14], to: [418, 96], size: 18, taper: 0.28, color: "deep" },
   { end: "triangle", from: [214, 34], to: [268, 88], size: 17, taper: 0.25, color: "orange" },
   // Below the beak and breast
   { end: "triangle", from: [124, 356], to: [166, 312], size: 17, taper: 0.3, color: "orange" },
@@ -43,10 +42,15 @@ const shards: Shard[] = [
   { end: "triangle", from: [306, 474], to: [322, 418], size: 17, taper: 0.45, color: "orange", front: true },
 ];
 
+/** Where the hawk's breast is among the shapes, and their size next to the hawk */
+const BREAST: Point = [390, 285];
+const SCALE = 1.75;
+
 /** `burst` runs from 0 to 1 as they shoot out, and `leave` from 0 to 1 as they fly on. */
 export function drawShards(c: Canvas, layer: "back" | "front", burst: number, leave: number, time: number) {
   c.save();
-  fromSketch(c);
+  c.scale(SCALE, SCALE);
+  c.translate(-BREAST[0], -BREAST[1]);
   shards.forEach(({ end, from, to, size, taper, color, front }, i) => {
     if (Boolean(front) !== (layer === "front")) return;
     const delay = ((i * 7) % 11) / 11;

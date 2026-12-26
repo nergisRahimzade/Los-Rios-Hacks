@@ -24,7 +24,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 **Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages. On the home page these links float on the upper river of the hero. Once that scrolls away, and on every other page, they float on a slim river at the top. Narrow screens show the word Menu, which opens the full list.
 
-**Hawk scene:** The hero holds still while the page scrolls. The view climbs over the valley, and the hawk flies in and lifts its wing over four stats. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `.river-track` in `src/app/globals.css` sets how long the scene lasts.
+**Hawk scene:** The hero holds still while the page scrolls. The view climbs over the valley, and the hawk flies in and spreads its wing, with four stats on it. `src/lib/hawk/` draws the hawk the way `src/lib/falcon/` draws the falcon, and `src/lib/flyover/` flies it. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `.river-track` in `src/app/globals.css` sets how long the scene lasts.
 
 **Falcon scene:** Scrolling past About, the falcon shoots by. The view chases it, six feathers tear off, and the Tracks box opens. Each feather shows one track of `content/tracks.ts`. `scenes` in `src/lib/falcon/story.ts` sets when everything happens, and `.falcon-track` in `src/app/globals.css` how long it lasts.
 

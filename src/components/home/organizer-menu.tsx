@@ -5,7 +5,7 @@ import type { Organizer } from "../../../content/organizers";
 import { ExternalLink } from "@/components/ui/external-link";
 import { cx } from "@/lib/cx";
 import { namesShown, placeName, placeOnBoard, REACH, Reel, wrap } from "@/lib/organizers/reel";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { CutOutLetters } from "./cut-out-letters";
 import { OrganizerPortrait } from "./organizer-portrait";
 
@@ -91,7 +91,6 @@ export function OrganizerMenu({ organizers }: { organizers: Organizer[] }) {
   const reel = useRef<Reel>(null);
   /** The name in the middle. It counts on past both ends of the list. */
   const [middle, setMiddle] = useState(0);
-  const held = useHeldStill();
   const count = organizers.length;
   const shown = wrap(middle, count);
   const range = namesShown(count);
@@ -117,17 +116,17 @@ export function OrganizerMenu({ organizers }: { organizers: Organizer[] }) {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => reel.current?.setStill(held || motion.matches || count < 2);
+    const update = () => reel.current?.setStill(motion.matches || count < 2);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, count, range]);
+  }, [count, range]);
 
   /** The name that a slot holds now */
   const nameIn = (slot: number) => middle - REACH + wrap(slot - (middle - REACH), SLOTS);
 
   return (
-    <div data-held={held || undefined} className="organizer-menu">
+    <div className="organizer-menu">
       <div className="reel-place">
         <div
           ref={box}

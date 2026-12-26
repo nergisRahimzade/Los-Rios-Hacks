@@ -86,7 +86,7 @@ let last = 0;
 
 /**
  * Seconds that the rivers have flowed. Canvases drawn in the same frame get the same time, so the two halves
- * of the valley's river always meet. While the rivers are held still, it doesn't go on.
+ * of the valley's river always meet. With less motion, it doesn't go on.
  */
 export function riverTime(still: boolean) {
   const now = Number(document.timeline.currentTime);

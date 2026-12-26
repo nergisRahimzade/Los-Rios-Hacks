@@ -13,12 +13,11 @@ import { cx } from "@/lib/cx";
 import type { DropletText } from "@/lib/river/droplets";
 import { HeroStage, type Box, type Frame } from "@/lib/river/hero-stage";
 import { LinkStates } from "@/lib/river/link-states";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { dateLabel, daysBetween } from "@/lib/sacramento-time";
 import { useToday } from "@/lib/use-today";
 import { event } from "../../../content/event";
 import { HawkStats } from "./hawk-stats";
-import { HoldStill } from "./hold-still";
 
 const labels = menuLinks.map(({ label }) => label);
 
@@ -59,13 +58,10 @@ function countdown(today: string | null): { face: DropletText["countdown"]; labe
 
 /** Once the page has scrolled this part of the scene, the words and droplets start to leave. */
 const LINKS_LEAVE = 0.035;
-/** From this part on, the trees of the next section rise over the bottom of the picture. */
-const TREES_RISE = 0.98;
 
 /** Moves what lies over the picture along with it. This runs every frame, so it skips React. */
 function moveOverlay(root: HTMLElement, { part, signLift, cards }: Frame) {
   root.toggleAttribute("data-away", part > LINKS_LEAVE);
-  root.toggleAttribute("data-landed", part > TREES_RISE);
   root.querySelector<HTMLElement>("[data-signs]")!.style.transform = `translateY(${signLift}px)`;
   root.querySelectorAll<HTMLElement>("[data-stat]").forEach((stat, i) => {
     const { x, y, tilt, size, open } = cards[i];
@@ -85,7 +81,6 @@ export function RiverHero({ children }: { children: ReactNode }) {
   const [boxes, setBoxes] = useState<Record<string, Box> | null>(null);
   const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);
-  const held = useHeldStill();
   const today = useToday();
   const followLink = useFollowLink();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -142,12 +137,12 @@ export function RiverHero({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill({ held, calm: motion.matches });
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
     // The stage starts once today is known.
-  }, [held, today]);
+  }, [today]);
 
   const place = (name: string): CSSProperties | undefined => {
     const box = boxes?.[name];
@@ -247,7 +242,6 @@ export function RiverHero({ children }: { children: ReactNode }) {
             </ul>
             <HawkStats />
           </div>
-          <HoldStill className="left-[54%] tall:left-3" />
         </div>
       </div>
     </div>

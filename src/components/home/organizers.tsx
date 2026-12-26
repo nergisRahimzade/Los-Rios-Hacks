@@ -1,6 +1,5 @@
 import { organizers } from "../../../content/organizers";
 import { CutOutLetters } from "./cut-out-letters";
-import { HoldStill } from "./hold-still";
 import { MeadowRiver } from "./meadow-river";
 import { OrganizerMenu } from "./organizer-menu";
 
@@ -30,12 +29,6 @@ export function Organizers() {
         <Rays className="" />
       </div>
       {organizers.length > 0 ? <OrganizerMenu organizers={organizers} /> : <p className="organizers-soon">We’ll introduce the team soon.</p>}
-      {/* It ends above the footer. */}
-      <div className="pointer-events-none absolute inset-0 bottom-[calc(270*var(--unit))] tall:bottom-[calc(420*var(--unit))]">
-        <div className="sticky top-[calc(100svh-4rem)] h-16">
-          <HoldStill className="pointer-events-auto right-3" />
-        </div>
-      </div>
     </section>
   );
 }

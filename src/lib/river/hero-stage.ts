@@ -37,9 +37,6 @@ export type Frame = Placed & {
   part: number;
 };
 
-/** `held` stops what moves by itself, and `calm` is for visitors who ask for less motion. */
-export type Stillness = { held: boolean; calm: boolean };
-
 type Options = {
   /** Scrolls past while the picture stays put. */
   track: HTMLElement;
@@ -99,7 +96,8 @@ export class HeroStage {
   private opening: number | null;
   private onScreen = true;
   private text: DropletText;
-  private stillness: Stillness = { held: false, calm: false };
+  /** For visitors who ask for less motion */
+  private still = false;
 
   constructor(private readonly options: Options) {
     const { canvas, open, text, onError } = options;
@@ -139,14 +137,10 @@ export class HeroStage {
     this.wake();
   }
 
-  setStill(stillness: Stillness) {
-    this.stillness = stillness;
-    if (this.still) this.finish();
+  setStill(still: boolean) {
+    this.still = still;
+    if (still) this.finish();
     this.wake();
-  }
-
-  private get still() {
-    return this.stillness.held || this.stillness.calm;
   }
 
   /** Jumps to the full rivers. */
@@ -222,14 +216,14 @@ export class HeroStage {
     const { track, canvas } = this.options;
     const length = track.offsetHeight - canvas.clientHeight;
     const scrolled = length > 0 ? clamp01(-track.getBoundingClientRect().top / length) : 0;
-    if (this.stillness.calm) {
+    if (this.still) {
       this.part = stills.find(({ until }) => scrolled < until)!.at;
-    } else if (this.part === null || this.still || Math.abs(scrolled - this.part) < 0.0002) {
+    } else if (this.part === null || Math.abs(scrolled - this.part) < 0.0002) {
       this.part = scrolled;
     } else {
       this.part += (scrolled - this.part) * (1 - Math.exp(-seconds * 9));
     }
-    return this.part !== scrolled && !this.stillness.calm;
+    return this.part !== scrolled && !this.still;
   }
 
   private step(ms: number) {

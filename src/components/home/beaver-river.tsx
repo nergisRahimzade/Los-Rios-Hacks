@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BeaverStage } from "@/lib/beaver/stage";
-import { lessMotion, useHeldStill } from "@/lib/river/stillness";
+import { lessMotion } from "@/lib/river/stillness";
 import { DeepWater } from "./deep-water";
-import { HoldStill } from "./hold-still";
 import { Still } from "./still";
 
 /** A picture of the whole bank. When the text needs more room, only its middle stretches, so the beaver's pond keeps its shape. */
@@ -33,7 +32,6 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
   const river = useRef<HTMLCanvasElement>(null);
   const beaver = useRef<HTMLCanvasElement>(null);
   const stage = useRef<BeaverStage>(null);
-  const held = useHeldStill();
 
   // The beaver is a lot of drawing code, so it loads apart from the page. Until then its still pictures show.
   const [ready, setReady] = useState(false);
@@ -64,14 +62,14 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
 
   useEffect(() => {
     const motion = lessMotion();
-    const update = () => stage.current?.setStill(held || motion.matches);
+    const update = () => stage.current?.setStill(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, [held, ready]);
+  }, [ready]);
 
   return (
-    <div ref={picture} data-held={held || undefined} className="beaver-river">
+    <div ref={picture} className="beaver-river">
       <div ref={bank} className="beaver-bank">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[#5f938c]">
           <BankPicture name="land" />
@@ -106,11 +104,6 @@ export function BeaverRiver({ children, below }: { children: ReactNode; below: R
           </div>
         </div>
         {below}
-      </div>
-      <div className="pointer-events-none absolute inset-0">
-        <div className="sticky top-[calc(100svh-4rem)] h-16">
-          <HoldStill className="pointer-events-auto right-3" />
-        </div>
       </div>
     </div>
   );
