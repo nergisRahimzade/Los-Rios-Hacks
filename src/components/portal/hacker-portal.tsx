@@ -12,6 +12,7 @@ import { usePeriod } from "@/lib/application/use-period";
 import type { SavedApplication } from "@/lib/application/types";
 import { useSession } from "@/lib/auth";
 import { dateLabel, dateTimeLabel, daysBetween } from "@/lib/sacramento-time";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 import { useToday } from "@/lib/use-today";
@@ -88,7 +89,8 @@ function Portal({ email }: { email: string }) {
 
   return (
     <div className="text-lg">
-      <PreviewPicker onPick={setPreview} />
+      {/* For trying each status on the mock. With real data the portal shows only the real one. */}
+      {!isSupabaseConfigured && <PreviewPicker onPick={setPreview} />}
       <div aria-live="polite">
         {status === "draft" && period !== "open" ? (
           <Message title={periodTitles[period]}>

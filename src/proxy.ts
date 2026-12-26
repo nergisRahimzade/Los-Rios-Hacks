@@ -12,6 +12,16 @@ import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
 
+  // Supabase sends sign-ins to the Site URL (the home page) when the return address isn't on its
+  // Redirect URLs list. Nothing on the home page uses the code, so hand it to the callback, which
+  // signs the hacker in.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === "/" && searchParams.has("code")) {
+    const callback = new URL("/auth/callback", request.url);
+    callback.searchParams.set("code", searchParams.get("code") ?? "");
+    return NextResponse.redirect(callback);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {

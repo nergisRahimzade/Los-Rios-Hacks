@@ -28,7 +28,9 @@ What to set in each Supabase project (test and production) so sign-in works. The
 **Authentication > URL Configuration**
 
 - Site URL: the environment's address (test: the `main` preview address; production: the live domain)
-- Redirect URLs: add `<that address>/auth/callback`, and `http://localhost:3000/auth/callback` in the test project only
+- Redirect URLs: add `<that address>/**`, and `http://localhost:3000/**` in the test project only. Optionally, in the test project, also `https://*-<vercel team>.vercel.app/**` so every PR preview can use Google sign-in
+
+  End them with `/**`, not `/auth/callback`. Supabase compares the whole return address, including `?next=/apply`, and an address that doesn't match sends the hacker to the Site URL instead, not signed in. Always test from the fixed `-git-main-` address, not a per-deploy one, which isn't on the list.
 
 ## 2. Email templates
 
