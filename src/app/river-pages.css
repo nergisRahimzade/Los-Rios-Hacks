@@ -807,8 +807,11 @@
 .valley {
   position: relative;
   isolation: isolate;
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  align-content: start;
   min-height: calc(1090 * var(--unit));
-  padding: calc(176 * var(--unit)) max(1.25rem, calc(190 * var(--unit))) calc(230 * var(--unit));
+  padding: max(3.4rem, calc(76 * var(--unit))) max(1.25rem, calc(110 * var(--unit))) calc(120 * var(--unit));
   background: #5f938c;
 
   @variant tall {
@@ -817,15 +820,56 @@
     background: #8fa995;
   }
 
-  & .button-row {
-    margin-top: 1.5rem;
+  & > .button-row {
+    position: relative;
+    z-index: 2;
+    align-self: start;
     padding-left: 0.4rem;
+  }
+
+  /* The form stands beside the sign as soon as both fit. */
+  @media (width >= 60rem) and (aspect-ratio > 1) {
+    grid-template: auto 1fr / min(32rem, 41%) minmax(0, 41.5rem);
+    justify-content: center;
+    column-gap: clamp(2.5rem, calc(50vw - 39rem), 14rem);
+  }
+}
+
+.valley-form {
+  position: relative;
+  z-index: 2;
+
+  @media (width >= 60rem) and (aspect-ratio > 1) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+.form-board {
+  width: min(45rem, 100%);
+  padding: 1.4rem 2.1rem 1.6rem;
+
+  & > h2 {
+    font-size: clamp(2.1rem, 1.4rem + 1.2vw, 2.9rem);
+  }
+
+  & > p {
+    margin: 0.3rem 0 0.8rem;
+    font-size: 1.25rem;
+  }
+
+  /* Close together, so that the whole form is in the first view of a laptop. */
+  & form {
+    gap: 0.6rem;
+  }
+
+  @media (width < 40rem) {
+    padding: 1.7rem 1.5rem 1.9rem;
   }
 }
 
 .valley-river {
   top: calc(540 * var(--unit));
-  height: calc(470 * var(--unit));
+  height: calc(490 * var(--unit));
 
   @variant tall {
     top: calc(396 * var(--unit));
@@ -863,8 +907,56 @@
   }
 }
 
-.valley-sign {
+/* The sign turns into the packet inside a whirlwind. The flowers pass behind the form and the buttons. */
+.packet-sign {
+  position: relative;
+  align-self: start;
   width: min(35.5rem, 100%);
+}
+
+.packet-flowers {
+  position: absolute;
+  pointer-events: none;
+}
+
+.packet-flowers-ahead {
+  z-index: 1;
+}
+
+.packet-pages {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+
+  & > picture {
+    position: absolute;
+    inset: 0;
+    background: var(--color-cream);
+    box-shadow:
+      0 0 0 4px var(--color-sun),
+      9px 11px 0 4px var(--cast);
+    transform-origin: 50% 60%;
+  }
+
+  & img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Only for screens that can't point at the button */
+.packet-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 0.5rem;
+
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
+.valley-sign {
   padding: 1.6rem 2.4rem 1.9rem 2.2rem;
   container-type: inline-size;
 
@@ -914,6 +1006,13 @@
     rotate: 14deg;
   }
 
+  /* It would touch the text. */
+  @container (width < 27rem) {
+    & .board-star:nth-of-type(3) {
+      display: none;
+    }
+  }
+
   @media (width < 40rem) {
     padding: 1.3rem 1.5rem 1.6rem;
 
@@ -937,10 +1036,6 @@
       top: 5.4rem;
       right: 1rem;
     }
-
-    & .board-star:nth-of-type(3) {
-      display: none;
-    }
   }
 }
 
@@ -949,14 +1044,13 @@
 .grove {
   position: relative;
   isolation: isolate;
-  /* No gap opens between the two pictures where a height isn't a whole number of pixels. */
-  margin-top: -1px;
   padding: calc(290 * var(--unit)) 1.25rem calc(330 * var(--unit));
-  background: #f6dab5;
+  /* Green behind the edge of the ledge. Where a height isn't a whole number of pixels, a pale line would show there. */
+  background: linear-gradient(#5f938c 10px, #f6dab5 10px);
 }
 
 .grove-glow {
-  top: 0;
+  top: 10px;
   height: calc(1700 * var(--unit));
 
   @variant tall {
@@ -966,7 +1060,7 @@
 
 /* The trees stretch with the text. */
 .grove-trunks {
-  inset-block: 0;
+  inset-block: 10px 0;
 }
 
 .grove-floor {
@@ -1262,93 +1356,10 @@
   }
 }
 
-/* ---- Sponsor us: the river, and the form among the flowers ---- */
+/* ---- Sponsor us: the last flowers and the shore ---- */
 
-.crossing {
+.meadow-end {
   position: relative;
   isolation: isolate;
-  padding: calc(70 * var(--unit)) 1.25rem calc(60 * var(--unit));
-  background: #5f938c;
-
-  @variant tall {
-    padding-block: calc(90 * var(--unit));
-  }
-}
-
-.crossing-river {
-  top: 50%;
-  height: calc(336 * var(--unit));
-  translate: 0 -50%;
-}
-
-.talk {
-  width: min(56rem, 100%);
-  margin-inline: auto;
-  padding: 2.2rem 2.4rem 2.5rem;
-  text-align: center;
-
-  & h2 {
-    font-size: clamp(2.4rem, 1.5rem + 1.97vw, 4rem);
-
-    & .cut-title {
-      justify-content: center;
-    }
-  }
-
-  & > p {
-    margin-top: 0.5rem;
-    font-size: 1.375rem;
-  }
-
-  & .button-row {
-    justify-content: center;
-    margin-top: 1.5rem;
-  }
-
-  & .board-star:nth-of-type(1) {
-    top: -0.7rem;
-    left: -0.7rem;
-    width: 2rem;
-    rotate: -12deg;
-  }
-
-  & .board-star:nth-of-type(2) {
-    right: -0.6rem;
-    bottom: 1rem;
-    width: 2rem;
-    rotate: 12deg;
-  }
-
-  @media (width < 40rem) {
-    padding: 1.8rem 1.4rem 2rem;
-  }
-}
-
-.flowers {
-  position: relative;
-  isolation: isolate;
-  padding: calc(190 * var(--unit)) 1.25rem calc(570 * var(--unit));
-
-  @variant tall {
-    padding-bottom: calc(640 * var(--unit));
-  }
-}
-
-.form-board {
-  width: min(45rem, 100%);
-  margin-inline: auto;
-  padding: 2.4rem 3rem 2.6rem;
-
-  & > h2 {
-    font-size: clamp(2.1rem, 1.4rem + 1.46vw, 3.3rem);
-  }
-
-  & > p {
-    margin: 0.5rem 0 1.5rem;
-    font-size: 1.3125rem;
-  }
-
-  @media (width < 40rem) {
-    padding: 1.9rem 1.5rem 2.1rem;
-  }
+  height: calc(860 * var(--unit));
 }

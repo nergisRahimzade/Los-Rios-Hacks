@@ -3,7 +3,6 @@
 import { FlowingRiver } from "@/components/home/flowing-river";
 import { Still } from "@/components/home/still";
 import { dawnWater, shoreWater, valleyFootRiver, valleyRiver } from "@/lib/river/dawn-rivers";
-import { forestRiver } from "@/lib/river/forest-river";
 
 const FOLDER = "dawn";
 
@@ -98,19 +97,6 @@ export function Grove() {
       </div>
       <div className="grove-ledge">
         <Still folder={FOLDER} name="under" />
-      </div>
-    </div>
-  );
-}
-
-/** The river from Get involved, which the Sponsor us page comes across again */
-export function Crossing() {
-  return (
-    <div aria-hidden="true" className="scenery">
-      <div className="crossing-river">
-        <FlowingRiver layouts={forestRiver}>
-          <Still folder="get-involved" name="river" />
-        </FlowingRiver>
       </div>
     </div>
   );
