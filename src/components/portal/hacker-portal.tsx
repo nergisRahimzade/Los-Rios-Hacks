@@ -24,7 +24,7 @@ import { StatusTracker } from "./status-tracker";
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <h2 className="mt-4 font-display text-2xl font-black">{title}</h2>
+      <h2 className="mt-3 font-display text-3xl">{title}</h2>
       <div className="mt-2 flex flex-col gap-3">{children}</div>
     </>
   );
@@ -99,6 +99,14 @@ function Portal({ email }: { email: string }) {
           </Message>
         ) : (
           <>
+            {/* The falcon, the cougar and the hawk */}
+            {status === "accepted" && (
+              <div aria-hidden="true" className="party">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
             <StatusTracker status={status} />
             <div className="mt-8">
               <StatusBadge status={status} />

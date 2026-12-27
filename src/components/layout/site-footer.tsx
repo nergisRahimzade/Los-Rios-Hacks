@@ -12,6 +12,7 @@ import { ExternalLink } from "@/components/ui/external-link";
 const linkStyle =
   "inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 transition-colors hover:text-gold hover:decoration-4";
 
+/** For the pages that only the team sees */
 function PlainFooter() {
   return (
     <footer className="bg-night px-5 py-10 text-mist">
@@ -48,7 +49,7 @@ const afloat = (i: number) => {
 
 const floating = (i: number): ComponentProps<"a"> => ({ className: "afloat", style: afloat(i) });
 
-/** On the home page the footer lies in the last stretch of the river, so it has no background of its own. */
+/** The other pages end in a river, so there the footer lies in the water and has no background of its own. */
 function RiverFooter() {
   return (
     <footer className="river-footer">
@@ -92,5 +93,5 @@ function RiverFooter() {
 }
 
 export function SiteFooter() {
-  return usePathname() === "/" ? <RiverFooter /> : <PlainFooter />;
+  return /^\/(admin|components)(\/|$)/.test(usePathname()) ? <PlainFooter /> : <RiverFooter />;
 }

@@ -1,5 +1,5 @@
 import { drawRiver, type Ribbon } from "./river";
-import type { StripLayout, StripLayouts } from "./river-strip";
+import { singleRiver, type StripLayout, type StripLayouts } from "./river-strip";
 import { drawValleyRiver, valleyBanks } from "./valley-river";
 
 /** Windows that show the tall, narrow arrangement of the clearing. This matches the `upright` variant in globals.css. */
@@ -10,16 +10,17 @@ type StripName = "top" | "bottom";
 const ledgeRiver = (width: number, height: number, banks: number[][], ribbons: Ribbon[]): StripLayout => ({
   width,
   height,
-  banks,
-  draw: (c, river, time) => drawRiver(c, river, { ribbons, sand: 1.6 }, time),
+  layOut: singleRiver(banks, (c, river, time) => drawRiver(c, river, { ribbons, sand: 1.6 }, time)),
 });
 
 /** The part of the valley's river that lies in this section. The rest is at the top of Tracks. */
 const valleyRiver = (width: number, height: number, banks: number[][]): StripLayout => ({
   width,
   height,
-  banks: banks.map(([ax, ay, bx, by]) => [ax, ay + height, bx, by + height]),
-  draw: drawValleyRiver,
+  layOut: singleRiver(
+    banks.map(([ax, ay, bx, by]) => [ax, ay + height, bx, by + height]),
+    drawValleyRiver,
+  ),
 });
 
 /** The river over the ledge leaves on the left, turns out of sight, and comes back along the bottom. */

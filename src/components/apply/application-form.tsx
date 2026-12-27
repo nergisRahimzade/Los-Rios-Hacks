@@ -119,7 +119,7 @@ function Application({ email }: { email: string }) {
     <div className="text-lg">
       {/* Only true of the browser-only mock, used when Supabase isn't set up. */}
       {!isSupabaseConfigured && (
-        <p className="mb-6 rounded-xl bg-butter px-4 py-2 text-base">
+        <p className="preview-note mb-6">
           <strong>Preview:</strong> answers are saved only in this browser and aren’t sent to anyone,
           even after you submit. Resume files aren’t kept. Use made-up details.
         </p>

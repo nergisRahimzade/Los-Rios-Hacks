@@ -1,6 +1,8 @@
-import { SteppingStone } from "@/components/ui/stepping-stone";
-import { cx } from "@/lib/cx";
+import type { CSSProperties } from "react";
+import { STAR } from "@/components/river-page/board";
+import { acrossAt, filledTo, RiverBed, Stone } from "@/components/river-page/river-bed";
 import type { HackerStatus } from "@/lib/application/types";
+import { cx } from "@/lib/cx";
 
 const stages = ["Draft", "Received", "In review", "Decision"];
 
@@ -13,38 +15,62 @@ const stageOf: Record<HackerStatus, number> = {
   not_accepted: 3,
 };
 
-/** Where the application is on its way to a decision. */
+const LENGTH = 1000;
+const UPRIGHT_LENGTH = 556;
+
+/** The beaver swims a bit ahead of the stone, or a bit before the last one. */
+function placeBeaver(stage: number) {
+  const part = (stage + 0.5 + (stage === stages.length - 1 ? -0.44 : 0.35)) / stages.length;
+  return {
+    "--along": `${part * 100}%`,
+    "--across": acrossAt(part, LENGTH),
+    "--across-upright": acrossAt(part, UPRIGHT_LENGTH),
+  } as CSSProperties;
+}
+
+/** Where the application is on its way to a decision: the water has come that far down a dry river bed. */
 export function StatusTracker({ status }: { status: HackerStatus }) {
   const current = stageOf[status];
+  const filled = filledTo(current, stages.length);
 
   return (
-    <ol aria-label="Application progress" className="flex flex-col sm:flex-row">
-      {stages.map((stage, index) => (
-        <li
-          key={stage}
-          aria-current={index === current ? "step" : undefined}
-          className="relative flex min-h-16 flex-1 items-start gap-3 last:min-h-0 sm:min-h-0 sm:flex-col sm:items-center sm:gap-1"
-        >
-          {index > 0 && (
-            <span
-              aria-hidden="true"
-              className={cx(
-                "absolute bottom-full left-4 h-5 w-3 sm:top-4 sm:right-[calc(50%+1.375rem)] sm:left-[calc(-50%+1.375rem)] sm:h-3 sm:w-auto",
-                index <= current ? "bg-river" : "bg-night/15",
-              )}
-            />
-          )}
-          <SteppingStone
-            state={index < current ? "done" : index === current ? "current" : "ahead"}
-          >
-            {index + 1}
-          </SteppingStone>
-          <span className={cx("py-2 leading-7 sm:py-0", index === current && "font-semibold")}>
-            {stage}
-            {index < current && <span className="sr-only">, done</span>}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="bed tracker">
+      <RiverBed length={LENGTH} filled={filled} className="bed-level" />
+      <RiverBed length={UPRIGHT_LENGTH} filled={filled} upright className="bed-upright" />
+      <ol aria-label="Application progress">
+        {stages.map((stage, index) => {
+          const reached = index <= current;
+          return (
+            <li key={stage} aria-current={index === current ? "step" : undefined} className={cx(!reached && "is-ahead")}>
+              <Stone
+                index={index}
+                stops={stages.length}
+                length={LENGTH}
+                uprightLength={UPRIGHT_LENGTH}
+                wet={reached}
+                lit={reached}
+                done={index < current}
+              >
+                <path
+                  d={STAR}
+                  className={reached ? "fill-navy" : "fill-cream"}
+                  transform={`translate(0 -5) scale(${reached ? 13 : 8})`}
+                />
+              </Stone>
+              <span>
+                {stage}
+                {index < current && <span className="sr-only">, done</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {/* A cheerful beaver doesn’t go with bad news. */}
+      {status !== "not_accepted" && (
+        <div aria-hidden="true" className="bed-beaver" style={placeBeaver(current)}>
+          <i />
+        </div>
+      )}
+    </div>
   );
 }

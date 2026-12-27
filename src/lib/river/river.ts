@@ -166,20 +166,23 @@ export function drawRibbon(c: Canvas, river: River, ribbon: Ribbon, time: number
   fill(c, [...upper, ...lower.reverse()], color);
 }
 
+/** What runs inside the water: the ribbons, and the slim lines along their edges */
+export function drawCurrents(c: Canvas, river: River, ribbons: Ribbon[], time: number) {
+  for (const ribbon of ribbons) drawRibbon(c, river, ribbon, time);
+  for (const { line, across, half } of ribbons) {
+    if (!line) continue;
+    const points = Array.from({ length: 25 }, (_, i) => {
+      const along = line[0] + ((line[1] - line[0]) * i) / 24;
+      return river.at(along, valueAt(across, along) + valueAt(half, along));
+    });
+    brush(c, points, 3, water.current, 0.6, 0.4);
+  }
+}
+
 export function drawRiver(c: Canvas, river: River, look: RiverLook, time: number) {
   drawBanks(c, river, look);
   fill(c, waterline(river, 1.6), water.shoreline);
   const edge = waterline(river);
   fill(c, edge, water.mid);
-  inside(c, edge, () => {
-    for (const ribbon of look.ribbons) drawRibbon(c, river, ribbon, time);
-    for (const { line, across, half } of look.ribbons) {
-      if (!line) continue;
-      const points = Array.from({ length: 25 }, (_, i) => {
-        const along = line[0] + ((line[1] - line[0]) * i) / 24;
-        return river.at(along, valueAt(across, along) + valueAt(half, along));
-      });
-      brush(c, points, 3, water.current, 0.6, 0.4);
-    }
-  });
+  inside(c, edge, () => drawCurrents(c, river, look.ribbons, time));
 }

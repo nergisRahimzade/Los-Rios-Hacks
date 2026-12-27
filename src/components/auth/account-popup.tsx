@@ -17,7 +17,7 @@ function AccountPopup({ open, onClose, onSignedIn }: {
 }) {
   const { title, content } = useAuthFlow("sign-up", onSignedIn);
   return (
-    <Dialog open={open} onClose={onClose} title={title}>
+    <Dialog river open={open} onClose={onClose} title={title}>
       {content}
     </Dialog>
   );
