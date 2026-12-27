@@ -56,17 +56,16 @@ function countdown(today: string | null): { face: DropletText["countdown"]; labe
   return { face: { number: String(days), unit }, label: `${days} ${unit}` };
 }
 
-/** Once the page has scrolled this part of the scene, the words and droplets start to leave. */
-const LINKS_LEAVE = 0.035;
-
 /** Moves what lies over the picture along with it. This runs every frame, so it skips React. */
-function moveOverlay(root: HTMLElement, { part, signLift, cards }: Frame) {
-  root.toggleAttribute("data-away", part > LINKS_LEAVE);
+function moveOverlay(root: HTMLElement, { away, signLift, cards }: Frame) {
+  root.toggleAttribute("data-away", away);
   root.querySelector<HTMLElement>("[data-signs]")!.style.transform = `translateY(${signLift}px)`;
   root.querySelectorAll<HTMLElement>("[data-stat]").forEach((stat, i) => {
     const { x, y, tilt, size, open } = cards[i];
-    stat.style.opacity = open > 0.02 ? "1" : "0";
-    stat.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${tilt}deg) scale(${size}, ${size * Math.max(0.02, open)})`;
+    const shown = open > 0.02;
+    // The browser paints them ahead of time when they are only almost invisible, so the burst doesn't stall.
+    stat.style.opacity = shown ? "1" : "0.004";
+    stat.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${tilt}deg) scale(${size}, ${shown ? size * open : size})`;
   });
 }
 
@@ -179,7 +178,7 @@ export function RiverHero({ children }: { children: ReactNode }) {
           >
             <InlineScript html={skipDryBeds} />
             <canvas ref={canvas} aria-hidden="true" className="absolute inset-x-0 top-0 h-lvh w-full" />
-            <div data-signs className="absolute inset-0">
+            <div data-signs className="absolute inset-0 will-change-transform">
               {children}
             </div>
             <nav aria-label="Main" className="river-leaves">

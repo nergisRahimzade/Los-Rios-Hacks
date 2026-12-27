@@ -25,7 +25,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 
 **Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages. On the home page these links float on the upper river of the hero. Once that scrolls away, and on every other page, they float on a slim river at the top. Narrow screens show the word Menu, which opens the full list.
 
-**Hawk scene:** The hero holds still while the page scrolls. The view climbs over the valley, and the hawk flies in and spreads its wing, with four stats on it. `src/lib/hawk/` draws the hawk the way `src/lib/falcon/` draws the falcon, and `src/lib/flyover/` flies it. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `.river-track` in `src/app/globals.css` sets how long the scene lasts.
+**Hawk scene:** One scroll down from the hero starts the hawk's flight, which plays by itself for about five seconds while the page waits. The hawk grazes the river with each wing, bursts out of the picture, and comes back to spread its wing with four stats on it. Scrolling up plays it backwards, and links, Escape and the scrollbar skip it. Visitors who ask for less motion see only the hero and the stats. `src/lib/hawk/` draws the hawk the way `src/lib/falcon/` draws the falcon, and `src/lib/flyover/` flies it. The stats in `content/stats.ts` are placeholders until the organizers have real numbers. `src/lib/flyover/route.ts` holds the path and the timing.
 
 **Falcon scene:** Scrolling past About, the falcon shoots by. The view chases it, six feathers tear off, and the Tracks box opens. Each feather shows one track of `content/tracks.ts`. `scenes` in `src/lib/falcon/story.ts` sets when everything happens, and `.falcon-track` in `src/app/globals.css` how long it lasts.
 
@@ -98,7 +98,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   │   └── templates/    #   Confirmation and decision emails
 │   │   ├── validation/       # One rules file used by both the form and the API, plus option lists (DA-4)
 │   │   ├── river/            # Draws the hero (rivers, floating words, droplets and the opening) and the rivers of the About section
-│   │   ├── flyover/          # Draws the scroll scene after it: the high view, the hawk and the bursting shapes
+│   │   ├── flyover/          # Draws the hawk's flight after it: the low river, the high view, the stats and the bursting shapes
 │   │   └── rate-limit/       # Request limits for sign-up, sign-in, submit and upload (BE-13)
 │   └── types/                # Shared TypeScript types
 ├── supabase/

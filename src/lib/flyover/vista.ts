@@ -3,7 +3,7 @@ import { blend } from "@/lib/falcon/ink";
 
 /** The middle of a river, from its spring to its end: x, y, width. */
 type Course = [x: number, y: number, width: number][];
-type Tree = { x: number; y: number; size: number; pine: boolean; shape: Point[]; tint: number };
+export type Tree = { x: number; y: number; size: number; pine: boolean; shape: Point[]; tint: number };
 
 /** The valley as the hawk sees it from up high, in the same units as the hero. */
 export type Plan = {
@@ -102,10 +102,7 @@ const distances = (points: number[][]) => {
   return at;
 };
 
-/**
- * The river's banks in the view from up high, as pairs that match the hero's own. The hero shows only
- * the start of each river, so both lists carry on for `more` pairs, out of sight in the hero.
- */
+/** The river's banks in the view from up high, as pairs like the hero's own. The hero shows only its first part, so more pairs follow. */
 export function unfold(hero: number[][], course: Course, shown: number, side: 1 | -1, more = 18) {
   const line = spline(course, 24);
   const along = distances(line);
@@ -116,7 +113,7 @@ export function unfold(hero: number[][], course: Course, shown: number, side: 1 
     ...inHero.map((spot) => (spot / whole) * split),
     ...Array.from({ length: more }, (_, i) => split + ((along[along.length - 1] - split) * (i + 1)) / more),
   ];
-  const high = spots.map((spot) => {
+  return spots.map((spot) => {
     let i = along.findIndex((value) => value >= spot - 0.001);
     i = Math.max(1, Math.min(line.length - 2, i));
     const [x, y, width] = line[i];
@@ -124,12 +121,6 @@ export function unfold(hero: number[][], course: Course, shown: number, side: 1 
     const half = (width / 2 / Math.hypot(dx, dy)) * side;
     return [x - dy * half, y + dx * half, x + dy * half, y - dx * half];
   });
-  const [last, before] = [hero[hero.length - 1], hero[hero.length - 2]];
-  const from = [
-    ...hero,
-    ...Array.from({ length: more }, (_, i) => last.map((value, k) => value + (value - before[k]) * (i + 1) * 1.2)),
-  ];
-  return { from, high };
 }
 
 /** Repeats the same picture every time. */
@@ -141,7 +132,8 @@ function random(seed: number) {
   };
 }
 
-const crown = (bumps: number, turn: number): Point[] =>
+/** The outline of a round tree */
+export const crown = (bumps: number, turn: number): Point[] =>
   Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * Math.PI * 2;
     const r = 1 + 0.08 * Math.cos(a * bumps + turn);
@@ -149,6 +141,34 @@ const crown = (bumps: number, turn: number): Point[] =>
   });
 
 const cloud = spline([[-1, 0.1], [-0.72, -0.16], [-0.4, -0.12], [-0.16, -0.36], [0.24, -0.3], [0.42, -0.08], [0.78, -0.12], [1, 0.1], [0.5, 0.18], [-0.1, 0.15], [-0.6, 0.18], [-1, 0.1]], 8) as Point[];
+
+/** A tree in two flat tones. The nearer it is, 0 to 1, the bluer it gets. */
+export function drawTree(c: Canvas, { x, y, size, pine, shape, tint }: Tree, near: number) {
+  const shade = (warm: string, cool: string) => blend(warm, cool, near ** 0.8);
+  const [lit, dim] = pine
+    ? [shade("#8fae92", "#4b8088"), shade("#769a8e", "#33597c")]
+    : tint < 0.5
+      ? [shade("#b9bf8b", "#6f9f8d"), shade("#8fab92", "#3f6e86")]
+      : [shade("#a4b88c", "#5c9189"), shade("#84a490", "#37617f")];
+  c.fillStyle = "rgba(38, 46, 104, 0.24)";
+  c.beginPath();
+  c.ellipse(x + size * 0.24, y + size * 0.02, size * 0.42, size * 0.09, 0.08, 0, Math.PI * 2);
+  c.fill();
+  const trunk = shade("#a98a94", "#4a4470");
+  const wide = size * 0.055;
+  fill(c, [[x - wide * 0.8, y - size * 0.45], [x + wide * 0.8, y - size * 0.45], [x + wide * 1.4, y + size * 0.03], [x - wide * 1.4, y + size * 0.03]], trunk);
+  if (pine) {
+    for (const [from, to, half] of [[0.14, 0.58, 0.27], [0.36, 0.8, 0.21], [0.6, 1.04, 0.14]]) {
+      const [low, top] = [y - from * size, y - to * size];
+      fill(c, [[x, top], [x + half * size, low], [x - half * size, low]], dim);
+      fill(c, [[x, top], [x + half * size * 0.1, low], [x - half * size, low]], lit);
+    }
+  } else {
+    const r = size * 0.36;
+    fill(c, shape.map(([px, py]): Point => [x + px * r, y - size * 0.62 + py * r]), dim);
+    fill(c, shape.map(([px, py]): Point => [x - r * 0.16 + px * r * 0.74, y - size * 0.62 - r * 0.17 + py * r * 0.7]), lit);
+  }
+}
 
 export class Vista {
   private readonly trees: Tree[] = [];
@@ -245,45 +265,17 @@ export class Vista {
 
   drawTrees(c: Canvas) {
     const { horizon, height } = this.plan;
-    for (const { x, y, size, pine, shape, tint } of this.trees) {
-      const near = clamp01((y - horizon) / (height - horizon));
-      const shade = (warm: string, cool: string) => blend(warm, cool, near ** 0.8);
-      const [lit, dim] = pine
-        ? [shade("#8fae92", "#4b8088"), shade("#769a8e", "#33597c")]
-        : tint < 0.5
-          ? [shade("#b9bf8b", "#6f9f8d"), shade("#8fab92", "#3f6e86")]
-          : [shade("#a4b88c", "#5c9189"), shade("#84a490", "#37617f")];
-      c.fillStyle = "rgba(38, 46, 104, 0.24)";
-      c.beginPath();
-      c.ellipse(x + size * 0.24, y + size * 0.02, size * 0.42, size * 0.09, 0.08, 0, Math.PI * 2);
-      c.fill();
-      const trunk = shade("#a98a94", "#4a4470");
-      const wide = size * 0.055;
-      fill(c, [[x - wide * 0.8, y - size * 0.45], [x + wide * 0.8, y - size * 0.45], [x + wide * 1.4, y + size * 0.03], [x - wide * 1.4, y + size * 0.03]], trunk);
-      if (pine) {
-        for (const [from, to, half] of [[0.14, 0.58, 0.27], [0.36, 0.8, 0.21], [0.6, 1.04, 0.14]]) {
-          const [low, top] = [y - from * size, y - to * size];
-          fill(c, [[x, top], [x + half * size, low], [x - half * size, low]], dim);
-          fill(c, [[x, top], [x + half * size * 0.1, low], [x - half * size, low]], lit);
-        }
-      } else {
-        const r = size * 0.36;
-        fill(c, shape.map(([px, py]): Point => [x + px * r, y - size * 0.62 + py * r]), dim);
-        fill(c, shape.map(([px, py]): Point => [x - r * 0.16 + px * r * 0.74, y - size * 0.62 - r * 0.17 + py * r * 0.7]), lit);
-      }
-    }
+    for (const tree of this.trees) drawTree(c, tree, clamp01((tree.y - horizon) / (height - horizon)));
   }
 
   /** Clouds drift to the right, so the hawk always seems to press on to the left. `below` picks the ones over the land. */
-  drawClouds(c: Canvas, time: number, rise: number) {
+  drawClouds(c: Canvas, time: number) {
     const { plan, stretch } = this;
     const width = plan.width * stretch;
     for (const { x, y, size, speed } of plan.clouds) {
       const room = width + size * 2.4;
-      const cx = ((((x * stretch + time * speed + rise * size * 1.2) % room) + room) % room) - size * 1.2;
-      // They come down past the viewer as the view climbs.
-      const cy = y - (1 - rise) * (300 + size * 3.4);
-      const place = (scale: number, dx: number, dy: number) => cloud.map(([px, py]): Point => [cx + px * scale + dx, cy + py * scale + dy]);
+      const cx = ((((x * stretch + time * speed + size * 1.2) % room) + room) % room) - size * 1.2;
+      const place = (scale: number, dx: number, dy: number) => cloud.map(([px, py]): Point => [cx + px * scale + dx, y + py * scale + dy]);
       fill(c, place(size, 0, 0), "#e3c8d6");
       fill(c, place(size * 0.88, -size * 0.04, -size * 0.045), "#fdeadb");
     }
