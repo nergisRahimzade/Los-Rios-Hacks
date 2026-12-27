@@ -1,11 +1,12 @@
 import { Flyover, type Placed } from "@/lib/flyover/flyover";
+import { Ride } from "@/lib/flyover/ride";
+import { START } from "@/lib/flyover/route";
 import type { DropletName, DropletText } from "./droplets";
 import { loadDisplayFont } from "./lettering";
 import type { LinkStates } from "./link-states";
 import { Loop } from "./loop";
 import { openingTimes } from "./opening";
 import { Scene, type LayerName, type Reach, type SceneLayout, type Scenery } from "./scene";
-import { clamp01 } from "./shapes";
 import { tallLayout } from "./tall-layout";
 import { wideLayout } from "./wide-layout";
 
@@ -19,22 +20,15 @@ const HEADER = 96;
 /** Sharper than this costs more time than it shows. */
 const MAX_PIXELS = 4_500_000;
 
-/** With reduced motion, scrolling turns between still pictures: the hero, the hawk on its way, and the stats. */
-const stills = [
-  { until: 0.2, at: 0 },
-  { until: 0.5, at: 0.38 },
-  { until: Infinity, at: 0.9 },
-];
-
 const dropletNames: DropletName[] = ["countdown", "applyBy", "apply"];
 
 /** A link's box on the scene: middle and size in percent, and its tilt. */
 export type Box = { name: string; left: number; top: number; width: number; height: number; angle: number };
 
-/** One frame of the scroll scene, in CSS pixels */
+/** One frame of the hawk's scene, in CSS pixels */
 export type Frame = Placed & {
-  /** How far through the scene the page has scrolled, 0 to 1 */
-  part: number;
+  /** The hawk is on its way, so the hero's own links are gone. */
+  away: boolean;
 };
 
 type Options = {
@@ -90,8 +84,8 @@ export class HeroStage {
   /** Canvas pixels, and CSS pixels, in one unit of the scene */
   private scale = 1;
   private unit = 1;
-  /** Where the scene is. It eases after the scroll. */
-  private part: number | null = null;
+  /** The clock of the hawk's flight. It starts once there is something to show. */
+  private ride: Ride | null = null;
   private time = 0;
   private opening: number | null;
   private onScreen = true;
@@ -139,6 +133,7 @@ export class HeroStage {
 
   setStill(still: boolean) {
     this.still = still;
+    this.ride?.setStill(still);
     if (still) this.finish();
     this.wake();
   }
@@ -177,11 +172,14 @@ export class HeroStage {
     );
     this.scenery = scenery;
     this.reach = { floor: screen.clientHeight / this.unit, height: clientHeight / this.unit };
-    this.flyover = new Flyover(this.scene, scenery, this.reach, HEADER / this.unit);
+    this.flyover = new Flyover(this.scene, scenery, this.reach, HEADER / this.unit, this.context);
+    if (!this.ride) {
+      this.ride = new Ride(this.options.track, canvas, this.cleanup.signal);
+      this.ride.setStill(this.still);
+    }
     onLayout(this.boxes(this.scene));
     // Resizing cleared the canvas, so draw before the browser shows it.
-    this.follow(0);
-    this.draw(0);
+    this.draw();
     this.wake();
   }
 
@@ -211,21 +209,6 @@ export class HeroStage {
     ];
   }
 
-  /** Moves the scene toward where the page has scrolled. Returns whether it's still on its way. */
-  private follow(seconds: number) {
-    const { track, canvas } = this.options;
-    const length = track.offsetHeight - canvas.clientHeight;
-    const scrolled = length > 0 ? clamp01(-track.getBoundingClientRect().top / length) : 0;
-    if (this.still) {
-      this.part = stills.find(({ until }) => scrolled < until)!.at;
-    } else if (this.part === null || Math.abs(scrolled - this.part) < 0.0002) {
-      this.part = scrolled;
-    } else {
-      this.part += (scrolled - this.part) * (1 - Math.exp(-seconds * 9));
-    }
-    return this.part !== scrolled && !this.still;
-  }
-
   private step(ms: number) {
     const { states } = this.options;
     if (!this.still) this.time += ms / 1000;
@@ -234,29 +217,28 @@ export class HeroStage {
       if (this.opening >= openingTimes.end) this.finish();
     }
     const moving = states.step(ms, this.still);
-    const following = this.follow(ms / 1000);
-    this.draw(ms / 1000);
+    this.ride?.step(ms / 1000);
+    this.draw();
     if (!this.onScreen) return "none";
-    const flying = !this.still && this.part! > 0 && this.flyover?.busy;
-    if (this.opening !== null || moving || following || flying) return "every";
+    if (this.opening !== null || moving || this.ride?.busy) return "every";
     return this.still ? "none" : "some";
   }
 
-  private draw(seconds: number) {
-    const { scene, scenery, flyover, context, scale, unit } = this;
-    if (!scene || !scenery || !flyover) return;
+  private draw() {
+    const { scene, scenery, flyover, ride, context, scale, unit } = this;
+    if (!scene || !scenery || !flyover || !ride) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     if (this.opening === null) {
-      const part = this.part ?? 0;
-      const { cards, signLift } = flyover.draw(context, part, {
+      const { cards, title } = flyover.draw(context, ride.at, {
         time: this.time,
-        seconds: this.still ? 0 : seconds,
+        calm: this.still ? 0 : ride.calm,
         text: this.text,
         linkState: this.options.states.get,
       });
       this.options.onFrame({
-        part,
-        signLift: signLift * unit,
+        away: ride.at > START,
+        // The layout's units become pixels.
+        title: title && [title[0], title[1], title[2], title[3], title[4] * unit, title[5] * unit],
         cards: cards.map((card) => ({ ...card, x: card.x * unit, y: card.y * unit })),
       });
       return;

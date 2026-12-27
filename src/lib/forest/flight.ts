@@ -2,6 +2,7 @@ import { drawFalcon } from "@/lib/falcon/bird";
 import { Camera } from "@/lib/falcon/camera";
 import { Dice, eased, mixed, sliver } from "@/lib/falcon/ink";
 import type { FalconStage } from "@/lib/falcon/stage";
+import { PageHold, SCROLL_KEYS } from "@/lib/page-hold";
 import { JERKY_FRAME } from "@/lib/river/loop";
 import type { Canvas } from "@/lib/river/shapes";
 import { drawForest, drawNearTrunk, END, nearTrunk, way, type Look } from "./forest";
@@ -33,8 +34,6 @@ const SWITCH = 0.74;
 const BY_HAND = 400;
 /** A falcon that is still on its way gets this long to arrive, in milliseconds. */
 const PATIENCE = 600;
-/** Keys that scroll the page a little */
-const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "];
 /** More than this takes more time than it shows. */
 const MAX_PIXELS = 3_600_000;
 /** How far the picture softens on slow devices */
@@ -89,8 +88,7 @@ export class Flight {
   /** Which way it plays: 1 is on, -1 is back, and 0 is not at all */
   private going = 0;
   private waited = 0;
-  /** Set while the page can't be scrolled */
-  private held: AbortController | null = null;
+  private readonly hold = new PageHold();
   private frame = 0;
   private last = 0;
   private lastY = scrollY;
@@ -125,7 +123,7 @@ export class Flight {
     this.part = 0;
     this.draw();
     this.options.forest.removeAttribute("data-covered");
-    this.hold(false);
+    this.hold.set(false);
   }
 
   /** The falcon loads apart from this, and lends itself to the flight. */
@@ -146,7 +144,7 @@ export class Flight {
 
   private passBy() {
     this.byHand = -Infinity;
-    if (this.held) this.finish(this.going > 0 ? 1 : 0);
+    if (this.hold.on) this.finish(this.going > 0 ? 1 : 0);
   }
 
   /** Goes to one end of the flight at once. */
@@ -155,36 +153,13 @@ export class Flight {
     this.going = 0;
     this.part = part;
     this.jump(part ? this.end : this.start);
-    this.hold(false);
+    this.hold.set(false);
     this.draw();
   }
 
   private jump(y: number) {
     if (Math.abs(scrollY - y) >= 1) scrollTo({ top: y, behavior: "instant" });
     this.lastY = scrollY;
-  }
-
-  /** Keeps the page where it is under the forest, or lets go of it. */
-  private hold(hold: boolean) {
-    if (Boolean(this.held) === hold) return;
-    this.held?.abort();
-    this.held = hold ? new AbortController() : null;
-    // This also stops a page that glides on after a flick. Where hiding the scrollbar would shift the page, it stays.
-    const root = document.documentElement;
-    root.toggleAttribute("data-flying", hold && innerWidth === root.clientWidth);
-    if (!this.held) return;
-    const block = (event: Event) => event.cancelable && event.preventDefault();
-    const options = { signal: this.held.signal, passive: false };
-    window.addEventListener("wheel", block, options);
-    window.addEventListener("touchmove", block, options);
-    window.addEventListener(
-      "keydown",
-      (event) => {
-        const onControl = event.target instanceof Element && event.target.closest("a, button, input");
-        if (SCROLL_KEYS.includes(event.key) && !onControl) block(event);
-      },
-      options,
-    );
   }
 
   /** The page has scrolled. */
@@ -214,7 +189,7 @@ export class Flight {
     this.quality = 1;
     this.slowFrames = 0;
     this.last = performance.now();
-    this.hold(true);
+    this.hold.set(true);
     this.jump(way > 0 ? this.start : this.end);
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -230,9 +205,9 @@ export class Flight {
       // After a slow frame it goes on from where it was, so nothing gets skipped.
       const seconds = (Math.min(ms, 34) / 1000) * (landing ? 1 : BACK);
       this.part = Math.max(0, Math.min(1, this.part + (this.going * seconds) / SECONDS));
-      if (this.held) this.jump(this.part < SWITCH ? this.start : this.end);
+      if (this.hold.on) this.jump(this.part < SWITCH ? this.start : this.end);
       // Visitors can scroll on while the falcon still fades out of sight.
-      if (landing ? this.part >= parts.land[1] : !this.part) this.hold(false);
+      if (landing ? this.part >= parts.land[1] : !this.part) this.hold.set(false);
       this.watchSpeed(ms);
       this.draw();
     }

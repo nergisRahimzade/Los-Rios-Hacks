@@ -1,6 +1,6 @@
 import { between, cross, dot, plus, times, unit, type Seen, type Spot } from "@/lib/falcon/camera";
 import { eased, mixed } from "@/lib/falcon/ink";
-import { spline } from "@/lib/river/shapes";
+import { spline, type Point } from "@/lib/river/shapes";
 import type { Frame } from "./frame";
 import { plumage, tone } from "./plumage";
 
@@ -141,6 +141,13 @@ export class Wing {
         up: unit(between(a.up, b.up, t)),
       };
     };
+  }
+
+  tips(frame: Frame) {
+    return this.feathers.map(({ tip }): Point => {
+      const [x, y] = frame.seeWing(tip);
+      return [x, y];
+    });
   }
 
   /** The long feathers, three rows of shorter ones over them, and the front edge */

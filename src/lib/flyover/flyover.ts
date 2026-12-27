@@ -1,48 +1,15 @@
-import { mixed } from "@/lib/falcon/ink";
-import { drawHawk, onWing, type HawkPose } from "@/lib/hawk/hawk";
-import { drawHanging, droplets, type DropletName } from "@/lib/river/droplets";
+import { eased, mixed } from "@/lib/falcon/ink";
+import { drawHawk, featherTips, onWing, type HawkPose } from "@/lib/hawk/hawk";
 import { drawRiver, River, type Ribbon, type RiverLook } from "@/lib/river/river";
 import type { LayerName, Moment, Reach, Scene, Scenery } from "@/lib/river/scene";
-import { clamp01, easeOut, smooth, type Canvas, type Point } from "@/lib/river/shapes";
+import { clamp01, type Canvas, type Point } from "@/lib/river/shapes";
 import { tallLayout } from "@/lib/river/tall-layout";
+import { Departure, type Matrix } from "./departure";
+import { gliding } from "./gliding";
+import { drawBlur, drawRush, LowRiver, sway, type Reach as WingReach } from "./low-river";
+import { back, BURST, FOUND, GONE, HIT, low, shiver, START, through, WHIP } from "./route";
 import { drawShards } from "./shards";
 import { tallPlan, unfold, Vista, widePlan } from "./vista";
-
-/** The part of a stretch of scrolling that has passed, 0 to 1. */
-const part = (p: number, from: number, to: number) => clamp01((p - from) / (to - from));
-
-/**
- * A moment of the flight: the breast's x and y as parts of the stage, the hawk's size, how far it turns from the
- * side view toward the viewer, how far its nose points up, how far its near wing dips, and how strong its strokes are.
- */
-type Key = [at: number, x: number, y: number, size: number, yaw: number, pitch: number, roll: number, power: number];
-
-/** A smooth path through the keys, which are not evenly spaced. It comes to rest at the last one. */
-function follow(keys: Key[], at: number) {
-  const last = keys.length - 1;
-  let i = 0;
-  while (i < last - 1 && keys[i + 1][0] < at) i++;
-  const [a, b] = [keys[i], keys[i + 1]];
-  const span = b[0] - a[0];
-  const t = clamp01((at - a[0]) / span);
-  const read = (k: number) => {
-    // The size grows by the same part of itself, the way something looks when it comes closer.
-    const value = (key: Key) => (k === 3 ? Math.log(key[3]) : key[k]);
-    const slope = (j: number) => {
-      if (j === last) return 0;
-      const [l, r] = [keys[Math.max(0, j - 1)], keys[j + 1]];
-      return (value(r) - value(l)) / (r[0] - l[0]);
-    };
-    const [t2, t3] = [t * t, t * t * t];
-    const result =
-      (2 * t3 - 3 * t2 + 1) * value(a) +
-      (t3 - 2 * t2 + t) * span * slope(i) +
-      (3 * t2 - 2 * t3) * value(b) +
-      (t3 - t2) * span * slope(i + 1);
-    return k === 3 ? Math.exp(result) : result;
-  };
-  return { x: read(1), y: read(2), size: read(3), yaw: read(4), pitch: read(5), roll: read(6), power: clamp01(read(7)) };
-}
 
 /**
  * A stat's spot on the near wing, in the pixels of the sketch. On phones the wing is too small to read
@@ -50,42 +17,12 @@ function follow(keys: Key[], at: number) {
  */
 export type CardSpot = { on: Point; tilt: number; out?: Point };
 
-/**
- * Coby's sketch: it comes out of the upper right with its wings up, dives toward the viewer in a wide banked glide,
- * sweeps low to the left, and pulls up into the side view.
- */
-const wideKeys: Key[] = [
-  [0, 0.965, 0.33, 0.014, 1.4, 0, 0, 1],
-  [0.22, 0.875, 0.5, 0.09, 1.3, -0.08, 0.06, 1],
-  [0.5, 0.7, 0.62, 0.34, 1.05, -0.3, 0.5, 0.3],
-  [0.76, 0.505, 0.67, 0.58, 0.72, -0.06, 0.3, 0.55],
-  [1, 0.386, 0.565, 0.88, 0.3, 0.05, 0, 0.4],
-];
-const tallKeys: Key[] = [
-  [0, 0.955, 0.25, 0.014, 1.4, 0, 0, 1],
-  [0.22, 0.86, 0.32, 0.07, 1.3, -0.08, 0.06, 1],
-  [0.5, 0.64, 0.4, 0.24, 1.05, -0.3, 0.5, 0.3],
-  [0.76, 0.44, 0.4, 0.36, 0.72, -0.06, 0.3, 0.6],
-  [1, 0.315, 0.35, 0.47, 0.3, 0.05, 0, 0.4],
-];
-
-/** Stretches of the scroll in which each thing happens */
-const times = {
-  leave: [0.02, 0.14],
-  rise: [0.03, 0.27],
-  fade: [0.11, 0.21],
-  grow: [0.21, 0.27],
-  /** The whole flight */
-  fly: [0.1, 0.68],
-} satisfies Record<string, Span>;
-type Span = [number, number];
-
 const arrangements = {
   wide: {
     plan: widePlan,
-    keys: wideKeys,
-    /** Height of the horizon in the hero */
-    horizon: 200,
+    way: back.wide,
+    /** Units in a pixel of the flight over the water, which is laid out for a window of 1280 by 720 */
+    unit: 1.5,
     cards: [
       { on: [752, 532], tilt: -4 },
       { on: [990, 350], tilt: 3 },
@@ -95,8 +32,8 @@ const arrangements = {
   },
   tall: {
     plan: tallPlan,
-    keys: tallKeys,
-    horizon: 190,
+    way: back.tall,
+    unit: 1,
     cards: [
       { on: [760, 560], tilt: -4, out: [0.27, 1020] },
       { on: [1000, 372], tilt: 4, out: [0.725, 975] },
@@ -106,13 +43,8 @@ const arrangements = {
   },
 };
 
-/**
- * Where the hawk has made it all the way to the left. The shapes burst out at once, and the next upstroke is
- * the last one. A little before this point, the wings start beating again.
- */
-const landing = { from: 0.62, until: 0.58 };
-const TOP = Math.PI / 2;
-const TURN = Math.PI * 2;
+/** The hero's river turns into the wide one between these moments. By then, both run down the screen. */
+const DIVE = [-0.16, 0.1] as const;
 
 /** The hero's ribbons end where its picture does. From up high, more of them carry the current on. */
 function longer({ ribbons, ...look }: RiverLook): RiverLook {
@@ -143,30 +75,33 @@ function longer({ ribbons, ...look }: RiverLook): RiverLook {
 }
 
 /** What the page needs to place its own text over the picture. */
-export type Placed = { cards: { x: number; y: number; tilt: number; size: number; open: number }[]; signLift: number };
+export type Placed = {
+  cards: { x: number; y: number; tilt: number; size: number; open: number }[];
+  /** Where the hero's title goes, or null once it is gone */
+  title: Matrix | null;
+};
 
-/** Seconds since the last frame, or 0 for visitors who ask for less motion */
-type FlyoverMoment = Omit<Moment, "opening"> & { seconds: number };
+/** `calm` is how far the hawk has come to rest in its last pose, 0 to 1. */
+type FlyoverMoment = Omit<Moment, "opening"> & { calm: number };
 
-/** The scroll scene that carries on from the hero: the view climbs, the hawk flies in, and the stats open. */
+/** The head leads each turn, and the tail follows late. */
+function leaning(roll: (at: number) => number, at: number) {
+  const now = roll(at);
+  return { roll: now, lead: roll(at + 0.09) - now, lag: roll(at - 0.09) - now };
+}
 
+/** The scene that carries on from the hero: the hawk grazes the river, bursts away, and comes back with the stats. */
 export class Flyover {
   private readonly tall: boolean;
   private readonly set: (typeof arrangements)["wide" | "tall"];
   private readonly vista: Vista;
-  private readonly rivers: Record<"upper" | "lower", { from: number[][]; high: number[][]; look: RiverLook }>;
-  /** The wing's beat: a quarter turn is all the way up, and three quarters all the way down. */
-  private phase = TOP;
-  /** The last upstroke has begun, `raised` is how far it has come, and `gliding` how long it has been over. */
-  private rising = false;
-  private raised = 0;
-  private gliding = 0;
-  /** How far the shapes have burst out */
-  private burst = 0;
-  private started = false;
-  /** The last point of the scroll, and how fast it has been moving */
-  private seen = 0;
-  private speed = 0;
+  private readonly rivers: Record<"upper" | "lower", { hero: River; high: River; look: RiverLook }>;
+  private readonly water: LowRiver;
+  /** Half the window over the water, in pixels of that part of the flight */
+  private readonly half: { width: number; height: number };
+  /** A copy of the hero, to fade out over the water */
+  private readonly copy = document.createElement("canvas");
+  private readonly departure: Departure;
 
   constructor(
     private readonly scene: Scene,
@@ -174,253 +109,290 @@ export class Flyover {
     private readonly reach: Reach,
     /** How much of the top the page's header covers */
     private readonly header: number,
+    c: Canvas,
   ) {
     const { layout, width } = scene;
+    const stretch = width / layout.width;
     this.tall = layout === tallLayout;
     this.set = arrangements[this.tall ? "tall" : "wide"];
-    const { plan } = this.set;
-    this.vista = new Vista(plan, width / layout.width, reach.height);
-    const unfolded = (name: "upper" | "lower", side: 1 | -1) => ({
-      ...unfold(layout[name].banks, plan[name], plan.shown[name], side),
+    const { plan, unit } = this.set;
+    this.vista = new Vista(plan, stretch, reach.height);
+    const stretched = (banks: number[][]) => new River(banks.map(([ax, ay, bx, by]) => [ax * stretch, ay, bx * stretch, by]));
+    const river = (name: "upper" | "lower", side: 1 | -1) => ({
+      hero: stretched(layout[name].banks),
+      high: stretched(unfold(layout[name].banks, plan[name], plan.shown[name], side)),
       look: longer(layout[name].look),
     });
-    this.rivers = { upper: unfolded("upper", -1), lower: unfolded("lower", 1) };
+    this.rivers = { upper: river("upper", -1), lower: river("lower", 1) };
+    this.half = { width: width / 2 / unit, height: reach.height / 2 / unit };
+    this.water = new LowRiver(this.half, (at) => this.wingReach(c, at));
+    this.departure = new Departure(scene, scenery, reach, {
+      upper: this.rivers.upper.hero,
+      lower: this.rivers.lower.hero,
+      pond: stretched(layout.pond.banks),
+    });
+    // The first picture of each kind takes the browser a moment, so it draws them once before the flight.
+    const { copy } = this;
+    [copy.width, copy.height] = [c.canvas.width, c.canvas.height];
+    const own = copy.getContext("2d")!;
+    own.scale(copy.width / width, copy.width / width);
+    for (const { x, y, width: w, height: h, name } of Object.entries(layout.layers).map(([name, layer]) => ({ ...layer, name }))) {
+      own.drawImage(scenery[name as LayerName], x * stretch, y, w * stretch * 1.1, h * 1.1);
+    }
+    this.drawWater(own, 0.1, true);
+    this.drawWater(own, BURST + 0.1, true);
   }
 
-  /** Whether something moves fast enough to need every frame */
-  get busy() {
-    return this.burst < 1 || this.raised < 1;
+  /** Draws the moment `at` seconds into the flight, and says where the stats go on top. */
+  draw(c: Canvas, at: number, moment: FlyoverMoment): Placed {
+    const covered = clamp01((at - DIVE[0]) / (DIVE[1] - DIVE[0]));
+    if (covered < 1) this.departure.draw(c, at, moment);
+    if (covered > 0 && covered < 1) this.keepCopy(c);
+    if (covered > 0 && at < FOUND) this.drawWater(c, at, covered === 1);
+    if (covered > 0 && covered < 1) this.drawCopy(c, 1 - covered);
+    if (at > START && covered < 1) this.drawDeparting(c, at);
+    const cards = at < FOUND ? this.hiddenCards() : this.drawReturn(c, at, moment);
+
+    const turned = at < FOUND ? through(WHIP + 0.05, WHIP + 0.15, at) : 1 - through(FOUND, FOUND + 0.12, at);
+    drawBlur(c, this.scene.width, this.reach.height, at, turned);
+    return { cards, title: covered < 1 ? this.departure.title(at) : null };
   }
 
-  /**
-   * The wings beat at their own speed, never at the speed of the scroll. Once the hawk is close, it finishes the
-   * beat it is in, and the upstroke that follows opens into the pose with the stats and holds. No beat is cut short or repeated.
-   */
-  private beat(p: number, flown: number, seconds: number) {
-    const near = p >= (this.rising ? landing.until : landing.from);
-    // Opened in the middle of the page, or with reduced motion, it is already where it would end up.
-    if (!this.started || seconds === 0) {
-      this.started = true;
-      this.seen = p;
-      this.speed = 0;
-      this.rising = near;
-      this.raised = this.burst = near ? 1 : 0;
-      this.phase = near ? TOP : TOP + 0.35;
-      return;
-    }
-    this.speed = mixed((p - this.seen) / seconds, this.speed, Math.exp(-seconds * 8));
-    this.seen = p;
-    this.burst = clamp01(this.burst + seconds * (near ? 2.4 : -3.5));
-    if (!near) {
-      this.rising = false;
-      this.gliding = 0;
-      this.raised = Math.max(0, this.raised - seconds * 3.5);
-    }
-    if (this.rising && this.raised >= 1) {
-      this.gliding += seconds;
-      return;
-    }
-    // Small birds seem to beat faster, and the downstroke is quicker than the way back up.
-    const step = seconds * (Math.cos(this.phase) < 0 ? 5.2 : 4) * (near ? 1.5 : mixed(1.75, 1.1, flown) * this.timing(p));
-    this.phase += step;
-    if (!near) return;
-    const up = (((this.phase - TURN * 0.75) % TURN) + TURN) % TURN;
-    // An upstroke that has barely begun can still be the last one.
-    if (!this.rising && this.burst > 0.6 && up < Math.PI * 0.35) this.rising = true;
-    if (this.rising) {
-      this.raised = clamp01(up / Math.PI);
-      if (this.raised >= 1) this.phase = TOP;
-    }
+  private keepCopy(c: Canvas) {
+    const own = this.copy.getContext("2d")!;
+    own.setTransform(1, 0, 0, 1, 0, 0);
+    own.drawImage(c.canvas, 0, 0);
   }
 
-  /** On the way in, it beats a little faster or slower, so that its wings are down just after it arrives. */
-  private timing(p: number) {
-    const left = (landing.from - p) / this.speed + 0.25;
-    if (this.speed <= 0.02 || left > 3) return 1;
-    const usual = 5.3;
-    const toBottom = (((TURN * 0.75 - this.phase) % TURN) + TURN) % TURN;
-    const beats = Math.max(0, Math.round((left * usual - toBottom) / TURN));
-    return Math.max(0.7, Math.min(1.45, (toBottom + beats * TURN) / (left * usual)));
+  private drawCopy(c: Canvas, shown: number) {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = shown;
+    c.drawImage(this.copy, 0, 0);
+    c.restore();
   }
 
-  /** Draws the moment at `p`, 0 to 1, and says where the stats go on top. */
-  draw(c: Canvas, p: number, { time, seconds, text, linkState }: FlyoverMoment): Placed {
-    const { plan, keys, horizon, cards } = this.set;
-    const { height, floor } = this.reach;
+  /** The hawk on its way out of the hero, on top of both pictures, so it never leaves the view */
+  private drawDeparting(c: Canvas, at: number) {
+    const { x, y, size } = this.departure.hawk(at);
+    const next = this.lowSpot(at);
+    const { unit } = this.set;
+    const { closer } = sway(at);
+    const over = through(-0.42, 0.04, at);
+    const middle = [this.scene.width / 2, this.reach.height / 2];
+    c.save();
+    c.translate(mixed(x, middle[0] + next.x * unit * closer, over), mixed(y, middle[1] + next.y * unit * closer, over));
+    const scale = mixed(size, next.size * unit * closer, over);
+    c.scale(scale, scale);
+    drawHawk(c, at < 0 ? this.departure.pose(at) : gliding(low, at));
+    c.restore();
+  }
+
+  /** Where the hawk is over the water, from the middle of the window. The burst always reaches past the corner. */
+  private lowSpot(at: number) {
+    const out = eased(BURST, GONE, at);
+    const [wide, high] = [Math.max(1, this.half.width / 640), Math.max(1, this.half.height / 360)];
+    return {
+      x: (low.x(at) - 0.5) * 1280 * mixed(1, wide, out),
+      y: (low.y(at) - 0.5) * 720 * mixed(1, high, out),
+      size: low.size(at),
+    };
+  }
+
+  private wingReach(c: Canvas, at: number): WingReach {
+    const { x, y, size } = this.lowSpot(at);
+    const tips = featherTips(c, gliding(low, at));
+    const lowest = tips.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const across = tips.map((tip) => tip[0]);
+    return {
+      x: x + lowest[0] * size,
+      y: y + lowest[1] * size,
+      left: x + Math.min(...across) * size,
+      right: x + Math.max(...across) * size,
+    };
+  }
+
+  private drawWater(c: Canvas, at: number, withHawk: boolean) {
+    const { half, water } = this;
+    const { unit } = this.set;
+    const { x, y, roll, closer } = sway(at);
+    // The camera pulls back a little before it whips around after the hawk.
+    const lag = -26 * Math.sin(Math.PI * clamp01((at - WHIP + 0.06) / 0.09));
+    const pan = (lag + 2100 * through(WHIP, FOUND + 0.08, at) ** 1.6) * (half.width / 640);
+    c.save();
+    c.scale(unit, unit);
+    c.translate(half.width - pan + x, half.height + y - 0.1 * pan);
+    c.rotate(roll);
+    c.scale(closer, closer);
+    const lean = Math.abs(roll) * Math.max(half.width, half.height) + 60;
+    water.draw(c, at, { left: lean + Math.max(0, -pan), right: lean + Math.max(0, pan), high: lean + 0.1 * Math.abs(pan) });
+    if (withHawk && at < GONE) {
+      const { x: hx, y: hy, size } = this.lowSpot(at);
+      const rush = this.lowSpot(Math.min(at, BURST + 0.13));
+      drawRush(c, rush.x, rush.y, at, 2 * Math.hypot(half.width, half.height));
+      // It crouches before the burst, and stretches out in it.
+      const stretch = 1 - 0.12 * eased(1.8, 2, at) * (1 - eased(2.02, 2.05, at)) + 0.28 * eased(2.04, 2.1, at);
+      const along = at < BURST ? Math.PI / 2 : 0.75;
+      c.save();
+      c.translate(hx, hy);
+      c.rotate(along);
+      c.scale(stretch, 1 / Math.sqrt(stretch));
+      c.rotate(-along);
+      c.scale(size, size);
+      drawHawk(c, gliding(low, at));
+      c.restore();
+    }
+    water.drawSpray(c, at);
+    c.restore();
+  }
+
+  /** The hawk comes back over the valley and spreads its wing, and the stats burst out. */
+  private drawReturn(c: Canvas, at: number, { time, calm }: FlyoverMoment): Placed["cards"] {
+    const { way } = this.set;
+    const { floor, height } = this.reach;
     const { layout, width } = this.scene;
-    const stretch = width / layout.width;
-    const span = (name: keyof typeof times) => part(p, ...(times[name] as Span));
+    const passed = at - FOUND;
+    const shake: Point = [shiver(at, HIT, 24, 58, 9), shiver(at, HIT, -30, 50, 9)];
 
-    // As the viewer climbs, the horizon comes down into sight and the near ground drops away below.
-    const rise = smooth(span("rise"));
-    const heroShows = 1 - span("fade");
-    const sink = (plan.horizon - horizon) * rise;
-    const tip = { x: 1 + 0.3 * rise, y: 1 + (plan.horizon / horizon - 1) * rise };
-    const tipped = (x: number, y: number): Point => [
-      width * 0.3 + (x * stretch - width * 0.3) * tip.x,
-      horizon + sink + (y - horizon) * tip.y,
-    ];
-    const above = plan.horizon - horizon - sink;
-
+    // The camera comes to rest together with the hawk. Until then it is close enough that no edge ever shows.
+    const coming = 1 - through(FOUND, HIT, at);
+    const roll = 0.11 * back.roll(at - 0.09) + shiver(at, FOUND, 0.04, 11, 6);
+    const across = Math.max(width / height, height / width);
+    const closer = (Math.cos(roll) + across * Math.abs(Math.sin(roll))) * (1 + 0.1 * coming);
+    const slide = width * (0.18 * Math.exp(-passed * 14) * Math.cos(passed * 9) - 0.02 * coming);
+    c.save();
     c.fillStyle = "#48708a";
     c.fillRect(0, 0, width, height);
-    if (heroShows < 1) {
-      c.save();
-      c.translate(0, -above);
-      this.vista.drawLand(c);
-      c.restore();
-    }
-    const river = (name: "upper" | "lower") => {
-      const { from, high, look } = this.rivers[name];
-      const pairs = from.map(([ax, ay, bx, by], i) => {
-        const [mx, my, nx, ny] = high[i];
-        const [a, b] = [tipped(ax, ay), tipped(bx, by)];
-        return [mixed(a[0], mx * stretch, rise), mixed(a[1], my, rise), mixed(b[0], nx * stretch, rise), mixed(b[1], ny, rise)];
-      });
-      drawRiver(c, new River(pairs), look, time);
-    };
-    const layer = (name: LayerName) => {
-      if (heroShows <= 0) return;
-      const { x, y, width: w, height: h } = layout.layers[name];
-      const [left, top] = tipped(x, y);
-      c.globalAlpha = heroShows;
-      c.drawImage(this.scenery[name], left, top, w * stretch * tip.x, h * tip.y);
-      c.globalAlpha = 1;
-    };
+    c.translate(width / 2 + shake[0] + slide, height / 2 + shake[1] + 20 * coming);
+    c.rotate(roll);
+    c.scale(closer, closer);
+    c.translate(-width / 2, -height / 2);
+    this.vista.drawLand(c);
+    drawRiver(c, this.rivers.upper.high, this.rivers.upper.look, time);
+    drawRiver(c, this.rivers.lower.high, this.rivers.lower.look, time);
+    this.vista.drawTrees(c);
+    this.vista.drawClouds(c, time);
+    c.restore();
 
-    layer("land");
-    river("upper");
-    layer("shore");
-    river("lower");
-    // The trees wait until the rivers have nearly reached their new beds.
-    const treesShow = span("grow");
-    if (treesShow > 0) {
-      c.save();
-      c.globalAlpha = treesShow;
-      c.translate(0, -above);
-      this.vista.drawTrees(c);
-      c.restore();
-    }
-    const wordsShow = 1 - part(p, 0.02, 0.08);
-    if (wordsShow > 0) {
-      c.save();
-      c.globalAlpha = wordsShow;
-      c.translate(...tipped(0, 0));
-      c.scale(tip.x, tip.y);
-      for (const word of this.scene.words) {
-        const state = linkState(word.text);
-        word.float(time, easeOut(state.rest));
-        word.draw(c, state);
-      }
-      c.restore();
-    }
-    layer("bank");
-    if (heroShows > 0) {
-      const { banks, look } = layout.pond;
-      c.globalAlpha = heroShows;
-      drawRiver(c, new River(banks.map(([ax, ay, bx, by]) => [...tipped(ax, ay), ...tipped(bx, by)])), look, time);
-      c.globalAlpha = 1;
-    }
-    layer("near");
-    layer("pondLife");
-    if (rise > 0) this.vista.drawClouds(c, time, rise);
-
-    if (heroShows > 0) {
-      c.save();
-      c.globalAlpha = heroShows;
-      c.translate(0, rise * 900);
-      this.scene.drawGround(c, this.reach);
-      c.restore();
-    }
-
-    // The signs leave first, the way a page scrolls. The leaves in front drop away as the viewer climbs.
-    const leave = smooth(span("leave"));
-    const signLift = -leave * height * 1.15;
-    const drop = (name: DropletName) => {
-      if (leave >= 1) return;
-      const { x, y, scale } = layout.droplets[name];
-      const droplet = droplets[name];
-      c.save();
-      c.translate(x * stretch, y + signLift * (name === "applyBy" ? 1.08 : 1));
-      c.scale(scale, scale);
-      c.translate(-droplet.splash[0], -droplet.splash[1]);
-      drawHanging(c, droplet, text, linkState(name), time);
-      c.restore();
-    };
-    drop("applyBy");
-    drop("countdown");
-    if (heroShows > 0) {
-      const { x, y, width: w, height: h } = layout.layers.leaves;
-      c.drawImage(this.scenery.leaves, x * stretch, floor - layout.height + y + rise * 900, w * stretch, h * 1.02);
-    }
-    drop("apply");
-
-    // The hawk. It slows down as it settles into the pose.
-    const flown = 1 - (1 - span("fly")) ** 1.6;
-    const hawk = follow(keys, flown);
-    // Narrow windows get a smaller hawk, so all of it fits.
-    hawk.size *= Math.min(1, width / layout.width);
-    this.beat(p, flown, seconds);
-    const { raised, phase } = this;
-    const glide = Math.min(1, this.gliding / 1.5);
-    const flying = this.rising ? 1 - smooth(raised) : 1;
-    const open = this.rising ? smooth(raised) : 0;
-    const { yaw, pitch, roll } = hawk;
-    const power = hawk.power * flying;
-    /** Every part answers the wings a little later than the one before it: the body, the head, and then the tail. */
-    const answer = (late: number) => Math.sin(phase + 0.7 - late) * power;
-    const breath = (late: number) => Math.sin(this.gliding * 1.4 - late) * glide;
-    const pose: HawkPose = {
-      phase,
-      power: hawk.power,
-      open,
-      sway: 0.05 * breath(0),
-      time,
-      wind: mixed(0.4, 1, flying),
-      body: { yaw, pitch: pitch + 0.07 * answer(0) + 0.012 * breath(0.4), roll: roll + 0.05 * Math.sin(phase * 0.5) * flying },
-      // The head stays level and looks where the hawk is going, and in the end at the visitor.
-      neck: { yaw: mixed(-0.12, 0.3, smooth(flown)), pitch: -0.55 * pitch - 0.09 * answer(0.5) - 0.02 * breath(0.9), roll: -0.55 * roll },
-      rear: { yaw: 0.25 * roll, pitch: mixed(0.05, 0.2, flown) + 0.16 * answer(1.3) + 0.03 * breath(1.2), roll: 0.35 * roll },
-      // It fans its tail out to slow down.
-      fan: 0.9 + 0.35 * Math.sin(Math.PI * raised) + 0.2 * Math.abs(roll) + 0.1 * open,
-      legs: 0.25 + 0.25 * answer(1) * 0.5 + 0.6 * Math.sin(Math.PI * raised),
-    };
-    // The body rises as the wings push down. Then it glides: a slow rise and fall that never stops.
-    const bob = 22 * Math.sin(phase + 0.5) * flying + 9 * Math.sin(this.gliding * 1.4) * glide;
+    // At rest it glides: a slow rise and fall that never stops.
+    const breath = (late: number) => Math.sin(time * 1.4 - late) * calm;
     // On short windows the header takes a large part of the sky, so the hawk settles lower.
-    const under = Math.max(0, this.header - 215);
-    const x = hawk.x * width;
-    const y = hawk.y * (this.tall ? floor : layout.height) + under * flown + bob * hawk.size;
-    // Fast at first, like an impact
-    const burst = 1 - (1 - this.burst) ** 2;
-    if (flown > 0) {
-      c.save();
-      c.translate(x, y);
-      c.scale(hawk.size, hawk.size);
-      drawShards(c, "back", burst, 0, time);
-      drawHawk(c, pose);
-      drawShards(c, "front", burst, 0, time);
-      c.restore();
-    }
+    const under = Math.max(0, this.header - 215) * (1 - coming);
+    // Narrow windows get a smaller hawk, so all of it fits.
+    const fit = Math.min(1, width / layout.width);
+    const spot = (when: number) => ({
+      x: way.x(when) * width + shiver(when, HIT, -15, 14, 6),
+      y: way.y(when) * (this.tall ? floor : layout.height) + under,
+      size: way.size(when) * fit,
+    });
+    const { x, y: middle, size } = spot(at);
+    const y = middle + 9 * breath(0) * size;
+    const open = through(HIT - 0.17, HIT, at);
+    const pose = this.backPose(at, time, open, breath);
 
-    // The stats open on the raised wing, one after the other. They hold still while the hawk breathes, so they are easy to read.
+    this.drawWind(c, at, spot);
+    const hit = at - HIT;
+    const burst = hit < 0 ? 0 : 1 - Math.exp(-hit * 9);
+    // The shapes shoot out a little too far, and spring back.
+    const spring = 1 + shiver(at, HIT, 0.2, 16, 7);
+    c.save();
+    c.translate(x + shake[0], y + shake[1]);
+    c.scale(size, size);
+    const shapes = (layer: "back" | "front") => {
+      if (hit <= 0) return;
+      c.save();
+      c.scale(spring, spring);
+      drawShards(c, layer, burst, time);
+      c.restore();
+    };
+    shapes("back");
+    drawHawk(c, pose);
+    shapes("front");
+    c.restore();
+
+    // The stats hold still while the hawk breathes, so they are easy to read.
     const level = { yaw: 0, pitch: 0, roll: 0 };
-    const [, , , , yawEnd, pitchEnd, rollEnd] = keys[keys.length - 1];
-    const resting: HawkPose = { ...pose, body: { yaw: yawEnd, pitch: pitchEnd, roll: rollEnd }, neck: level, rear: level };
-    const placed = cards.map(({ on, tilt, out }, i) => {
-      const shown = smooth(part(raised, 0.4 + i * 0.07, 0.76 + i * 0.07));
+    const end = HIT + 1;
+    const resting: HawkPose = {
+      ...pose,
+      sway: 0,
+      open: 1,
+      body: { yaw: back.yaw(end), pitch: back.pitch(end), roll: back.roll(end) },
+      neck: level,
+      rear: level,
+    };
+    return this.set.cards.map(({ on, tilt, out }, i) => {
+      const since = hit - 0.02 - i * 0.045;
+      if (since <= 0) return { x, y, tilt, size: 0.3, open: 0 };
+      // Each one pops past its size, and settles.
+      const pop = 1 - Math.exp(-since * 14) * Math.cos(since * 22);
+      const turn = tilt + 14 * Math.exp(-since * 9) * Math.sin(since * 20) * (i % 2 ? 1 : -1);
       const [dx, dy] = onWing(c, on, resting);
-      const [ux, uy] = [x + dx * hawk.size, y + dy * hawk.size];
-      if (!out) return { x: ux, y: uy, tilt, size: 0.6 + 0.4 * shown + 0.16 * Math.sin(Math.PI * shown), open: Math.min(1, shown * 1.4) };
-      const drift = 5 * Math.sin(time * 1.1 + i * 1.9) * shown;
+      const [ux, uy] = [x + shake[0] + dx * size, y + shake[1] + dy * size];
+      const shown = Math.min(1, since * 12);
+      if (!out) return { x: ux, y: uy, tilt: turn, size: pop, open: shown };
       return {
-        x: mixed(ux, out[0] * width, shown),
-        y: mixed(uy, out[1], shown) + drift,
-        tilt: tilt + (1 - shown) * (i % 2 ? 24 : -24),
-        size: 0.3 + 0.7 * shown,
-        open: shown > 0 ? 1 : 0,
+        x: mixed(ux, out[0] * width, pop),
+        y: mixed(uy, out[1], pop) + 5 * Math.sin(time * 1.1 + i * 1.9) * calm,
+        tilt: turn,
+        size: 0.3 + 0.7 * pop,
+        open: shown,
       };
     });
-    return { cards: placed, signLift };
+  }
+
+  private backPose(at: number, time: number, open: number, breath: (late: number) => number): HawkPose {
+    const { roll, lead, lag } = leaning(back.roll, at);
+    const [yaw, pitch] = [back.yaw(at), back.pitch(at)];
+    return {
+      phase: back.phase(at),
+      power: back.power(at) * (1 - open),
+      open,
+      sway: open * shiver(at, HIT, 0.09, 17, 5) + 0.05 * breath(0),
+      time,
+      wind: mixed(1, 0.4, open),
+      body: { yaw, pitch: pitch + 0.012 * breath(0.4), roll },
+      // In the end it looks at the visitor.
+      neck: {
+        yaw: 0.3 * through(FOUND + 0.5, HIT, at) - 0.3 * lead,
+        pitch: -0.55 * pitch + shiver(at, HIT - 0.08, 0.12, 15, 6) - 0.02 * breath(0.9),
+        roll: -0.4 * roll + 0.3 * lead,
+      },
+      rear: {
+        yaw: 0.1 * roll + 0.3 * lag,
+        pitch: 0.15 + shiver(at, HIT - 0.05, -0.14, 14, 5) + 0.03 * breath(1.2),
+        roll: 0.2 * roll + 0.5 * lag,
+      },
+      // It fans its tail out to slow down.
+      fan: 0.95 + 0.35 * Math.sin(Math.PI * open) + 0.05 * open,
+      legs: 0.25 + 0.6 * Math.sin(Math.PI * open),
+    };
+  }
+
+  /** Air torn along the path behind the hawk while it is fast */
+  private drawWind(c: Canvas, at: number, spot: (when: number) => { x: number; y: number; size: number }) {
+    const strength = through(FOUND + 0.36, FOUND + 0.56, at) * (1 - through(HIT - 0.14, HIT, at));
+    if (!strength) return;
+    c.beginPath();
+    for (let i = -2; i <= 2; i++) {
+      const [upper, lower]: Point[][] = [[], []];
+      for (let n = 0; n <= 10; n++) {
+        const { x, y, size } = spot(Math.max(FOUND, at - 0.07 - n * (0.024 + 0.008 * ((i * i) % 3))));
+        const half = (1 - n / 10) * (2 + 9 * size) * strength;
+        const across = y + i * 125 * size;
+        upper.push([x + 60 * size, across - half]);
+        lower.push([x + 60 * size, across + half]);
+      }
+      [...upper, ...lower.reverse()].forEach(([px, py], n) => (n ? c.lineTo(px, py) : c.moveTo(px, py)));
+      c.closePath();
+    }
+    c.fillStyle = "rgba(255, 246, 230, 0.8)";
+    c.fill();
+  }
+
+  /** Out of sight, but at full size, so the browser can get them ready */
+  private hiddenCards(): Placed["cards"] {
+    const { width } = this.scene;
+    return this.set.cards.map(({ tilt }) => ({ x: width / 2, y: this.reach.height / 2, tilt, size: 1, open: 0 }));
   }
 }

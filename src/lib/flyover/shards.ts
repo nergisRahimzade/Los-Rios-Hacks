@@ -1,5 +1,5 @@
 import { sun, water } from "@/lib/river/colors";
-import { clamp01, easeOut, fill, smooth, type Canvas, type Point } from "@/lib/river/shapes";
+import { clamp01, easeOut, fill, type Canvas, type Point } from "@/lib/river/shapes";
 
 /**
  * The long shapes around the hawk, each where the sketch has it. They fly ahead the way broken glass
@@ -46,8 +46,8 @@ const shards: Shard[] = [
 const BREAST: Point = [390, 285];
 const SCALE = 1.75;
 
-/** `burst` runs from 0 to 1 as they shoot out, and `leave` from 0 to 1 as they fly on. */
-export function drawShards(c: Canvas, layer: "back" | "front", burst: number, leave: number, time: number) {
+/** `burst` runs from 0 to 1 as they shoot out. */
+export function drawShards(c: Canvas, layer: "back" | "front", burst: number, time: number) {
   c.save();
   c.scale(SCALE, SCALE);
   c.translate(-BREAST[0], -BREAST[1]);
@@ -55,14 +55,13 @@ export function drawShards(c: Canvas, layer: "back" | "front", burst: number, le
     if (Boolean(front) !== (layer === "front")) return;
     const delay = ((i * 7) % 11) / 11;
     const out = easeOut(clamp01(burst * 1.5 - delay * 0.5));
-    const gone = smooth(clamp01(leave * 1.4 - delay * 0.4));
-    if (out <= 0 || gone >= 1) return;
+    if (out <= 0) return;
     const full = Math.hypot(from[0] - to[0], from[1] - to[1]);
     const [ux, uy] = [(from[0] - to[0]) / full, (from[1] - to[1]) / full];
     // They start against the body, stretch out along their own line, and drift there.
-    const slide = -120 * (1 - out) + gone * 620 + 4 * Math.sin(time * 0.9 + i * 1.7);
-    const grow = (0.3 + 0.7 * out) * (1 - gone);
-    const length = full * out * (1 - gone);
+    const slide = -120 * (1 - out) + 4 * Math.sin(time * 0.9 + i * 1.7);
+    const grow = 0.3 + 0.7 * out;
+    const length = full * out;
     const half = size * grow;
     const at = (along: number, across: number): Point => [
       from[0] + ux * (slide + along) - uy * across,

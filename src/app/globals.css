@@ -137,11 +137,11 @@ body {
 }
 
 /*
- * The hero stays put for a while as the page scrolls, and the view climbs until the hawk has shown the
- * stats. This is how long that takes. The picture reaches under the toolbar that phones tuck away.
+ * One scroll on the hero starts the hawk's flight, which plays by itself and ends with the stats. The space below
+ * the window lies between the two. The picture reaches under the toolbar that phones tuck away.
  */
 .river-track {
-  height: 700vh;
+  height: calc(100lvh + 60vh);
 }
 
 .river-view {
@@ -266,6 +266,7 @@ body {
   color: var(--color-navy);
   opacity: 0;
   white-space: nowrap;
+  will-change: transform, opacity;
 
   @variant tall {
     --k: 0.0953cqh;

@@ -197,3 +197,9 @@ export function onWing(c: Canvas, [x, y]: Point, pose: HawkPose): Point {
   const [sx, sy] = new Frame(c, pose).seeWing([x, y, 150]);
   return [sx, sy];
 }
+
+/** The tips of the long feathers on both wings, measured from the breast */
+export function featherTips(c: Canvas, pose: HawkPose): Point[] {
+  const frame = new Frame(c, pose);
+  return ([-1, 1] as const).flatMap((side) => new Wing(side, pose).tips(frame));
+}
