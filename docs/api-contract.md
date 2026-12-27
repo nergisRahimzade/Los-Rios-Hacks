@@ -211,4 +211,36 @@ Every endpoint under `/api/admin/` checks the admin role on the server first and
 | `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
 | `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
 
+### `GET /api/admin/applications`
+
+Every submitted application, 20 a page. Drafts are only counted.
+
+- **Search:** each word must be part of the name or email. Capitals and accents don't matter
+- **Sort:** `newest` (default), `oldest`, `name`, `highest`, `lowest`. Applications without a score come last in both score orders
+- **Page:** a page past the end gives the last one, and `page` says which
+- **Counts** (`submitted`, `drafts`, `unreleased`, `undecided`) ignore the search and filters
+- **Errors:** 400 `invalid-request` for an unknown `status`, `school`, `sort` or `page`, so a mistyped filter never lists everyone
+
+```json
+{
+  "rows": [
+    {
+      "id": "e7180fc1-1767-4e8d-bd94-30bf58efcaad",
+      "name": "Ana Lopez",
+      "email": "ana.lopez@example.com",
+      "school": "American River College",
+      "schoolName": "American River College",
+      "status": "in_review",
+      "released": null,
+      "submittedAt": "2027-03-02T18:04:11.000Z",
+      "score": 4.33
+    }
+  ],
+  "total": 1, "page": 1, "pageSize": 20,
+  "submitted": 100, "drafts": 14, "undecided": 60,
+  "unreleased": { "accepted": 20, "waitlisted": 10, "rejected": 10 },
+  "unreleasedVersion": "059f177b…"
+}
+```
+
 Every score, note and decision records who made it and when (BE-10).

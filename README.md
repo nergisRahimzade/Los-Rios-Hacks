@@ -106,6 +106,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   ├── migrations/           # SQL that builds the schema from scratch with one command (DA-3)
 │   └── seed/                 # 100 fake applications for testing (DA-7)
 └── tests/
+    ├── admin/                # Search, filters, sorting and paging of the admin list (BE-9)
     └── permissions/          # Tests that hackers cannot open others' data or unreleased decisions (BE-14)
 ```
 
@@ -151,6 +152,7 @@ npm run dev      # start the site at http://localhost:3000
 npm run build    # build for production
 npm run lint     # check the code with ESLint
 npm run typecheck  # check the TypeScript types
+npm test         # run the tests
 ```
 
 ### Environment variables

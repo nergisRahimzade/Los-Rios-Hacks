@@ -64,7 +64,7 @@ One row per email sent, so no one gets the same email twice, even if a send runs
 
 Primary key: (`application_id`, `kind`). **Hackers can read:** nothing.
 
-## reviews (week 2: BE-10)
+## reviews (table: BE-9, filled by BE-10)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -79,7 +79,7 @@ Primary key: (`application_id`, `reviewer_id`): scoring again replaces it. **Hac
 
 `id`, `application_id`, `author_id`, `text`, `written_at`. **Hackers can read:** nothing.
 
-## decisions (week 2: BE-10, BE-11)
+## decisions (table: BE-9, filled by BE-10 and BE-11)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -90,6 +90,10 @@ Primary key: (`application_id`, `reviewer_id`): scoring again replaces it. **Hac
 | `released_at` | timestamptz | |
 
 **Hackers can read:** only `released_decision` for their own application, through the API.
+
+## admin_application_rows (BE-9)
+
+A view with one row per submitted application, for the admin list: name, email, school, status, decision and each reviewer's scores. It leaves every other answer out. **Hackers can read:** nothing.
 
 ## change_history (week 2: BE-10)
 
