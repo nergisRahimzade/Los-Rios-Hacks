@@ -1,6 +1,7 @@
 import { Flyover, type Placed } from "@/lib/flyover/flyover";
 import { Ride } from "@/lib/flyover/ride";
 import { START } from "@/lib/flyover/route";
+import { PageHold } from "@/lib/page-hold";
 import type { DropletName, DropletText } from "./droplets";
 import { loadDisplayFont } from "./lettering";
 import type { LinkStates } from "./link-states";
@@ -19,6 +20,11 @@ const MENU_SIZE = 24;
 const HEADER = 96;
 /** Sharper than this costs more time than it shows. */
 const MAX_PIXELS = 4_500_000;
+
+/** The page never waits longer than this for the opening, in milliseconds, even if the pictures are slow to arrive. */
+const PATIENCE = 7000;
+/** A scroll from before the page began to wait can still arrive for this long, in milliseconds. */
+const LATE = 500;
 
 const dropletNames: DropletName[] = ["countdown", "applyBy", "apply"];
 
@@ -88,6 +94,9 @@ export class HeroStage {
   private ride: Ride | null = null;
   private time = 0;
   private opening: number | null;
+  /** The page waits until the rivers are full. */
+  private readonly hold = new PageHold();
+  private heldAt = -Infinity;
   private onScreen = true;
   private text: DropletText;
   /** For visitors who ask for less motion */
@@ -99,8 +108,14 @@ export class HeroStage {
     this.opening = open ? 0 : null;
     this.text = text;
 
+    const { signal } = this.cleanup;
+    if (open) this.waitForRivers(signal);
+
     const resizes = new ResizeObserver(() => {
-      this.layOut().catch(onError);
+      this.layOut().catch(() => {
+        this.hold.set(false);
+        onError();
+      });
     });
     resizes.observe(canvas);
     const views = new IntersectionObserver((entries) => {
@@ -109,7 +124,7 @@ export class HeroStage {
       else this.finish();
     });
     views.observe(canvas);
-    const { signal } = this.cleanup;
+    window.addEventListener("scroll", this.scrolled, { signal, passive: true });
     window.addEventListener("scroll", () => this.onScreen && this.wake(), { signal, passive: true });
     signal.addEventListener("abort", () => {
       resizes.disconnect();
@@ -138,13 +153,43 @@ export class HeroStage {
     this.wake();
   }
 
+  /** Holds the page for the opening. A page in a background tab has not begun to wait. */
+  private waitForRivers(signal: AbortSignal) {
+    let patience = 0;
+    const wait = () => {
+      clearTimeout(patience);
+      if (!document.hidden) patience = window.setTimeout(this.finish, PATIENCE);
+    };
+    this.hold.set(true);
+    this.heldAt = performance.now();
+    this.scrolled();
+    wait();
+    document.addEventListener("visibilitychange", wait, { signal });
+    signal.addEventListener("abort", () => {
+      clearTimeout(patience);
+      this.hold.set(false);
+    });
+  }
+
+  /** The page has scrolled. A scroll from before the opening is taken back, and a link that goes elsewhere ends it. */
+  scrolled = () => {
+    if (this.opening === null || scrollY === 0) return;
+    if (performance.now() - this.heldAt < LATE) scrollTo({ top: 0, behavior: "instant" });
+    else if (scrollY > 10) this.finish();
+  };
+
   /** Jumps to the full rivers. */
   finish = () => {
+    this.hold.set(false);
+    this.fill();
+  };
+
+  private fill() {
     if (this.opening === null) return;
     this.opening = null;
     this.options.onOpened();
     this.wake();
-  };
+  }
 
   private async layOut() {
     const { canvas, picture, screen, links, onLayout } = this.options;
@@ -214,7 +259,11 @@ export class HeroStage {
     if (!this.still) this.time += ms / 1000;
     if (this.opening !== null) {
       this.opening += ms / 1000;
-      if (this.opening >= openingTimes.end) this.finish();
+      if (this.opening >= openingTimes.end) {
+        this.fill();
+        // A flick from before the rivers were full doesn't send the hawk off.
+        this.hold.letGo();
+      }
     }
     const moving = states.step(ms, this.still);
     this.ride?.step(ms / 1000);

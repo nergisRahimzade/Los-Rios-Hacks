@@ -95,7 +95,9 @@ export function RiverHero({ children }: { children: ReactNode }) {
       stage.current.setText(text);
       return;
     }
-    const open = !hasOpened() && !location.hash && window.scrollY < 10 && !lessMotion().matches;
+    // Someone may have begun to scroll before this page could hold still.
+    const atTop = window.scrollY < window.innerHeight / 2;
+    const open = !hasOpened() && !location.hash && atTop && !lessMotion().matches;
     stage.current = new HeroStage({
       track: root.current!,
       picture: picture.current!,
@@ -126,9 +128,8 @@ export function RiverHero({ children }: { children: ReactNode }) {
     for (const link of root.current!.querySelectorAll<HTMLElement>("[data-word]")) {
       states.watch(link.dataset.word!, link, signal);
     }
-    const finish = () => stage.current?.finish();
-    window.addEventListener("scroll", () => window.scrollY > 10 && finish(), { signal, passive: true });
-    window.addEventListener("keydown", ({ key }) => (key === "Tab" || key === "Escape") && finish(), { signal });
+    const skip = ({ key }: KeyboardEvent) => (key === "Tab" || key === "Escape") && stage.current?.finish();
+    window.addEventListener("keydown", skip, { signal });
     return () => {
       page.abort();
       stage.current?.destroy();
