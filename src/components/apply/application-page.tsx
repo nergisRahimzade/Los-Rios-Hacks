@@ -20,7 +20,7 @@ function ApplicationScreen() {
           {period === "closed" && (
             <>
               <p className="mt-3">Already applied? Sign in to see your status.</p>
-              <ButtonLink href="/portal" className="mt-5">
+              <ButtonLink href="/hacker-portal" className="mt-5">
                 Check my status
               </ButtonLink>
             </>

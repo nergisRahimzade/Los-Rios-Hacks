@@ -27,10 +27,12 @@ What to set in each Supabase project (test and production) so sign-in works. The
 
 **Authentication > URL Configuration**
 
-- Site URL: the environment's address (test: the `main` preview address; production: the live domain)
-- Redirect URLs: add `<that address>/**`, and `http://localhost:3000/**` in the test project only. Optionally, in the test project, also `https://*-<vercel team>.vercel.app/**` so every PR preview can use Google sign-in
+- Site URL: the environment's address (test: `https://los-rios-hacks-test.vercel.app`; production: the live domain)
+- Redirect URLs: add `<that address>/**` (test: `https://los-rios-hacks-test.vercel.app/**`), and `http://localhost:3000/**` in the test project only. Optionally, in the test project, also `https://*-<vercel team>.vercel.app/**` so every PR preview can use Google sign-in
 
-  End them with `/**`, not `/auth/callback`. Supabase compares the whole return address, including `?next=/apply`, and an address that doesn't match sends the hacker to the Site URL instead, not signed in. Always test from the fixed `-git-main-` address, not a per-deploy one, which isn't on the list.
+  End them with `/**`, not `/auth/callback`. Supabase compares the whole return address, including `?next=/hacker-portal`, and an address that doesn't match sends the hacker to the Site URL instead, not signed in. Always test from the fixed address, not a per-deploy one, which isn't on the list.
+
+  **Signed in but on the wrong site**, with `?code=` in the address? The Site URL still names an old address, and the one you started from isn't on the list. Fix both here: no code change can, because Supabase picks the address.
 
 ## 2. Email templates
 
@@ -70,9 +72,9 @@ Supabase's own email service only sends to team members, so codes go through Res
 
 On the test environment:
 
-- [ ] Sign up with a new email, receive the code, enter it, and land on `/apply`
+- [ ] Sign up with a new email, receive the code, enter it, and land on `/hacker-portal`
 - [ ] Sign out, sign in with the password
 - [ ] Sign in with an unchecked email: a new code is sent
 - [ ] Forgot password: receive the code, set a new password, and land signed in
-- [ ] Continue with Google with an address that has no account: land on `/apply` without a code
+- [ ] Continue with Google with an address that has no account: land on `/hacker-portal` without a code
 - [ ] Continue with Google with the address from the first step: it's the same account (one row under **Authentication > Users**)

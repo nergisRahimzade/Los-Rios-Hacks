@@ -23,7 +23,7 @@ function PlainFooter() {
             {contact.email}
           </a>
         </div>
-        <Link href="/portal" className={linkStyle}>
+        <Link href="/hacker-portal" className={linkStyle}>
           Hacker portal
         </Link>
         <ul aria-label="Social links" className="flex flex-wrap justify-center gap-x-6">
@@ -74,7 +74,7 @@ function RiverFooter() {
         </div>
         <ul aria-label="More links">
           <li>
-            <Link href="/portal" {...floating(0)}>
+            <Link href="/hacker-portal" {...floating(0)}>
               Hacker portal
             </Link>
           </li>

@@ -43,7 +43,7 @@ export function AccountPopupProvider({ children }: { children: ReactNode }) {
         onSignedIn={() => {
           if (!isShowing.current) return;
           setOpenPage(null);
-          router.push("/apply");
+          router.push("/hacker-portal");
         }}
       />
     </OpenPopup>

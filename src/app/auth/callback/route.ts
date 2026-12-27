@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 function safePath(next: string | null) {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
     ? next
-    : "/apply";
+    : "/hacker-portal";
 }
 
 /**

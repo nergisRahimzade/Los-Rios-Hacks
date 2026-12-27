@@ -19,6 +19,6 @@ export function decisionEmail(decision: Decision, firstName: string) {
     subject: subjects[decision],
     greeting: firstName ? `Hi ${firstName},` : "Hi,",
     paragraphs: [message.title, message.text],
-    link: { label: "Open your hacker portal", path: "/portal" },
+    link: { label: "Open your hacker portal", path: "/hacker-portal" },
   });
 }

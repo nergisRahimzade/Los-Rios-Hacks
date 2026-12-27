@@ -31,7 +31,7 @@ export async function AdminGate({ children }: { children: ReactNode }) {
     return (
       <Panel title="Admins only">
         <p>This page is for organizers. You’re signed in as {user.email}.</p>
-        <ButtonLink href="/portal" className="mt-6">
+        <ButtonLink href="/hacker-portal" className="mt-6">
           Go to your hacker portal
         </ButtonLink>
       </Panel>

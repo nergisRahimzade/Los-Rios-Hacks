@@ -11,6 +11,6 @@ export function confirmationEmail(firstName: string) {
       statusMessages.received.text,
       `Decisions come out at the same time for everyone, in your hacker portal and by email. The event is ${event.dateLabel}.`,
     ],
-    link: { label: "Check your status", path: "/portal" },
+    link: { label: "Check your status", path: "/hacker-portal" },
   });
 }
