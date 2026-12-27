@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
+import { useContext, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import type { FalconStage, FeatherSpot } from "@/lib/falcon/stage";
 import { cx } from "@/lib/cx";
 import { lessMotion } from "@/lib/river/stillness";
 import type { Track } from "../../../content/tracks";
+import { FalconStageContext } from "./falcon-stage-context";
 import { TrackBox } from "./track-box";
 
 /** Fingers need at least this much room, in CSS pixels. */
@@ -21,6 +22,7 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
   const screen = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<FalconStage>(null);
+  const lendStage = useContext(FalconStageContext);
   const [spots, setSpots] = useState<FeatherSpot[]>([]);
   const [pickable, setPickable] = useState(false);
   /** Clicking chooses a track, and hovering or focusing only previews one. */
@@ -44,6 +46,7 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
         onLayout: setSpots,
         onPickable: setPickable,
       });
+      lendStage(stage.current);
       setReady(true);
     }, () => {
       // Without the scene, the box alone still shows the tracks.
@@ -52,11 +55,12 @@ export function FalconTracks({ tracks }: { tracks: Track[] }) {
     });
     return () => {
       left = true;
+      lendStage(null);
       stage.current?.destroy();
       stage.current = null;
       setReady(false);
     };
-  }, [tracks]);
+  }, [tracks, lendStage]);
 
   useEffect(() => {
     const motion = lessMotion();

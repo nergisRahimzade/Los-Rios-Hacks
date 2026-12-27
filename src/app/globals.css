@@ -841,6 +841,64 @@ main section.falcon-track {
 }
 
 /*
+ * The flight through the forest, from Tracks to Get involved. Tracks lies on top, so Get involved is already in
+ * place when the trees open. The page is 0.6 windows longer than the scene of Tracks, and a scroll into that part
+ * starts the flight. src/lib/forest/flight.ts knows that number too. Without the flight, one just follows the other.
+ */
+.forest-treetops {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .forest-flight:not([data-grounded]) {
+    & .falcon-track {
+      z-index: 1;
+      height: 460vh;
+
+      @variant tall {
+        height: 360vh;
+      }
+    }
+
+    & .forest {
+      margin-top: -100vh;
+    }
+
+    & .forest-bank {
+      display: none;
+    }
+
+    & .forest-treetops {
+      display: block;
+    }
+  }
+}
+
+/* The view has turned away from the valley. Its buttons stay there for keyboards and screen readers. */
+.falcon-track[data-gone] {
+  background: none;
+  pointer-events: none;
+
+  & .falcon-view {
+    background: none;
+  }
+
+  & .falcon-view > * {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  & button {
+    pointer-events: none;
+  }
+}
+
+/* The page waits while the flight plays. */
+html[data-flying] {
+  overflow: hidden;
+}
+
+/*
  * The Get involved section: a forest with the panther's tree on the left. --unit is one unit of the picture,
  * which is 1920 wide, or 780 in tall windows. It grows when the text of a role needs more room.
  */
@@ -976,6 +1034,11 @@ main section.falcon-track {
 
   .forest-picture[data-ready] &:not([data-in]) {
     pointer-events: none;
+  }
+
+  /* They fade in once the forest has opened. */
+  .forest-picture[data-covered] & {
+    opacity: 0;
   }
 
   /* Someone who gets here with the keyboard sees it at once. */

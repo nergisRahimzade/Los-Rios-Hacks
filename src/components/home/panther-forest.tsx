@@ -80,8 +80,12 @@ export function PantherForest({ children }: { children: ReactNode }) {
             <img src={`/images/get-involved/${name}.webp`} alt="" loading="lazy" decoding="async" className="size-full" />
           </div>
         ))}
-        <div className="forest-top">
+        {/* The flight ends under treetops. Without it, the river bank of Tracks goes on here. */}
+        <div className="forest-top forest-bank">
           <Still name="top" />
+        </div>
+        <div className="forest-top forest-treetops">
+          <Still name="treetops" />
         </div>
         <div className="forest-foot">
           <Still name="foot" />

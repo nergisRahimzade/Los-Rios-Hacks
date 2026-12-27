@@ -2,6 +2,7 @@ import { About } from "@/components/home/about";
 import { BeaverRiver } from "@/components/home/beaver-river";
 import { CollegeLogos } from "@/components/home/college-logos";
 import { Faq } from "@/components/home/faq";
+import { ForestFlight } from "@/components/home/forest-flight";
 import { GetInvolved } from "@/components/home/get-involved";
 import { Hero } from "@/components/home/hero";
 import { Organizers } from "@/components/home/organizers";
@@ -15,8 +16,10 @@ export default function Home() {
     <>
       <Hero />
       <About />
-      <Tracks />
-      <GetInvolved />
+      <ForestFlight>
+        <Tracks />
+        <GetInvolved />
+      </ForestFlight>
       <BeaverRiver
         below={
           <>

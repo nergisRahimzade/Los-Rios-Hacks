@@ -3,7 +3,7 @@ import { River } from "@/lib/river/river";
 import { riverTime, valleyBanks } from "@/lib/river/valley-river";
 import { UPRIGHT } from "@/lib/river/clearing-rivers";
 import type { Canvas } from "@/lib/river/shapes";
-import { drawFalcon } from "./bird";
+import { drawFalcon, type Pose } from "./bird";
 import { drawFeather, drawWisps, trackFeathers } from "./feathers";
 import type { IconName } from "./icons";
 import { Dice, eased, mixed, sliver } from "./ink";
@@ -93,6 +93,10 @@ type Layout = {
 
 /** Runs the canvases of the Tracks section: the falcon's pass over About, the chase, and the feathers that tear off. */
 export class FalconStage {
+  /** While the flight through the forest runs, it asks for each frame itself, and draws the falcon. */
+  private lent = false;
+  /** The falcon's pose, and where its middle is in CSS pixels */
+  private falcon: { pose: Pose; x: number; y: number; scale: number } | null = null;
   private readonly context: Canvas;
   private readonly overlayContext: Canvas;
   private readonly loop = new Loop((ms) => this.step(ms));
@@ -138,6 +142,35 @@ export class FalconStage {
       views.disconnect();
       this.loop.stop();
     });
+  }
+
+  /** Whether the falcon has done everything it does before the view flies on from here */
+  get settled() {
+    return this.story !== null && this.story > scenes.box[1];
+  }
+
+  /** Hands the falcon over to the flight, or takes it back. */
+  lend(lent: boolean) {
+    if (this.lent === lent) return;
+    this.lent = lent;
+    if (!lent) this.slide(0);
+    this.wake();
+  }
+
+  /** Seconds and wing beats, for the falcon in the forest */
+  get now(): Clock {
+    return this.clock;
+  }
+
+  /** One frame of the valley without the falcon, moved to the left as the view turns away from it. Returns the falcon. */
+  drawValley(slide: number) {
+    this.slide(slide);
+    this.draw();
+    return this.falcon;
+  }
+
+  private slide(by: number) {
+    this.options.view.style.translate = this.options.screen.style.translate = by ? `${-by}px` : "";
   }
 
   destroy() {
@@ -259,6 +292,7 @@ export class FalconStage {
       this.watchSpeed(ms);
     }
     if (!this.onScreen) return "none";
+    if (this.lent) return "every";
     this.draw();
     return following || !this.still ? "every" : "none";
   }
@@ -314,7 +348,13 @@ export class FalconStage {
     world.drawAir(c, frame, story, clock.travelled, false);
     drawWisps(c, [frame.left, frame.right], clock.travelled, story);
     lookAt(layout.actors, zoom);
-    if (pose) {
+    this.falcon = pose && {
+      pose,
+      x: focusX + (layout.actors.x + FALCON.x * layout.actors.scale - focusX) * zoom,
+      y: focusY + (layout.actors.y + FALCON.y * layout.actors.scale - focusY) * zoom,
+      scale: layout.actors.scale * zoom,
+    };
+    if (pose && !this.lent) {
       c.save();
       c.translate(FALCON.x, FALCON.y);
       drawFalcon(c, pose);
