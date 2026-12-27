@@ -34,3 +34,8 @@ content_path = "./supabase/templates/recovery.html"
 enabled = true
 client_id = "env(GOOGLE_CLIENT_ID)"
 secret = "env(GOOGLE_CLIENT_SECRET)"
+
+# DA-7: `npx supabase db reset` on a local database loads the fake applications.
+[db.seed]
+enabled = true
+sql_paths = ["./seed/fake-applications.sql"]

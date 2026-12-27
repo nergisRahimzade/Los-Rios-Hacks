@@ -195,10 +195,13 @@ insert into public.admins (email) values ('name@example.com');
 
 They must sign in with that email, and the email must be verified, before they count as an admin.
 
-Still to add as the tasks land:
+### Test data (DA-7)
 
-- How to load test data (`supabase/seed`) (DA-7)
-- How to run the tests (BE-14)
+`supabase/seed/fake-applications.sql` holds 100 fake submitted applications and 14 drafts, with scores, notes and decisions, covering every status. Load it into the **test** project only, in the Supabase SQL editor: paste the file and run it. Running it twice changes nothing. On a local database, `npx supabase db reset` loads it for you.
+
+Every fake account is marked `"fake": "DA-7"` and uses an `@example.com` address. `supabase/seed/remove-fake-applications.sql` deletes them all, with everything attached, and leaves real accounts alone (DA-12).
+
+The data comes from `src/lib/admin/sample-applications.ts`, the same applications the admin preview shows. After changing that file, run `npm run seed:build` to rewrite the SQL; `npm test` fails until you do.
 
 ## Environments
 
