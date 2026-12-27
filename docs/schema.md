@@ -114,6 +114,6 @@ What `GET /api/application` sends as `status`:
 
 ## role_applications
 
-Mentor, judge and sponsor applications. `id`, `role` (`mentor`, `judge` or `sponsor`), `name`, `email` (lower case), `company` (sponsors only, null for the others), `message`, `sent_at`.
+Mentor, judge and sponsor applications. `id`, `role` (`mentor`, `judge` or `sponsor`), `name`, `email` (lower case), `company` (sponsors only, null for the others), `linkedin` (mentors and judges, a full `https://` link; empty for ones sent before it was asked), `message`, `sent_at`.
 
 No account is linked. Only the server reads and writes it, with the secret key, through `add_role_application` (at most 3 a day per email and role) and `admin_role_applications`.

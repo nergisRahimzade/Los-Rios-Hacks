@@ -33,6 +33,16 @@ function Card({ item }: { item: StoredRoleApplication }) {
       >
         {item.email}
       </a>
+      {item.linkedin && (
+        <a
+          href={item.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-4 inline-flex min-h-11 items-center underline decoration-2 underline-offset-4"
+        >
+          LinkedIn<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
       {item.message ? (
         <p className="mt-1 whitespace-pre-line wrap-anywhere">{item.message}</p>
       ) : (
