@@ -79,11 +79,14 @@ const cells: Cell[] = columns.slice(1).flatMap((right, column) => {
   });
 });
 
-const { dark, navy, blue, sky, orange, light, clay, cream, lavender, lilac, gold, goldShade } = plumage;
+const { dark, navy, blue, sky, orange, light, clay, cream, lavender, lilac, gold } = plumage;
+
+/** The brow of the sketch: nearly flat, from the front of the eye back to a point */
+const brow: Corner[] = [[201, 390.4, 1], [214, 388.2], [235, 387], [255, 387.6], [275, 390], [289, 393, 1]];
 
 /**
  * The logo's flat shapes, one over the other: the navy crown, the orange hood that runs into the breast, and the
- * white face. The marks with `near` belong to the side toward the viewer. On the other one they would only
+ * white face, whose eye, brow, cheek and mouth are traced from Coby's sketch. The marks with `near` belong to the side toward the viewer. On the other one they would only
  * ever show as slivers at the edge of the face.
  */
 const marks: { color: string; shape?: number[][]; near?: true }[] = [
@@ -91,20 +94,20 @@ const marks: { color: string; shape?: number[][]; near?: true }[] = [
   { color: blue, shape: outline([[186, 300, 1], [560, 300, 1], [560, 420, 1], [500, 398], [440, 376], [380, 364], [320, 360], [250, 364], [188, 374, 1]]) },
   { color: sky, near: true, shape: outline([[236, 361, 1], [300, 349], [370, 347], [440, 366, 1], [370, 357], [300, 357]]) },
   { color: cream, near: true, shape: outline([[404, 392, 1], [452, 404], [504, 440], [536, 492, 1], [494, 452], [448, 420]]) },
-  { color: orange, shape: outline([[206, 440, 1], [238, 432], [262, 412], [292, 398, 1], [350, 414], [430, 452], [560, 530, 1], [560, 640, 1], [200, 640, 1]]) },
-  { color: light, shape: outline([[270, 408, 1], [292, 398, 1], [350, 414], [430, 452], [546, 522, 1], [430, 478], [346, 438]]) },
-  { color: clay, shape: outline([[214, 444, 1], [262, 454], [310, 472], [366, 500], [440, 538], [530, 580, 1], [530, 640, 1], [200, 640, 1]]) },
-  { color: cream, shape: outline([[90, 480, 1], [90, 350, 1], [176, 350, 1], [182, 372, 1], [200, 388, 1], [250, 386], [306, 402, 1], [276, 406], [256, 424], [234, 440], [208, 452, 1], [140, 480, 1]]) },
-  { color: lavender, shape: outline([[90, 424, 1], [126, 428], [146, 430], [178, 424], [214, 425], [242, 433, 1], [208, 456, 1], [140, 490, 1], [90, 490, 1]]) },
-  { color: lavender, near: true, shape: outline([[206, 412, 1], [226, 421], [250, 416], [290, 401, 1], [268, 414], [250, 426], [224, 429]]) },
+  { color: orange, shape: outline([...brow, [350, 414], [430, 452], [560, 530, 1], [560, 640, 1], [200, 640, 1]]) },
+  { color: light, shape: outline([[289, 393, 1], [350, 414], [430, 452], [546, 522, 1], [430, 478], [346, 434]]) },
+  { color: clay, shape: outline([[229, 449, 1], [266, 456], [310, 472], [366, 500], [440, 538], [530, 580, 1], [530, 640, 1], [200, 640, 1]]) },
+  // The face, from the brow down along the cheek to the mouth, and the beak below the mouth
+  { color: cream, shape: outline([[90, 480, 1], [90, 350, 1], [176, 350, 1], [180, 374, 1], [192, 380], ...brow, [278, 393.5], [270, 394.6], [265, 398], [261, 405], [257, 412], [250, 419], [240, 424.5], [225, 428], [213, 427, 1], [211, 440, 1], [140, 480, 1]]) },
+  { color: lavender, shape: outline([[90, 424, 1], [126, 428], [146, 430], [178, 423], [213.5, 425, 1], [212.4, 434, 1], [235, 440, 1], [226, 458, 1], [206, 470, 1], [140, 490, 1], [90, 490, 1]]) },
   { color: lilac, near: true, shape: outline([[109, 440, 1], [122, 447], [140, 446], [146, 452, 1], [138, 490, 1], [104, 490, 1]]) },
-  { color: dark, near: true, shape: outline([[142, 445, 1], [166, 434], [206, 435], [246, 442, 1], [222, 446], [196, 445], [166, 442]]) },
-  { color: dark, near: true, shape: outline([[186, 383, 1], [216, 379], [252, 385], [286, 398, 1], [256, 405], [240, 416], [220, 417], [204, 405]]) },
-  { color: gold, near: true, shape: outline([[203, 392, 1], [228, 390], [254, 396, 1], [242, 408], [226, 411], [212, 404]]) },
-  { color: goldShade, near: true, shape: outline([[203, 392, 1], [228, 390], [254, 396, 1], [230, 396], [210, 397]]) },
-  { color: dark, near: true, shape: outline([[219, 390, 1], [238, 392, 1], [237, 402], [229, 406], [221, 401]]) },
-  { color: cream, near: true, shape: outline([[221, 394, 1], [227, 394, 1], [226, 399, 1], [222, 398, 1]]) },
-  { color: dark, near: true, shape: outline([[136, 420, 1], [146, 411], [160, 412, 1], [152, 419]]) },
+  { color: dark, near: true, shape: outline([[144, 444, 1], [158, 438], [174, 434], [194, 432.4], [213, 432.6], [225, 435], [236, 438.6], [246, 439], [258, 434, 1], [251, 440.6], [240, 442.8], [230, 441], [213, 437.4], [194, 436.4], [174, 438]]) },
+  // The eye, hanging from the brow: its dark lid and pupil, and what shows around the pupil
+  { color: dark, near: true, shape: outline([[201.7, 390.2, 1], [215.8, 387.5], [230.6, 386.6, 1], [233, 393.4], [232.5, 398], [229.2, 401.8], [219.8, 404.7], [210.3, 404.5], [204.9, 399.9]]) },
+  { color: gold, near: true, shape: outline([[205.8, 391.5, 1], [218.4, 389.9, 1], [216.3, 394.2], [216.6, 399.3, 1], [211.7, 397.7], [208.2, 395]]) },
+  { color: gold, near: true, shape: outline([[226.6, 391.8, 1], [228.7, 392.9], [229.5, 396.1], [226.8, 399.1, 1]]) },
+  { color: cream, near: true, shape: outline([[220.3, 393.7, 1], [223.3, 394.5, 1], [223.8, 399.1, 1]]) },
+  { color: dark, near: true, shape: outline([[139.6, 419.4, 1], [142, 416.4], [148, 415.8, 1], [144.6, 418.4], [143.4, 422.6, 1]]) },
 ];
 
 /** Each mark cut along the cells, so every bit of it can follow the round head and hide where the head turns away */
