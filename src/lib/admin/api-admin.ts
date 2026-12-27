@@ -37,6 +37,16 @@ export const apiAdmin: AdminService = {
     return changed;
   },
 
-  // BE-11. Until then `canRelease` hides the button.
-  release: () => Promise.reject(new Error("Releasing decisions isn't built yet.")),
+  async release(version) {
+    try {
+      await apiFetch("/api/admin/release", {
+        method: "POST",
+        body: JSON.stringify({ version }),
+      });
+      return "released";
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "changed") return "changed";
+      throw error;
+    }
+  },
 };

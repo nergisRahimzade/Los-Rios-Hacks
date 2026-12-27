@@ -225,7 +225,8 @@ Every endpoint under `/api/admin/` checks the admin role on the server first and
 | `PUT /api/admin/applications/{id}/scores` | `{ "scores": Record<criterionId, 1–5> }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/applications/{id}/notes` | `{ "text": string }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/decisions` | `{ "ids": string[]; "decision": Decision \| null }` | `{ "changed": ApplicationDetail[] }`. All or none | BE-10 |
-| `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
+| `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": "released", "released": number }`, or 409 `changed` | BE-11 |
+| `GET /api/cron/emails` | `Authorization: Bearer $CRON_SECRET` (Vercel Cron only) | `{ "sent": number, "failed": number }` | BE-11 |
 | `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
 
 ### `GET /api/admin/applications`
@@ -266,5 +267,12 @@ Every score, note and decision records who made it and when (BE-10), in `change_
 - An id that doesn't exist, or belongs to a draft, answers 404 `not-found`. For decisions, one such id means none are changed
 - **Scores** need a whole 1 to 5 for every criterion in `content/scoring.ts`. Scoring again replaces your own. The first score moves the application from Submitted to In review
 - **Notes** are 1 to 1000 characters
+**BE-11 details:**
+- **Release** shows every unreleased decision to its hacker in one transaction, so they all appear at the same moment. If any decision changed after the admin's list was loaded, the version no longer matches, nothing is released and the answer is 409 `changed`. Releasing again with nothing waiting releases 0 and sends nothing
+- Each released decision queues one email in `email_log`. The first batch goes out right after the release; Vercel Cron sends the next one daily at 17:00 UTC (9 or 10 a.m. in Sacramento)
+- A batch sends at most `EMAIL_DAILY_LIMIT` (100) minus `EMAIL_RESERVE` (30, kept for sign-in codes and confirmations) minus what was sent in the last 24 hours. Confirmations waiting after a failure go first
+- A decision changed after release is released again with the next release, and its new email is sent once. An email of a kind the person already got is never sent again
+- Hackers read only their own released decision, through `my_released_decision()`
+
 - **Decisions** take 1 to 100 ids. `decision` must be sent: null takes a decision back, except one that's already released. `changed` leaves out applications that already had that decision
 - `resumeUrl` works for 10 minutes. `reviewer`, `author` and `by` are the admin's email, or "You"

@@ -55,7 +55,13 @@ What to check before launch:
 Resend's free plan sends **100 emails a day across everything**: codes, confirmations and decisions. In this code:
 
 - Every email we send is written to the `email_log` table first, one row per application and kind. A person is never emailed the same kind twice, even if a send runs again, and the Resend idempotency key stops a second copy if two sends race.
-- If Resend refuses (for example `429` when the day's limit is reached), the row keeps `sent_at` empty and the error in `last_error`. BE-11's daily batch sends waiting rows first, within the day's budget.
+- If Resend refuses (for example `429` when the day's limit is reached), the row keeps `sent_at` empty and the error in `last_error`. The next batch tries it again, 15 minutes or more later.
+- **Decision emails (BE-11)** are sent in batches. The first goes out right after decisions are released; then `/api/cron/emails` runs once a day (`vercel.json`). Each batch sends at most `EMAIL_DAILY_LIMIT` − `EMAIL_RESERVE` − emails sent in the last 24 hours, so with the defaults (100 and 30), about 70 a day, leaving room for sign-in codes and confirmations.
+- **Set `CRON_SECRET`** in Vercel (any long random text) for the daily job. Vercel Cron only runs on the **production** deployment: on the test site, only the batch right after a release goes out. To send the rest there, run the daily job by hand:
+
+  ```bash
+  curl -H "Authorization: Bearer $CRON_SECRET" https://los-rios-hacks-test.vercel.app/api/cron/emails
+  ```
 
 To see what's waiting, in the SQL editor:
 

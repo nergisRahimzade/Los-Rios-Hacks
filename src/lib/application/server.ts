@@ -38,6 +38,16 @@ export async function loadApplication(
   return {
     answers: data.answers,
     submittedAt: data.submitted_at,
-    status: hackerStatus(data.status),
+    status: hackerStatus(data.status, data.status === "draft" ? null : await releasedDecision(supabase)),
   };
+}
+
+/**
+ * The hacker's own decision once it's released (BE-11), or null. The database function reads only
+ * the released copy, so an unreleased decision can't reach the hacker.
+ */
+async function releasedDecision(supabase: SupabaseClient): Promise<Decision | null> {
+  const { data, error } = await supabase.rpc("my_released_decision");
+  if (error) throw new Error(`Could not load the decision: ${error.message}`);
+  return (data as Decision | null) ?? null;
 }
