@@ -264,7 +264,7 @@ export function useAuthFlow(firstStep: AuthStep, onSignedIn: () => void) {
       <p className="wrap-anywhere">{intros[step]}</p>
       {/* Only true of the browser-only mock, used when Supabase isn't set up. */}
       {!isSupabaseConfigured && (
-        <p className="my-4 rounded-xl bg-butter px-4 py-2 text-base">
+        <p className="preview-note my-4">
           <strong>Preview:</strong> accounts are saved only in this browser and no email is sent.
           Don’t use a real password.
           {previewCode && (

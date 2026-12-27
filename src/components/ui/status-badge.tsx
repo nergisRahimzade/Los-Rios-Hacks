@@ -25,8 +25,9 @@ export function StatusBadge({ status, loading = false }: StatusBadgeProps) {
   return (
     <span
       aria-busy={loading || undefined}
+      data-status={status}
       className={cx(
-        "inline-flex min-h-8 items-center rounded-full border-2 border-night px-3 text-base font-semibold",
+        "ui-status inline-flex min-h-8 items-center rounded-full border-2 border-night px-3 text-base font-semibold",
         loading ? "animate-pulse bg-mist text-night" : colors,
       )}
     >

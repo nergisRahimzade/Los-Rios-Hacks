@@ -36,7 +36,7 @@ export function RolePrompt({ role }: { role: Role }) {
       <button type="button" onClick={() => setOpen(true)} className={buttonStyle}>
         {title}
       </button>
-      <Dialog open={open} onClose={close} title={title}>
+      <Dialog river open={open} onClose={close} title={title}>
         {/* The form stays while the dialog is closed, so closing it by accident keeps the answers. */}
         {sent ? (
           <RoleThanks>

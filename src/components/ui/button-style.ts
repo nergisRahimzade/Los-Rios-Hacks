@@ -2,8 +2,10 @@ import { cx } from "@/lib/cx";
 
 export type Variant = "primary" | "secondary" | "quiet";
 
+/* The ui- classes do nothing by themselves. river-pages.css gives them the welcome page's look inside .river-look. */
+
 export const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-display text-lg leading-tight font-black transition duration-200";
+  "ui-button inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-display text-lg leading-tight font-black transition duration-200";
 
 export const padding: Record<Variant, string> = {
   primary: "px-7 py-2",
@@ -13,9 +15,9 @@ export const padding: Record<Variant, string> = {
 };
 
 export const variants: Record<Variant, string> = {
-  primary: "halftone bg-gold text-night",
-  secondary: "border-2 border-night bg-mist text-night",
-  quiet: "underline decoration-2 underline-offset-4",
+  primary: "ui-button-primary halftone bg-gold text-night",
+  secondary: "ui-button-secondary border-2 border-night bg-mist text-night",
+  quiet: "ui-button-quiet underline decoration-2 underline-offset-4",
 };
 
 export const hover: Record<Variant, string> = {

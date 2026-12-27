@@ -8,139 +8,153 @@ import {
   startupPackages,
   tierNote,
 } from "../../../content/sponsorship";
-import { Sunrise } from "@/components/sponsor/sunrise";
+import { CutBoard, CutTitle, CutWords, Star } from "@/components/river-page/board";
+import { Crossing, FlowerField, Grove, Valley } from "@/components/river-page/scenery";
 import { SponsorApplication } from "@/components/sponsor/sponsor-application";
 import { TierTable } from "@/components/sponsor/tier-table";
-import { base, buttonClass, padding } from "@/components/ui/button-style";
-import { cx } from "@/lib/cx";
+import { buttonClass } from "@/components/ui/button-style";
 
 export const metadata: Metadata = {
   title: "Sponsor us",
   description: `Support student builders at ${event.name}. See the sponsorship tiers and download the packet.`,
 };
 
-/** Navy, so it stands out as the main action on the gold section. */
-const applyClass = cx(
-  base,
-  padding.primary,
-  "border-2 border-night bg-night text-butter hover:-translate-y-0.5 hover:bg-deep active:translate-y-0",
-);
-
 const contactLink = `mailto:${contact.email}?subject=${encodeURIComponent(`Sponsoring ${event.name}`)}`;
 
-function PacketLink({ variant }: { variant: "primary" | "secondary" }) {
+function PacketLink() {
   return (
-    <a href={packetPath} download className={buttonClass(variant)}>
+    <a href={packetPath} download className={buttonClass("secondary")}>
       Download the packet (PDF)
     </a>
   );
 }
 
+/** The boards are each cut a little differently. */
+const reasonCuts = [
+  { tab: "66%", step: 26 },
+  { tab: "72%", step: 22 },
+  { tab: "60%", step: 28 },
+];
+const packageCuts = [
+  { tab: "76%", step: 22 },
+  { tab: "70%", step: 22 },
+];
+
+/** The event's name goes on two lines below "Sponsor". */
+const nameWords = event.name.split(" ");
+
 export default function SponsorPage() {
   return (
-    <>
-      <section
-        aria-labelledby="sponsor-heading"
-        className="relative isolate overflow-hidden px-5 pt-20 pb-52 sm:pt-28 sm:pb-60"
-      >
-        <Sunrise />
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-xl rounded-3xl border-4 border-gold bg-night px-6 py-8 sm:px-10">
-            <h1
-              id="sponsor-heading"
-              className="font-display text-4xl leading-tight font-black text-butter sm:text-5xl"
-            >
-              Sponsor {event.name}
-            </h1>
-            <p className="mt-4 text-xl leading-relaxed">
-              Help students spend {event.dateLabel}, building something new.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href={contactLink} className={buttonClass()}>
-                Contact us
-              </a>
-              <PacketLink variant="secondary" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="why-heading" className="bg-mist px-5 py-20 text-night">
-        <div className="mx-auto max-w-6xl">
-          <h2 id="why-heading" className="font-display text-4xl font-black sm:text-5xl">
-            Why sponsor?
-          </h2>
-          <ul className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-3">
-            {sponsorReasons.map((reason) => (
-              <li key={reason.title} className="border-l-6 border-coral pl-5">
-                <h3 className="font-display text-2xl font-black">{reason.title}</h3>
-                <p className="mt-2 max-w-prose text-xl leading-relaxed">{reason.description}</p>
-                <p className="mt-2 text-lg">
-                  <span className="font-semibold">Good for:</span> {reason.goodFor}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="tiers-heading" className="bg-deep px-5 py-20">
-        <div className="mx-auto max-w-5xl">
-          <h2 id="tiers-heading" className="font-display text-4xl font-black text-butter sm:text-5xl">
-            Sponsorship tiers
-          </h2>
-          <p className="mt-3 mb-8 text-xl">Every tier includes your logo on our website and event slides.</p>
-          <TierTable />
-          <p className="mt-4 text-lg">{tierNote}</p>
-
-          <h3 className="mt-14 font-display text-3xl font-black text-butter">Startup packages</h3>
-          <p className="mt-2 text-xl">For companies with fewer than 50 people. {startupBundle}.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2">
-            {startupPackages.map((item) => (
-              <li key={item.name} className="rounded-3xl border-4 border-gold bg-mist px-6 py-5 text-night">
-                <h4 className="flex flex-wrap items-baseline justify-between gap-x-3 font-display text-2xl font-black">
-                  {item.name} <span className="text-xl text-ember">{item.price}</span>
-                </h4>
-                <p className="mt-2 text-lg leading-relaxed">{item.summary}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="contact-heading" className="bg-gold px-5 py-20 text-center text-night">
-        <h2 id="contact-heading" className="font-display text-4xl font-black sm:text-5xl">
-          Let’s talk
-        </h2>
-        <p className="mx-auto mt-4 max-w-prose text-xl leading-relaxed">
-          Have a question, or something else in mind? Email us at{" "}
-          <a href={contactLink} className="font-semibold underline decoration-2 underline-offset-4">
-            {contact.email}
-          </a>
-          .
-        </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <a href="#apply" className={applyClass}>
-            Apply to be a sponsor
-          </a>
-          <a href={contactLink} className={buttonClass("secondary")}>
+    <div className="river-look">
+      <section aria-labelledby="sponsor-heading" className="valley">
+        <Valley />
+        <CutBoard tab="70%" step={56} className="valley-sign">
+          <h1 id="sponsor-heading">
+            <span className="sr-only">Sponsor {event.name}</span>
+            <span aria-hidden="true">
+              <CutWords text="Sponsor" />
+              <CutWords text={nameWords.slice(0, 2).join(" ")} cuts={2} />
+              <CutWords text={nameWords.slice(2).join(" ")} />
+            </span>
+          </h1>
+          <p>Help students spend {event.dateLabel}, building something new.</p>
+          <Star />
+          <Star />
+          <Star />
+        </CutBoard>
+        <div className="button-row">
+          <a href={contactLink} className={buttonClass()}>
             Contact us
           </a>
-          <PacketLink variant="secondary" />
+          <PacketLink />
         </div>
       </section>
 
-      <section id="apply" aria-labelledby="apply-heading" className="bg-mist px-5 py-20 text-night">
-        <div className="mx-auto max-w-xl">
-          <h2 id="apply-heading" className="font-display text-4xl font-black sm:text-5xl">
-            Apply to be a sponsor
+      <div className="grove">
+        <Grove />
+        <section aria-labelledby="why-heading" className="grove-part">
+          <h2 id="why-heading">
+            <CutTitle text="Why sponsor?" />
           </h2>
-          <p className="mt-3 mb-8 text-xl leading-relaxed">
-            Tell us a little about you, and we’ll email you to talk about the details.
+          <ul className="reasons">
+            {sponsorReasons.map((reason, i) => (
+              <li key={reason.title}>
+                <CutBoard {...reasonCuts[i % reasonCuts.length]}>
+                  <h3>
+                    <CutTitle text={reason.title} />
+                  </h3>
+                  <p>{reason.description}</p>
+                  <p className="good-for">
+                    <strong>Good for:</strong> {reason.goodFor}
+                  </p>
+                  <Star />
+                </CutBoard>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="tiers-heading" className="grove-part">
+          <h2 id="tiers-heading">
+            <CutTitle text="Sponsorship tiers" />
+          </h2>
+          <p>Every tier includes your logo on our website and event slides.</p>
+          <TierTable />
+          <p className="tier-note">{tierNote}</p>
+
+          <h3>
+            <CutTitle text="Startup packages" />
+          </h3>
+          <p>For companies with fewer than 50 people. {startupBundle}.</p>
+          <ul className="packages">
+            {startupPackages.map((item, i) => (
+              <li key={item.name}>
+                <CutBoard {...packageCuts[i % packageCuts.length]}>
+                  <h4>
+                    <CutTitle text={item.name} />
+                  </h4>
+                  <p className="price">{item.price}</p>
+                  <p>{item.summary}</p>
+                </CutBoard>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section aria-labelledby="contact-heading" className="crossing">
+        <Crossing />
+        <CutBoard tab="38%" className="talk">
+          <h2 id="contact-heading">
+            <CutTitle text="Let’s talk" />
+          </h2>
+          <p>
+            Have a question, or something else in mind? Email us at <a href={contactLink}>{contact.email}</a>.
           </p>
-          <SponsorApplication />
-        </div>
+          <div className="button-row">
+            <a href="#apply" className={buttonClass()}>
+              Apply to be a sponsor
+            </a>
+            <a href={contactLink} className={buttonClass("secondary")}>
+              Contact us
+            </a>
+            <PacketLink />
+          </div>
+          <Star />
+          <Star />
+        </CutBoard>
       </section>
-    </>
+
+      <section id="apply" aria-labelledby="apply-heading" className="flowers">
+        <FlowerField />
+        <CutBoard tone="paper" className="form-board">
+          <h2 id="apply-heading">
+            <CutTitle text="Apply to be a sponsor" />
+          </h2>
+          <p>Tell us a little about you, and we’ll email you to talk about the details.</p>
+          <SponsorApplication />
+        </CutBoard>
+      </section>
+    </div>
   );
 }

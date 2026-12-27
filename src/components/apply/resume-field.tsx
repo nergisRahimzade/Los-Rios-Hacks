@@ -70,7 +70,7 @@ export function ResumeField(props: ResumeFieldProps) {
       {fileName ? (
         <div>
           <p className="font-semibold">{label}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 rounded-xl border-2 border-night/60 bg-white px-4">
+          <div className="ui-field mt-1.5 flex flex-wrap items-center gap-x-4 rounded-xl border-2 border-night/60 bg-white px-4">
             <p role="status" className="py-2 wrap-anywhere">
               {fileName}
             </p>

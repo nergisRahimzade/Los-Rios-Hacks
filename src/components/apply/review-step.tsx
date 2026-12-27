@@ -36,7 +36,7 @@ export function ReviewStep({ answers, busy, onEdit, onSubmit }: ReviewStepProps)
     <>
       <p className="mt-2">Check everything before you submit.</p>
       <AnswerSummary answers={answers} onEdit={onEdit} disabled={sending} />
-      <div className="mt-8 border-t-2 border-night/20 pt-6">
+      <div className="ui-rule mt-8 border-t-2 border-night/20 pt-6">
         <p>You can’t change your answers after you submit.</p>
         <div role="alert">
           {error && <p className="mt-2 font-semibold text-ember">{messages[error]}</p>}

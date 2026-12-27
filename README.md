@@ -57,6 +57,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 ├── public/
 │   ├── docs/                 # Sponsorship packet PDF (FE-10)
 │   └── images/
+│       ├── dawn/             # Scenery of the sponsor page, the portal, the application and sign-in
 │       ├── hero/             # Scenery of the home page hero: wide for computers, tall for phones
 │       ├── meadow/           # The end of the river, and the mascots' sprites
 │       ├── organizers/       # Organizer photos (FE-9), and the drawings for whoever has none
@@ -87,6 +88,7 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   │   ├── ui/               # Shared components: buttons, inputs, selects, cards, dialogs, status badges (FE-2)
 │   │   ├── layout/           # Navbar and footer (FE-3, FE-9)
 │   │   ├── home/             # Home page sections (FE-4 to FE-9)
+│   │   ├── river-page/       # Scenery, boards and the river bed that the pages after the home page share
 │   │   ├── sponsor/          # Sponsor us sections (FE-10)
 │   │   ├── apply/            # Form steps, resume upload, review step (FE-12, FE-13)
 │   │   ├── portal/           # Status tracker (FE-14)

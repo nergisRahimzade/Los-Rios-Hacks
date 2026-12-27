@@ -1,4 +1,5 @@
 import { benefits, sponsorshipTiers } from "../../../content/sponsorship";
+import { CutBoard } from "@/components/river-page/board";
 
 function BenefitValue({ value }: { value: boolean | string }) {
   if (typeof value === "string") return value;
@@ -12,8 +13,9 @@ function BenefitValue({ value }: { value: boolean | string }) {
   }
   return (
     <>
-      <svg aria-hidden="true" viewBox="0 0 24 20" className="mx-auto w-6 fill-none stroke-reed stroke-4">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 11L9 17L21 3" />
+      <svg aria-hidden="true" viewBox="0 0 28 34">
+        <path className="fill-deep-water" d="M15 0C17 8 27 13 27 21A13 13 0 0 1 1 21C1 13 12 9 15 0Z" />
+        <path className="fill-none stroke-cream stroke-[3.6]" strokeLinecap="round" strokeLinejoin="round" d="M7.5 21.5L12.5 26.5L20.5 16.5" />
       </svg>
       <span className="sr-only">Included</span>
     </>
@@ -22,35 +24,26 @@ function BenefitValue({ value }: { value: boolean | string }) {
 
 export function TierTable() {
   return (
-    <div className="overflow-hidden rounded-3xl border-4 border-gold bg-mist text-night">
-      <table className="w-full table-fixed text-base leading-snug sm:text-lg">
+    <CutBoard tone="paper" className="tier-board">
+      <table>
         <caption className="sr-only">What each sponsorship tier includes</caption>
-        <colgroup>
-          <col className="w-[34%] sm:w-2/5" />
-        </colgroup>
-        <thead className="bg-gold">
+        <thead>
           <tr>
-            <th scope="col" className="px-3 py-4 text-left align-bottom font-display font-black sm:px-6">
-              Benefits
-            </th>
+            <th scope="col">Benefits</th>
             {sponsorshipTiers.map((tier) => (
-              <th key={tier.name} scope="col" className="px-1 py-4 align-bottom font-normal sm:px-3">
-                <span className="block font-display text-lg font-black sm:text-2xl">{tier.name}</span>
-                <span className="block text-sm leading-tight sm:text-base">
-                  {tier.price ?? "To be announced"}
-                </span>
+              <th key={tier.name} scope="col">
+                <span className="tier-name">{tier.name}</span>
+                <span className="tier-price">{tier.price ?? "To be announced"}</span>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {benefits.map((benefit) => (
-            <tr key={benefit.name} className="border-t-2 border-night/15 even:bg-butter/40">
-              <th scope="row" className="px-3 py-3 text-left font-semibold sm:px-6">
-                {benefit.name}
-              </th>
+            <tr key={benefit.name}>
+              <th scope="row">{benefit.name}</th>
               {sponsorshipTiers.map((tier) => (
-                <td key={tier.name} className="px-1 py-3 text-center sm:px-3">
+                <td key={tier.name}>
                   <BenefitValue value={benefit.tiers[tier.name]} />
                 </td>
               ))}
@@ -58,6 +51,6 @@ export function TierTable() {
           ))}
         </tbody>
       </table>
-    </div>
+    </CutBoard>
   );
 }

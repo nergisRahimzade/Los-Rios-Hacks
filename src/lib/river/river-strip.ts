@@ -3,14 +3,24 @@ import { River } from "./river";
 import type { Canvas } from "./shapes";
 import { riverTime } from "./valley-river";
 
-/** One river that spans the window. */
+type Draw = (c: Canvas, time: number) => void;
+
+/** Water that spans the window. */
 export type StripLayout = {
   /** Size of the strip, in the units of the picture */
   width: number;
   height: number;
-  banks: number[][];
-  draw: (c: Canvas, river: River, time: number) => void;
+  /** Prepares the drawing for a strip that is `stretch` times as wide as the picture. */
+  layOut: (stretch: number) => Draw;
 };
+
+/** One river that stretches to the window's width */
+export const singleRiver =
+  (banks: number[][], draw: (c: Canvas, river: River, time: number) => void): StripLayout["layOut"] =>
+  (stretch) => {
+    const river = new River(banks.map(([ax, ay, bx, by]) => [ax * stretch, ay, bx * stretch, by]));
+    return (c, time) => draw(c, river, time);
+  };
 
 export type StripLayouts = {
   wide: StripLayout;
@@ -28,8 +38,7 @@ export class RiverStrip {
   private readonly loop = new Loop(() => this.step());
   private readonly resizes = new ResizeObserver(() => this.layOut());
   private readonly views: IntersectionObserver;
-  private river: River | null = null;
-  private layout: StripLayout | null = null;
+  private drawing: Draw | null = null;
   /** Canvas pixels in one unit of the layout */
   private scale = 1;
   private still = false;
@@ -61,7 +70,7 @@ export class RiverStrip {
   }
 
   private wake() {
-    if (this.river && this.onScreen && !this.still) this.loop.wake();
+    if (this.drawing && this.onScreen && !this.still) this.loop.wake();
   }
 
   private layOut() {
@@ -72,11 +81,9 @@ export class RiverStrip {
     const pixels = Math.min(devicePixelRatio, Math.sqrt(MAX_PIXELS / (clientWidth * clientHeight)));
     canvas.width = Math.round(clientWidth * pixels);
     canvas.height = Math.round(clientHeight * pixels);
-    this.layout = layout;
     this.scale = canvas.height / layout.height;
     // The river stretches to the window's width, like the ledge above the clearing.
-    const stretch = canvas.width / this.scale / layout.width;
-    this.river = new River(layout.banks.map(([ax, ay, bx, by]) => [ax * stretch, ay, bx * stretch, by]));
+    this.drawing = layout.layOut(canvas.width / this.scale / layout.width);
     // Resizing cleared the canvas, so draw before the browser shows it.
     this.draw();
     this.onDrawn();
@@ -90,11 +97,11 @@ export class RiverStrip {
   }
 
   private draw() {
-    const { canvas, context, river, layout, scale } = this;
-    if (!river || !layout) return;
+    const { canvas, context, drawing, scale } = this;
+    if (!drawing) return;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    layout.draw(context, river, riverTime(this.still || !this.onScreen));
+    drawing(context, riverTime(this.still || !this.onScreen));
   }
 }

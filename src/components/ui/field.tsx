@@ -14,7 +14,7 @@ type FieldProps = {
 };
 
 const control =
-  "block w-full min-h-12 rounded-xl border-2 bg-white px-4 py-2 text-night transition-colors placeholder:text-night/65 disabled:cursor-not-allowed disabled:opacity-55";
+  "ui-field block w-full min-h-12 rounded-xl border-2 bg-white px-4 py-2 text-night transition-colors placeholder:text-night/65 disabled:cursor-not-allowed disabled:opacity-55";
 
 function controlClass(error?: string, className?: string) {
   return cx(
@@ -48,7 +48,7 @@ function ErrorText({ id, children }: { id?: string; children?: string }) {
   return (
     <div aria-live="polite">
       {children && (
-        <p id={id} className="w-fit rounded-md bg-mist py-0.5 text-base font-semibold text-ember">
+        <p id={id} className="ui-field-error w-fit rounded-md bg-mist py-0.5 text-base font-semibold text-ember">
           {children}
         </p>
       )}

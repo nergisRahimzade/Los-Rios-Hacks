@@ -1,5 +1,5 @@
 import { drawRiver, type Ribbon } from "./river";
-import type { StripLayout, StripLayouts } from "./river-strip";
+import { singleRiver, type StripLayouts } from "./river-strip";
 
 /** Windows that show the tall arrangement of Get involved. This matches the `tall` variant in globals.css. */
 export const TALL = "(max-aspect-ratio: 1/1)";
@@ -35,12 +35,11 @@ const ribbons: Ribbon[] = [
   },
 ];
 
-/** Tall windows show only a part of the same river. */
-const strip = (width: number, skipped: number): StripLayout => ({
-  width,
-  height: HEIGHT,
-  banks: banks.map(([ax, ay, bx, by]) => [ax - skipped, ay, bx - skipped, by]),
-  draw: (c, river, time) => drawRiver(c, river, { ribbons, sand: 1.6 }, time),
-});
+const strip = (width: number, skipped: number) => {
+  const shown = banks.map(([ax, ay, bx, by]) => [ax - skipped, ay, bx - skipped, by]);
+  const draw = singleRiver(shown, (c, river, time) => drawRiver(c, river, { ribbons, sand: 1.6 }, time));
+  return { width, height: HEIGHT, banks: shown, layOut: draw };
+};
 
-export const forestRiver: StripLayouts = { wide: strip(1920, 0), narrow: strip(780, 200), narrowWindows: TALL };
+/** Tall windows show only a part of the same river. */
+export const forestRiver = { wide: strip(1920, 0), narrow: strip(780, 200), narrowWindows: TALL } satisfies StripLayouts;

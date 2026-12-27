@@ -14,7 +14,7 @@ function ApplicationScreen() {
 
   if (session === null && period && period !== "open") {
     return (
-      <Panel title={periodTitles[period]}>
+      <Panel title={periodTitles[period]} long>
         <div className="text-lg">
           <PeriodMessage period={period} />
           {period === "closed" && (
@@ -30,7 +30,7 @@ function ApplicationScreen() {
     );
   }
   return (
-    <SignedInOnly title="Your application" wide>
+    <SignedInOnly title="Your application" wide long>
       <Suspense>
         <ApplicationForm />
       </Suspense>
