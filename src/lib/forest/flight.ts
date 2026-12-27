@@ -2,6 +2,7 @@ import { drawFalcon } from "@/lib/falcon/bird";
 import { Camera } from "@/lib/falcon/camera";
 import { Dice, eased, mixed, sliver } from "@/lib/falcon/ink";
 import type { FalconStage } from "@/lib/falcon/stage";
+import { JERKY_FRAME } from "@/lib/river/loop";
 import type { Canvas } from "@/lib/river/shapes";
 import { drawForest, drawNearTrunk, END, nearTrunk, way, type Look } from "./forest";
 
@@ -36,6 +37,8 @@ const PATIENCE = 600;
 const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "];
 /** More than this takes more time than it shows. */
 const MAX_PIXELS = 3_600_000;
+/** How far the picture softens on slow devices */
+const SOFTEST = 0.64;
 
 type Falcon = NonNullable<ReturnType<FalconStage["drawValley"]>>;
 
@@ -208,6 +211,8 @@ export class Flight {
   private takeOff(way: 1 | -1) {
     this.going = way;
     this.waited = 0;
+    this.quality = 1;
+    this.slowFrames = 0;
     this.last = performance.now();
     this.hold(true);
     this.jump(way > 0 ? this.start : this.end);
@@ -239,9 +244,9 @@ export class Flight {
   };
 
   private watchSpeed(ms: number) {
-    this.slowFrames = ms > 24 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-    if (this.slowFrames < 8 || this.quality < 0.5) return;
-    this.quality *= 0.75;
+    this.slowFrames = ms > JERKY_FRAME ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
+    if (this.slowFrames < 8) return;
+    this.quality = Math.max(SOFTEST, this.quality * 0.8);
     this.slowFrames = 0;
   }
 

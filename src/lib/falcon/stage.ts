@@ -1,4 +1,4 @@
-import { Loop } from "@/lib/river/loop";
+import { JERKY_FRAME, Loop } from "@/lib/river/loop";
 import { River } from "@/lib/river/river";
 import { riverTime, valleyBanks } from "@/lib/river/valley-river";
 import { UPRIGHT } from "@/lib/river/clearing-rivers";
@@ -16,6 +16,8 @@ const TALL = "(max-aspect-ratio: 1/1)";
 const TALL_PACE = 1.5;
 /** Sharper than this costs more time than it shows. */
 const MAX_PIXELS = 4_500_000;
+/** How far the picture softens on slow devices */
+const SOFTEST = 0.64;
 /** The view starts out a bit farther away than it ends. */
 const FAR_ZOOM = 0.82;
 
@@ -114,7 +116,7 @@ export class FalconStage {
   private pickable: boolean | null = null;
   /** For visitors who ask for less motion */
   private still = false;
-  /** Slow devices get a softer picture instead of a jerky one. */
+  /** Slow devices get a softer picture instead of a jerky one, but only while everything rushes by. */
   private quality = 1;
   private slowFrames = 0;
 
@@ -298,10 +300,21 @@ export class FalconStage {
   }
 
   private watchSpeed(ms: number) {
-    this.slowFrames = ms > 26 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
-    if (this.slowFrames < 40 || this.quality < 0.6) return;
-    this.quality *= 0.8;
+    // Once the box is open there's time to look closely, so the picture is sharp again.
+    if (this.settled) {
+      this.soften(1);
+      return;
+    }
+    // The flight through the forest watches its own speed.
+    if (this.lent) return;
+    this.slowFrames = ms > JERKY_FRAME ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
+    if (this.slowFrames >= 40) this.soften(Math.max(SOFTEST, this.quality * 0.8));
+  }
+
+  private soften(quality: number) {
     this.slowFrames = 0;
+    if (this.quality === quality) return;
+    this.quality = quality;
     this.layOut();
   }
 

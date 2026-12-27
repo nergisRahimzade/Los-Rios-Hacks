@@ -2,6 +2,12 @@
 const SLOW_FRAME = 30;
 
 /**
+ * Milliseconds between frames that look jerky. Browsers that save power give every page only 30 frames a second,
+ * which is 33 of these, and a softer picture would not change that.
+ */
+export const JERKY_FRAME = 40;
+
+/**
  * Calls `draw` with the milliseconds since the last frame, for as long as it asks for more. It asks
  * for "every" frame, only "some" of them, or "none" until `wake` is called.
  */
