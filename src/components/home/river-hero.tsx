@@ -183,7 +183,8 @@ export function RiverHero({ children }: { children: ReactNode }) {
               {children}
             </div>
             <nav aria-label="Main" className="river-leaves">
-              <ul className={cx("river-links", placed && "contents", failed && "bg-deep-water")}>
+              {/* Once placed, the words sit on the whole picture, so the list can't keep a box of its own. */}
+              <ul className={placed ? "contents" : cx("river-links", failed && "bg-deep-water")}>
                 {menuLinks.map(({ href, label }) => (
                   <li key={href} className="hidden long-river:contents">
                     <Link
