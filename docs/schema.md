@@ -64,7 +64,7 @@ One row per email sent, so no one gets the same email twice, even if a send runs
 
 Primary key: (`application_id`, `kind`). **Hackers can read:** nothing.
 
-## reviews (table: BE-9, filled by BE-10)
+## reviews (BE-9, BE-10)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -75,9 +75,9 @@ Primary key: (`application_id`, `kind`). **Hackers can read:** nothing.
 
 Primary key: (`application_id`, `reviewer_id`): scoring again replaces it. **Hackers can read:** nothing.
 
-## notes (week 2: BE-10)
+## notes (BE-10)
 
-`id`, `application_id`, `author_id`, `text`, `written_at`. **Hackers can read:** nothing.
+`id`, `application_id`, `author_id`, `text` (up to 1000 characters), `written_at`. **Hackers can read:** nothing.
 
 ## decisions (table: BE-9, filled by BE-10 and BE-11)
 
@@ -95,9 +95,11 @@ Primary key: (`application_id`, `reviewer_id`): scoring again replaces it. **Hac
 
 A view with one row per submitted application, for the admin list: name, email, school, status, decision and each reviewer's scores. It leaves every other answer out. **Hackers can read:** nothing.
 
-## change_history (week 2: BE-10)
+## change_history (BE-10)
 
-`id`, `application_id`, `actor_id`, `action` (like `score`, `note`, `decide`, `release`), `details` (jsonb), `at`. Written for every admin change. **Hackers can read:** nothing.
+`id`, `application_id`, `actor_id`, `action` (`score`, `status`, `note`, `decide` or `release`), `details` (jsonb, what it changed `from` and `to`), `at`.
+
+Every admin change goes through a database function (`save_review`, `add_note`, `decide_applications`) that writes the change and its history row together. Rows can't be edited or deleted, except with the application itself. **Hackers can read:** nothing.
 
 ## Hacker status
 
