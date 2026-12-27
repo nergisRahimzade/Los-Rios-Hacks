@@ -225,7 +225,6 @@ Every endpoint under `/api/admin/` checks the admin role on the server first and
 | `PUT /api/admin/applications/{id}/scores` | `{ "scores": Record<criterionId, 1–5> }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/applications/{id}/notes` | `{ "text": string }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/decisions` | `{ "ids": string[]; "decision": Decision \| null }` | `{ "changed": ApplicationDetail[] }`. All or none | BE-10 |
-| `GET /api/admin/export` | The list's query (`search`, `status`, `school`, `sort`); `totals=1` for counts | `text/csv` download (docs/export-columns.md) | BE-12 |
 | `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
 | `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
 
@@ -269,3 +268,6 @@ Every score, note and decision records who made it and when (BE-10), in `change_
 - **Notes** are 1 to 1000 characters
 - **Decisions** take 1 to 100 ids. `decision` must be sent: null takes a decision back, except one that's already released. `changed` leaves out applications that already had that decision
 - `resumeUrl` works for 10 minutes. `reviewer`, `author` and `by` are the admin's email, or "You"
+
+**BE-12 details:**
+- **Export** answers `text/csv` as a download, with every application that matches the list's search and filters, in its order, all pages at once. Add `totals=1` for counts by status, school, shirt size and dietary need instead. Columns and totals are in [export-columns.md](export-columns.md)
