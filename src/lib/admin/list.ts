@@ -12,12 +12,16 @@ const simplify = (text: string) =>
     .replaceAll("’", "'")
     .toLowerCase();
 
-function matches(row: ApplicationRow, search: string) {
-  const text = simplify(`${row.name} ${row.email}`);
+/** Whether every word of the search is part of the text. */
+export function matchesWords(text: string, search: string) {
+  const simple = simplify(text);
   return simplify(search)
     .split(/\s+/)
-    .every((word) => text.includes(word));
+    .every((word) => simple.includes(word));
 }
+
+const matches = (row: ApplicationRow, search: string) =>
+  matchesWords(`${row.name} ${row.email}`, search);
 
 /** Applications without a score go last in both directions. */
 function byScore(direction: 1 | -1) {

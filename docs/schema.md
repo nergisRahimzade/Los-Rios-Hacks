@@ -111,3 +111,9 @@ What `GET /api/application` sends as `status`:
 | `submitted` | `received` |
 | `in_review`, or any unreleased decision | `in_review` |
 | A released decision | `accepted`, `waitlisted` or `not_accepted` |
+
+## role_applications
+
+Mentor, judge and sponsor applications. `id`, `role` (`mentor`, `judge` or `sponsor`), `name`, `email` (lower case), `company` (sponsors only, null for the others), `message`, `sent_at`.
+
+No account is linked. Only the server reads and writes it, with the secret key, through `add_role_application` (at most 3 a day per email and role) and `admin_role_applications`.
