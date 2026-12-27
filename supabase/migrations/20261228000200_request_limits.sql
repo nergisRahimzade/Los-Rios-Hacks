@@ -9,8 +9,10 @@ create table public.request_counts (
   primary key (limit_name, who, window_start)
 );
 
--- No policies: only take_request, run with the secret key, reads or writes it.
+-- No policies, and no table rights for browsers: only take_request, run with the secret key,
+-- reads or writes it.
 alter table public.request_counts enable row level security;
+revoke all on public.request_counts from anon, authenticated;
 
 -- Counts one request. True while it's within max_hits for this window of per_seconds.
 create function public.take_request(limit_name text, who text, max_hits integer, per_seconds integer)
