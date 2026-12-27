@@ -1,9 +1,16 @@
 /** Keys that scroll the page a little */
 export const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "];
 
+/** A scroll has ended once nothing has come from it for this long, in milliseconds. */
+const LULL = 150;
+/** Someone who never stops scrolling doesn't wait longer than this, in milliseconds. */
+const LONGEST_WAIT = 2000;
+
 /** Keeps the page from being scrolled while something plays over it. */
 export class PageHold {
   private held: AbortController | null = null;
+  /** When someone last tried to scroll */
+  private tried = -Infinity;
 
   get on() {
     return this.held !== null;
@@ -17,7 +24,10 @@ export class PageHold {
     const root = document.documentElement;
     root.toggleAttribute("data-flying", hold && innerWidth === root.clientWidth);
     if (!this.held) return;
-    const block = (event: Event) => event.cancelable && event.preventDefault();
+    const block = (event: Event) => {
+      this.tried = performance.now();
+      if (event.cancelable) event.preventDefault();
+    };
     const options = { signal: this.held.signal, passive: false };
     window.addEventListener("wheel", block, options);
     window.addEventListener("touchmove", block, options);
@@ -29,5 +39,17 @@ export class PageHold {
       },
       options,
     );
+  }
+  /** Lets go once a scroll that is still under way has ended, so that only a new one moves the page. */
+  letGo() {
+    const { held } = this;
+    const asked = performance.now();
+    const look = () => {
+      if (!held || this.held !== held) return;
+      const now = performance.now();
+      if (now - this.tried > LULL || now - asked > LONGEST_WAIT) this.set(false);
+      else setTimeout(look, LULL / 3);
+    };
+    look();
   }
 }
