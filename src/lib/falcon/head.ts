@@ -113,6 +113,12 @@ export function drawHead(c: Canvas, camera: Camera, time: number, wind: number) 
   const { black, blue, deep, creamShade } = plumage;
   const seen = (points: number[][], side: number) => points.map(onSkull(side, time, wind)).map((spot) => camera.see(spot));
 
+  // From behind, the back of the head hides the face.
+  if (camera.faces([1090, 290, 0], [0.27, 0, 0.96]) < 0) {
+    drawNape(c, camera, time, wind);
+    return;
+  }
+
   paint(c, seen(logo.head, -1), black);
   const rings = [84, 100, 115, 130, 148].map((x) => {
     const [middle, half, width] = skullAt(x);
@@ -142,4 +148,32 @@ export function drawHead(c: Canvas, camera: Camera, time: number, wind: number) 
   paint(c, seen(logo.beakShade, 1), creamShade);
   c.restore();
   paint(c, seen(logo.nostril, 1), black);
+}
+
+/** A spot around the skull. `angle` 0 is the crown, and a quarter turn is the near side. */
+function aroundSkull(x: number, angle: number, size = 1): Spot {
+  const [middle, half, width] = skullAt(x);
+  const [ahead, down] = onNeck(x, middle - half * size * Math.cos(angle));
+  return [ahead, down, width * size * SIZE * Math.sin(angle)];
+}
+
+/** The back of the head, from the beak to the neck, with rows of short feathers that point backward */
+function drawNape(c: Canvas, camera: Camera, time: number, wind: number) {
+  const { black, blue, deep } = plumage;
+  const ring = (x: number) => Array.from({ length: 20 }, (_, i) => camera.see(aroundSkull(x, (i / 20) * TURN, 0.94)));
+  const rings = [160, 145, 125, 105, 85, 62].map(ring);
+  for (let i = 1; i < rings.length; i++) {
+    paintEdge(c, hull([...rings[i - 1], ...rings[i]]), 0.2 * rings[i][0][2], black);
+  }
+  [150, 128, 104, 80, 56, 34].forEach((x, row) => {
+    for (let k = -3; k <= 3; k++) {
+      const angle = (k + (row % 2 ? 0.5 : 0)) * 0.46;
+      if (Math.abs(angle) > 1.45) continue;
+      const tip = angle + 0.03 * wind * Math.sin(time * 14 + k * 2 + row);
+      const shape = [[x + 12, angle - 0.1], [x + 12, angle + 0.1], [x - 2, angle + 0.17], [x - 19, tip], [x - 2, angle - 0.17]];
+      const at = shape.map(([along, around]) => camera.see(aroundSkull(along, around)));
+      paint(c, at, deep);
+      paint(c, [at[0], at[3], at[4]], blue);
+    }
+  });
 }

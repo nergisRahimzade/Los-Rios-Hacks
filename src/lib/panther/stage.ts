@@ -33,7 +33,7 @@ type Arrangement = {
   longestLeap: number;
   /** It comes out when this much of the picture is in view. */
   entrance: number;
-  /** Links to the section scroll past this line, and the first row shows then at the latest. */
+  /** The flight and links to the section end past this line, and the first row shows then at the latest. */
   arrival: number;
   /** How far down the branches are */
   branches: number[];
@@ -47,7 +47,7 @@ const arrangements: Record<"wide" | "tall", Arrangement> = {
     spots: [{ x: 228, y: -97, lean: -0.13 }, { x: 292, y: -159, lean: 0.1 }, { x: 240, y: -204, lean: -0.07 }],
     longestLeap: 950,
     entrance: 560,
-    arrival: 100,
+    arrival: -5,
     branches: [680, 1300],
   },
   tall: {
@@ -297,7 +297,7 @@ export class PantherStage {
     this.pause = Math.max(0, this.pause - seconds);
 
     const { top } = this;
-    if (top + view < entrance) {
+    if (top + view < entrance || this.options.picture.hasAttribute("data-covered")) {
       this.spot = null;
       this.place = AWAY;
       return false;

@@ -136,21 +136,38 @@ class Falcon {
     c.miterLimit = 4;
     c.lineCap = "butt";
     const [far, near] = [this.wing(-1), this.wing(1)];
+    // Seen from behind, the body hides the head and the roots of both wings.
+    const head = () => drawHead(c, new Camera({ ...pose, roll: pose.roll * 0.2 }), pose.time, pose.wind);
+    const fromBehind = pose.yaw < -1.2;
+    if (fromBehind) head();
     far.draw();
-    this.drawTail();
+    if (fromBehind) near.draw();
+    else this.drawTail();
     this.drawFoot(-15, -9, plumage.creamShade);
     this.drawFoot(15, 0, plumage.cream);
     this.drawBody();
     this.drawThigh();
-    this.drawShadow(near.outlines);
-    near.draw();
+    if (!fromBehind) {
+      this.drawShadow(near.outlines);
+      near.draw();
+    }
     // The shoulder's feathers lift a little as the wing goes up.
     const lift = Math.max(0, Math.cos(TURN * pose.beat));
     for (const [x, length, angle, width, color, height] of shoulderFeathers) {
-      this.drawTile(x, length, angle, width, color, height + lift * (angle > 0.5 ? 3 : 1));
+      const above = height + lift * (angle > 0.5 ? 3 : 1);
+      if (fromBehind) this.drawTile(x, length, -angle, width, color, above);
+      this.drawTile(x, length, angle, width, color, above);
     }
     // The head stays level while the body rolls.
-    drawHead(c, new Camera({ ...pose, roll: pose.roll * 0.2 }), pose.time, pose.wind);
+    if (fromBehind) this.drawTail();
+    else head();
+    // As the view comes around, the head sinks behind the shoulders instead of vanishing.
+    const left = fromBehind && pose.pitch > 0.35 ? eased(-1.5, -1.2, pose.yaw) : 0;
+    if (!left) return;
+    c.save();
+    c.globalAlpha *= left;
+    head();
+    c.restore();
   }
 
   private see(spots: Spot[]): Seen[] {
