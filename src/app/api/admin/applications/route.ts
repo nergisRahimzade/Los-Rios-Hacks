@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import type { NextRequest } from "next/server";
 import { findQueryProblem, readQuery } from "@/lib/admin/list-query";
 import { listApplications } from "@/lib/admin/server";
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   try {
     return apiJson(await listApplications(readQuery(params)));
   } catch (error) {
-    console.error("[admin list]", error);
+    await reportError("admin list", error);
     return apiError(500, "server-error", "Could not load the applications.");
   }
 }

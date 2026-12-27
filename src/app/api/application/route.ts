@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { loadApplication } from "@/lib/application/server";
 import type { SaveResult } from "@/lib/application/types";
@@ -10,7 +11,8 @@ export async function GET() {
   if (response) return response;
   try {
     return apiJson(await loadApplication(supabase, user.id));
-  } catch {
+  } catch (error) {
+    await reportError("application load", error);
     return apiError(500, "server-error", "Could not load the application.");
   }
 }

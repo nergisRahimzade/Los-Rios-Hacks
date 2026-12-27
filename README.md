@@ -170,10 +170,12 @@ Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase pr
 | `NEXT_PUBLIC_SITE_URL` | Browser and server | Where this copy of the site runs. Email links and Google sign-in return here |
 | `RESEND_API_KEY` | Server only | Resend key with sending access only (see [docs/email-setup.md](docs/email-setup.md)) |
 | `EMAIL_FROM` | Server only | The sender, on our verified domain |
+| `ALERT_WEBHOOK_URL` | Server only | Optional. A Discord or Slack webhook for error alerts (BE-15) |
+| `NEXT_PUBLIC_APPLICATIONS_OPEN`, `NEXT_PUBLIC_APPLICATIONS_CLOSE` | Browser and server | Optional, test site only. Override the dates in `content/event.ts` to try the "not open yet" and "closed" screens (BE-15) |
 
 Without a `.env.local` the site still runs, using the browser-only preview services. That keeps frontend work possible without a Supabase project.
 
-To check that a deploy can reach Supabase, open `/api/health`. It answers `{"supabase":"ok"}`.
+To check a deploy, open `/api/health`. It answers 200 with `"supabase": "ok", "database": "ok", "email": "ok"` and the live commit, or 503 with the part that's broken.
 
 ### Database
 
@@ -207,12 +209,14 @@ There are two Supabase projects, **test** and **production**, so testing never t
 | Environment | Deploys from | Supabase project | Used for |
 |---|---|---|---|
 | Test | Every merge to `main` | Test | Preview and testing |
-| Production | To be set in BE-15 | Production | The live site |
+| Production | Every merge to `production` | Production | The live site |
+
+Launching production, and what to check before and after, is in [docs/launch-checklist.md](docs/launch-checklist.md) (BE-15).
 
 ### Setting up the host (Vercel)
 
 1. Import the GitHub repository into Vercel.
-2. In **Settings > Git**, set the production branch to `production` (it is created in BE-15). Every merge to `main` then makes a preview deploy at a fixed address ending in `-git-main-...vercel.app`: that is the test environment.
+2. In **Settings > Git**, set the production branch to `production` (see [docs/launch-checklist.md](docs/launch-checklist.md)). Every merge to `main` then makes a preview deploy at a fixed address ending in `-git-main-...vercel.app`: that is the test environment.
 3. In **Settings > Environment Variables**, add the variables above twice: once for **Preview** with the test project's values, and once for **Production** with the production project's values. Set `SUPABASE_SECRET_KEY` and `RESEND_API_KEY` as **Sensitive**.
 4. Open `/api/health` on the `main` preview and check that it says `ok`.
 

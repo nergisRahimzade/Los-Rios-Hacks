@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { getRole, requireUser } from "@/lib/auth/server";
 import type { Me } from "@/lib/auth/types";
@@ -12,7 +13,8 @@ export async function GET() {
   try {
     const me: Me = { email: user.email, role: await getRole(supabase) };
     return apiJson(me);
-  } catch {
+  } catch (error) {
+    await reportError("me", error);
     return apiError(500, "server-error", "Could not check the role.");
   }
 }

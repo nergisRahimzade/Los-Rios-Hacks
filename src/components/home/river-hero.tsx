@@ -17,6 +17,7 @@ import { lessMotion } from "@/lib/river/stillness";
 import { dateLabel, daysBetween } from "@/lib/sacramento-time";
 import { useToday } from "@/lib/use-today";
 import { event } from "../../../content/event";
+import { applicationDates } from "@/lib/application/dates";
 import { HawkStats } from "./hawk-stats";
 
 const labels = menuLinks.map(({ label }) => label);
@@ -43,7 +44,7 @@ function rememberOpened() {
 /** Shows the full rivers from the first paint to anyone who won't see the opening. */
 const skipDryBeds = `try{if(location.hash||sessionStorage.getItem("${OPENED}"))document.getElementById("river-stage").dataset.river="full"}catch{}`;
 
-const deadline = event.applicationsClose ? dateLabel(event.applicationsClose) : "Date coming soon";
+const deadline = applicationDates.close ? dateLabel(applicationDates.close) : "Date coming soon";
 
 /** What the countdown droplet shows, and what a screen reader says. */
 function countdown(today: string | null): { face: DropletText["countdown"]; label: string } {

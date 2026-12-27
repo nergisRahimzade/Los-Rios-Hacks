@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { addNote } from "@/lib/admin/review-server";
 import { isId, NOTE_LIMIT, readNote } from "@/lib/admin/validation";
 import { apiError, apiJson } from "@/lib/api/errors";
@@ -20,7 +21,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/admi
       ? apiJson(application)
       : apiError(404, "not-found", "There is no such application.");
   } catch (error) {
-    console.error("[admin notes]", error);
+    await reportError("admin notes", error);
     return apiError(500, "server-error", "Could not save the note.");
   }
 }

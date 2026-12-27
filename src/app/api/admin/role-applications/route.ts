@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import type { NextRequest } from "next/server";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth/server";
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   try {
     return apiJson(await loadRoleApplications(role));
   } catch (error) {
-    console.error("[admin role applications]", error);
+    await reportError("admin role applications", error);
     return apiError(500, "server-error", "Could not load the applications.");
   }
 }

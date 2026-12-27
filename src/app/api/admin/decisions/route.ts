@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { decide } from "@/lib/admin/review-server";
 import { readDecisions } from "@/lib/admin/validation";
 import { apiError, apiJson } from "@/lib/api/errors";
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
       ? apiJson({ changed })
       : apiError(404, "not-found", "One of these applications doesn't exist, so nothing changed.");
   } catch (error) {
-    console.error("[admin decisions]", error);
+    await reportError("admin decisions", error);
     return apiError(500, "server-error", "Could not save the decisions.");
   }
 }

@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { requireUser } from "@/lib/auth/server";
 import {
@@ -37,7 +38,8 @@ export async function POST() {
       .createSignedUploadUrl(newResumePath(user.id));
     if (error) return failed("Could not start the upload.");
     return apiJson({ path: data.path, token: data.token });
-  } catch {
+  } catch (error) {
+    await reportError("resume start", error);
     return failed("Could not start the upload.");
   }
 }
@@ -88,7 +90,8 @@ export async function PUT(request: Request) {
     if (earlier && earlier.storage_path !== path) await removeResumeFiles([earlier.storage_path]);
 
     return apiJson({ fileName: name, size: file.size });
-  } catch {
+  } catch (error) {
+    await reportError("resume save", error);
     return failed("Could not save the resume.");
   }
 }
@@ -111,7 +114,8 @@ export async function DELETE() {
       await removeResumeFiles([resume.storage_path]);
     }
     return new Response(null, { status: 204 });
-  } catch {
+  } catch (error) {
+    await reportError("resume remove", error);
     return failed("Could not remove the resume.");
   }
 }
@@ -129,7 +133,8 @@ export async function GET() {
     const resume = application && (await findResume(application.id));
     if (!resume) return apiError(404, "not-found", "There is no resume.");
     return apiJson(await createResumeLink(resume.storage_path));
-  } catch {
+  } catch (error) {
+    await reportError("resume open", error);
     return failed("Could not open the resume.");
   }
 }
