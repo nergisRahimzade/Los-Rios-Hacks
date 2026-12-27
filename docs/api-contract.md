@@ -36,7 +36,7 @@ Screens choose what to show from `code`. `message` is for logs, not for hackers.
 | 413 | `file-too-large` | The resume is over 5 MB |
 | 415 | `not-a-pdf` | The resume isn't a PDF |
 | 422 | `incomplete` | Answers are missing or break a rule. `fields` maps question id to the message |
-| 429 | `rate-limited` | Too many requests (BE-13) |
+| 429 | `rate-limited` | Too many requests, with a `Retry-After` header in seconds. Limits are in [request-limits.md](request-limits.md) (BE-13) |
 | 500 | `server-error` | Something broke on our side |
 
 Any endpoint can answer 401, 429 or 500, so they are not repeated below.
@@ -209,7 +209,7 @@ No account is needed. The mentor and judge forms open from Get involved on the h
 - `company` is required from sponsors and ignored for the others. `linkedin` is required from mentors and judges (a linkedin.com address, saved as a full `https://` link) and ignored for sponsors
 - Limits: name 200, email 254, company 200, LinkedIn 300, message 1000 characters
 - 400 `invalid-request` for an unknown role, 422 `incomplete` with `fields` for missing or too-long answers
-- 429 `rate-limited` after 3 applications from one email for one role in a day
+- 429 `rate-limited` after 3 applications from one email for one role in a day, or 10 from one IP address in an hour
 - A request that fills the hidden `website` field gets 201 and nothing is saved
 
 ---

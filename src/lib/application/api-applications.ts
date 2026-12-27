@@ -47,6 +47,9 @@ export const apiApplications: ApplicationService = {
       if (error instanceof ApiError && (error.code === "closed" || error.code === "incomplete")) {
         return { status: "error", code: error.code };
       }
+      if (error instanceof ApiError && error.code === "rate-limited") {
+        return { status: "error", code: "too-many" };
+      }
       throw error;
     }
   },

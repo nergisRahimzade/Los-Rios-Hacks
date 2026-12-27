@@ -4,6 +4,7 @@ import { currentPeriod } from "@/lib/application/period";
 import type { StoredStatus } from "@/lib/application/server";
 import type { SubmitResult } from "@/lib/application/types";
 import { requireUser } from "@/lib/auth/server";
+import { checkLimit } from "@/lib/rate-limit";
 import { sendOnce } from "@/lib/email/send-once";
 import { confirmationEmail } from "@/lib/email/templates/confirmation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,6 +33,8 @@ const submitted = (at: string) =>
 export async function POST() {
   const { user, supabase, response } = await requireUser();
   if (response) return response;
+  const limited = await checkLimit("submit", user.id);
+  if (limited) return limited;
 
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     const { data: row, error } = await supabase
