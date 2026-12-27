@@ -4,8 +4,7 @@ import { currentPeriod } from "@/lib/application/period";
 import type { StoredStatus } from "@/lib/application/server";
 import type { SubmitResult } from "@/lib/application/types";
 import { requireUser } from "@/lib/auth/server";
-import { sendOnce } from "@/lib/email/send-once";
-import { confirmationEmail } from "@/lib/email/templates/confirmation";
+import { sendApplicationConfirmationEmail } from "@/lib/email/application-emails";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanAnswers, findAllErrors, textOf, type Answers } from "@/lib/validation/application";
 
@@ -67,7 +66,9 @@ export async function POST() {
       // After the answer is sent, so a slow email never holds up the hacker. To the account's own
       // (checked) email. If it fails, email_log keeps it waiting for a later batch.
       const firstName = textOf(row.answers, "firstName").trim();
-      after(() => sendOnce(row.id, "confirmation", user.email, confirmationEmail(firstName)));
+      after(() =>
+        sendApplicationConfirmationEmail({ applicationId: row.id, to: user.email, firstName }),
+      );
       return submitted(submittedAt);
     }
     // Null: the draft changed after it was checked. Check the newer answers.

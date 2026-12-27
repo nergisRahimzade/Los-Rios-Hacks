@@ -54,7 +54,7 @@ Supabase's own email service only sends to team members, so codes go through Res
 | Port | `465` |
 | Username | `resend` |
 | Password | A Resend API key with "Sending access" only. Make one per project |
-| Sender email | The address on the verified domain, like `hello@<our domain>` |
+| Sender email | The same address as `EMAIL_FROM`, like `hello@mail.<our domain>`. It must be on the exact domain verified in Resend, subdomain included |
 | Sender name | Los Rios Hacks |
 
 **Resend's free plan sends 100 emails a day in total**, and these codes count toward it alongside confirmation and decision emails (BE-8, BE-11). Under **Authentication > Rate Limits**, keep "emails sent per hour" low enough to leave room for those.

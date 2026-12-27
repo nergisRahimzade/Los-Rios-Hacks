@@ -105,7 +105,9 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 │   ├── templates/            # Sign-up and password reset code emails (BE-3)
 │   ├── migrations/           # SQL that builds the schema from scratch with one command (DA-3)
 │   └── seed/                 # 100 fake applications for testing (DA-7)
+├── scripts/                  # Tools to run by hand, like sending yourself sample emails (BE-8)
 └── tests/
+    ├── email/                # Email sending, templates and the daily limit (BE-8)
     └── permissions/          # Tests that hackers cannot open others' data or unreleased decisions (BE-14)
 ```
 
@@ -151,6 +153,8 @@ npm run dev      # start the site at http://localhost:3000
 npm run build    # build for production
 npm run lint     # check the code with ESLint
 npm run typecheck  # check the TypeScript types
+npm test         # run the email tests (they send nothing)
+npm run email:test  # send yourself sample emails (docs/email-setup.md)
 ```
 
 ### Environment variables
@@ -165,6 +169,9 @@ Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase pr
 | `NEXT_PUBLIC_SITE_URL` | Browser and server | Where this copy of the site runs. Email links and Google sign-in return here |
 | `RESEND_API_KEY` | Server only | Resend key with sending access only (see [docs/email-setup.md](docs/email-setup.md)) |
 | `EMAIL_FROM` | Server only | The sender, on our verified domain |
+| `EMAIL_REPLY_TO` | Server only | Where replies go. Optional once `content/contact.ts` has the team's real inbox |
+| `EMAIL_TEST_RECIPIENTS` | Server only | Everywhere but production, only these addresses get real emails |
+| `EMAIL_MODE` | Server only | Usually empty. `live` emails everyone, `test` forces test mode |
 
 Without a `.env.local` the site still runs, using the browser-only preview services. That keeps frontend work possible without a Supabase project.
 
