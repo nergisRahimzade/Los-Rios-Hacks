@@ -62,7 +62,7 @@ Sign-up, sign-in, email codes, password reset and Google sign-in go **straight t
 
 Where Google sign-in returns. Not called by our code: the browser lands here.
 
-- **Query:** `code` (from Supabase), optional `next` (a path on this site, default `/apply`)
+- **Query:** `code` (from Supabase), optional `next` (a path on this site, default `/hacker-portal`)
 - **Does:** swaps `code` for a session cookie, then redirects to `next`
 - **On failure:** redirects to `/sign-in?error=callback`
 

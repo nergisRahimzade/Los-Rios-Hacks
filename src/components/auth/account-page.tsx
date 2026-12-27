@@ -88,12 +88,12 @@ function AccountScreen({ step }: { step: AuthStep }) {
   const session = useSession();
 
   if (session === undefined) return <Loading />;
-  if (session === null) return <SignedOut step={step} onSignedIn={() => isShowing.current && router.push("/apply")} />;
+  if (session === null) return <SignedOut step={step} onSignedIn={() => isShowing.current && router.push("/hacker-portal")} />;
   return (
     <Panel title="You’re signed in">
       <div className="mt-2 flex flex-wrap gap-3">
         <ButtonLink href="/apply">Go to your application</ButtonLink>
-        <ButtonLink href="/portal" variant="secondary">
+        <ButtonLink href="/hacker-portal" variant="secondary">
           Check your status
         </ButtonLink>
       </div>

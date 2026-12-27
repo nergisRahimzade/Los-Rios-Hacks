@@ -26,11 +26,8 @@ function failure(error: AuthError): AuthResult {
   }
 }
 
-/** Where to land after Google: the page that asked, if it shows the application, else the form. */
-function returnPath() {
-  const { pathname } = window.location;
-  return pathname === "/apply" || pathname === "/portal" ? pathname : "/apply";
-}
+/** Where to land after Google: the hacker portal, or back on the form if they signed in there. */
+const returnPath = () => (window.location.pathname === "/apply" ? "/apply" : "/hacker-portal");
 
 async function sendSignUpCode(email: string): Promise<AuthResult> {
   const { error } = await createClient().auth.resend({ type: "signup", email });

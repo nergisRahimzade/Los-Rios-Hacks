@@ -190,7 +190,7 @@ function Application({ email }: { email: string }) {
             You submitted this on {dateTimeLabel(submittedAt)}. Your answers can’t
             be changed anymore.
           </p>
-          <ButtonLink href="/portal" className="mt-5">
+          <ButtonLink href="/hacker-portal" className="mt-5">
             Check your status
           </ButtonLink>
           <AnswerSummary answers={answers} />
