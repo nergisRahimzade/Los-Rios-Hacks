@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { contact } from "../../../content/contact";
 import { event } from "../../../content/event";
-import { packetPath, sponsorReasons } from "../../../content/sponsorship";
+import {
+  packetPath,
+  sponsorReasons,
+  startupBundle,
+  startupPackages,
+  tierNote,
+} from "../../../content/sponsorship";
 import { Sunrise } from "@/components/sponsor/sunrise";
 import { SponsorApplication } from "@/components/sponsor/sponsor-application";
 import { TierTable } from "@/components/sponsor/tier-table";
@@ -64,11 +70,14 @@ export default function SponsorPage() {
           <h2 id="why-heading" className="font-display text-4xl font-black sm:text-5xl">
             Why sponsor?
           </h2>
-          <ul className="mt-10 grid gap-x-14 gap-y-10 sm:grid-cols-2">
+          <ul className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-3">
             {sponsorReasons.map((reason) => (
               <li key={reason.title} className="border-l-6 border-coral pl-5">
                 <h3 className="font-display text-2xl font-black">{reason.title}</h3>
                 <p className="mt-2 max-w-prose text-xl leading-relaxed">{reason.description}</p>
+                <p className="mt-2 text-lg">
+                  <span className="font-semibold">Good for:</span> {reason.goodFor}
+                </p>
               </li>
             ))}
           </ul>
@@ -80,10 +89,22 @@ export default function SponsorPage() {
           <h2 id="tiers-heading" className="font-display text-4xl font-black text-butter sm:text-5xl">
             Sponsorship tiers
           </h2>
-          <p className="mt-3 mb-8 text-xl">
-            These are a draft. We’ll confirm the prices and benefits soon.
-          </p>
+          <p className="mt-3 mb-8 text-xl">Every tier includes your logo on our website and event slides.</p>
           <TierTable />
+          <p className="mt-4 text-lg">{tierNote}</p>
+
+          <h3 className="mt-14 font-display text-3xl font-black text-butter">Startup packages</h3>
+          <p className="mt-2 text-xl">For companies with fewer than 50 people. {startupBundle}.</p>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+            {startupPackages.map((item) => (
+              <li key={item.name} className="rounded-3xl border-4 border-gold bg-mist px-6 py-5 text-night">
+                <h4 className="flex flex-wrap items-baseline justify-between gap-x-3 font-display text-2xl font-black">
+                  {item.name} <span className="text-xl text-ember">{item.price}</span>
+                </h4>
+                <p className="mt-2 text-lg leading-relaxed">{item.summary}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
