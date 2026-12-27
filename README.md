@@ -17,10 +17,11 @@ The 2-week task plan lists all 47 tasks: 20 frontend (FE), 15 backend (BE) and 1
 | Page | Route | Who can open it | What it holds |
 |---|---|---|---|
 | Home | `/` | Everyone | General info, Tracks, Get involved, FAQ, Schedule, Organizers |
-| Sponsor us | `/sponsor` | Everyone | Why sponsor, tiers, sponsorship packet, contact |
+| Sponsor us | `/sponsor` | Everyone | Why sponsor, tiers, sponsorship packet, contact, and the sponsor application at `/sponsor#apply` |
 | Apply | `/apply` | Signed-in hackers | Multi-step application, saved as a draft until submitted |
 | Hacker portal | `/hacker-portal` | Signed-in hackers | Their own application and its status |
 | Admin | `/admin` | Admins only | Every submitted application, filters, scores, decisions |
+| Admin: other roles | `/admin/sponsors`, `/admin/mentors`, `/admin/judges` | Admins only | Sponsor, mentor and judge applications, newest first |
 
 **Navbar:** About, Tracks, Get involved, FAQ, Schedule and Organizers scroll to their section on the home page, and they also work from other pages (for example `/#schedule`). Sponsor us and Apply open separate pages. On the home page these links float on the upper river of the hero. Once that scrolls away, and on every other page, they float on a slim river at the top. Narrow screens show the word Menu, which opens the full list.
 

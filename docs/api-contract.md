@@ -197,6 +197,22 @@ A link to the hacker's own resume that works for 10 minutes.
 
 ---
 
+## Mentor, judge and sponsor applications
+
+No account is needed. The mentor and judge forms open from Get involved on the home page; the sponsor form is at the bottom of `/sponsor`, which both "Sponsor us" and "Become a sponsor" open.
+
+| Method and path | Input | Output |
+|---|---|---|
+| `POST /api/role-applications` | `{ role: "mentor" \| "judge" \| "sponsor", name, email, company?, message? }` | 201 `{ result: "sent" }` |
+| `GET /api/admin/role-applications?role=sponsor` | Admins only | `StoredRoleApplication[]`, newest first |
+
+- `company` is required from sponsors and ignored for the others. Limits: name 200, email 254, company 200, message 1000 characters
+- 400 `invalid-request` for an unknown role, 422 `incomplete` with `fields` for missing or too-long answers
+- 429 `rate-limited` after 3 applications from one email for one role in a day
+- A request that fills the hidden `website` field gets 201 and nothing is saved
+
+---
+
 ## Admin (week 2: BE-9 to BE-12)
 
 Every endpoint under `/api/admin/` checks the admin role on the server first and answers 403 `forbidden` to anyone else. Answers never include sensitive answers (`reviewAnswers`, DA-9). The shapes match `AdminService` in `src/lib/admin/types.ts`; with Supabase set up, the pages use these endpoints instead of the mock.

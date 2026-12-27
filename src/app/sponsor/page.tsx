@@ -3,13 +3,22 @@ import { contact } from "../../../content/contact";
 import { event } from "../../../content/event";
 import { packetPath, sponsorReasons } from "../../../content/sponsorship";
 import { Sunrise } from "@/components/sponsor/sunrise";
+import { SponsorApplication } from "@/components/sponsor/sponsor-application";
 import { TierTable } from "@/components/sponsor/tier-table";
-import { buttonClass } from "@/components/ui/button-style";
+import { base, buttonClass, padding } from "@/components/ui/button-style";
+import { cx } from "@/lib/cx";
 
 export const metadata: Metadata = {
   title: "Sponsor us",
   description: `Support student builders at ${event.name}. See the sponsorship tiers and download the packet.`,
 };
+
+/** Navy, so it stands out as the main action on the gold section. */
+const applyClass = cx(
+  base,
+  padding.primary,
+  "border-2 border-night bg-night text-butter hover:-translate-y-0.5 hover:bg-deep active:translate-y-0",
+);
 
 const contactLink = `mailto:${contact.email}?subject=${encodeURIComponent(`Sponsoring ${event.name}`)}`;
 
@@ -90,10 +99,25 @@ export default function SponsorPage() {
           .
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <a href="#apply" className={applyClass}>
+            Apply to be a sponsor
+          </a>
           <a href={contactLink} className={buttonClass("secondary")}>
             Contact us
           </a>
           <PacketLink variant="secondary" />
+        </div>
+      </section>
+
+      <section id="apply" aria-labelledby="apply-heading" className="bg-mist px-5 py-20 text-night">
+        <div className="mx-auto max-w-xl">
+          <h2 id="apply-heading" className="font-display text-4xl font-black sm:text-5xl">
+            Apply to be a sponsor
+          </h2>
+          <p className="mt-3 mb-8 text-xl leading-relaxed">
+            Tell us a little about you, and we’ll email you to talk about the details.
+          </p>
+          <SponsorApplication />
         </div>
       </section>
     </>
