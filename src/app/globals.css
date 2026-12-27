@@ -1338,17 +1338,17 @@ html[data-flying] {
 
 /* The box that the canvas covers, as in src/lib/beaver/stage.ts. The still picture covers the same. */
 .beaver {
-  --size: var(--unit);
+  --size: calc(1.08 * var(--unit));
   position: absolute;
-  bottom: calc(586 * var(--unit) - 380 * var(--size));
-  left: calc(956 * var(--unit) - 560 * var(--size));
-  width: calc(1120 * var(--size));
-  height: calc(800 * var(--size));
+  bottom: calc(416 * var(--unit) - 210 * var(--size));
+  left: calc(956 * var(--unit) - 700 * var(--size));
+  width: calc(1400 * var(--size));
+  height: calc(850 * var(--size));
 
   @variant tall {
-    --size: calc(0.78 * var(--unit));
-    bottom: calc(490 * var(--unit) - 380 * var(--size));
-    left: calc(390 * var(--unit) - 560 * var(--size));
+    --size: calc(0.78 * 1.08 * var(--unit));
+    bottom: calc((490 - 0.78 * 170) * var(--unit) - 210 * var(--size));
+    left: calc(390 * var(--unit) - 700 * var(--size));
   }
 
   & > * {

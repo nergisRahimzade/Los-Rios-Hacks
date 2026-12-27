@@ -1,26 +1,35 @@
 import { TALL } from "@/lib/river/forest-river";
 import { Loop } from "@/lib/river/loop";
-import type { Canvas } from "@/lib/river/shapes";
+import type { Canvas, Point } from "@/lib/river/shapes";
 import { riverTime } from "@/lib/river/valley-river";
 import { ViewCanvas } from "@/lib/river/view-canvas";
 import { MOUTH, WideningRiver, meadows, stretched, type Meadow } from "@/lib/river/widening-river";
-import { drawBeaver } from "./beaver";
-import { Leaf, type Home } from "./leaves";
-import { Mood, munching, type Lure } from "./mood";
-import { leafy } from "./pen";
-import { drawCrumbs, drawFoam, drawRipples, drawSplash } from "./ripples";
+import { Drawing } from "./beaver";
+import { Leaf, spots, type Home } from "./leaves";
+import { Life } from "./life";
+import { drawCollar, Surroundings } from "./ripples";
 
 /** Sharper than this costs more time than it shows. */
 const MAX_PIXELS = 1_750_000;
 
 /** What the beaver's canvas covers, in its own units. globals.css holds the same box, and so does the still picture. */
-const BEAVER = { left: -560, top: -420, width: 1120, height: 800 };
+const BEAVER = { left: -700, top: -640, width: 1400, height: 850 };
 
 /** Units that the slivers in the water drift in a second */
 const FLOW = 85;
 /** How much of the page's scrolling the water picks up */
 const PUSH = 0.3;
-const MOST_LEAVES = 4;
+/** More questions than this in a row drop no more leaves. */
+const MOST_LEAVES = 3;
+/** Seconds without food until a leaf comes down the river by itself */
+const HUNGRY = 13;
+
+/** Its pond's middle, below its place in the picture, and how big it's drawn there */
+const POND = 170;
+const SIZE = 1.08;
+
+/** Seconds that one tap, or the last move of the mouse, goes on stroking it */
+const STROKE = 2.2;
 
 type Options = {
   /** The whole picture, above and below the surface. It gets `data-ready` once the canvases have drawn. */
@@ -44,7 +53,10 @@ type Layout = {
 class Sheet {
   readonly context: Canvas;
 
-  constructor(readonly canvas: HTMLCanvasElement, private readonly box: typeof BEAVER) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    private readonly box: typeof BEAVER,
+  ) {
     this.context = canvas.getContext("2d")!;
   }
 
@@ -84,31 +96,44 @@ export class BeaverStage {
   private readonly views: IntersectionObserver;
   private readonly river: ViewCanvas;
   private readonly beaver: Sheet;
-  private readonly mood = new Mood();
-  private layout: Layout | null = null;
   private leaves: Leaf[] = [];
+  private readonly life = new Life(() => this.leaves);
+  private readonly around = new Surroundings();
+  private layout: Layout | null = null;
   private onScreen = false;
   private still = false;
-  /** Seconds that the beaver has moved */
-  private time = 0;
+  private hungry = 0;
+  /** Where the mouse or a finger was last, in the window */
+  private pointer: Point = [0, 0];
+  /** Seconds that it goes on stroking. A mouse that only rests there leaves the beaver to its own life. */
+  private stroking = 0;
+  private lastHeart = 0;
   /** How far the slivers in the water have come, in units */
   private run = 700;
   private scrolled = 0;
-  private passed = 0;
+  /** What was drawn last, to tell whether a hand is on it */
+  private drawn: Drawing | null = null;
 
   constructor(private readonly options: Options) {
     const { bank, river, beaver } = options;
     this.river = new ViewCanvas(river, bank, MOUTH);
     this.beaver = new Sheet(beaver, BEAVER);
-    if (this.beaver.centerOnScreen) this.mood.settle();
-    this.views = new IntersectionObserver((entries) => {
-      this.onScreen = entries[entries.length - 1].isIntersecting;
-      this.wake();
-    }, { rootMargin: "20%" });
+    if (this.beaver.centerOnScreen) this.life.settle();
+    this.views = new IntersectionObserver(
+      (entries) => {
+        this.onScreen = entries[entries.length - 1].isIntersecting;
+        this.wake();
+      },
+      { rootMargin: "20%" },
+    );
     this.resizes.observe(bank);
     this.views.observe(bank);
     // Toggle events don't bubble.
     bank.addEventListener("toggle", this.onToggle, true);
+    bank.addEventListener("pointermove", this.onPointer);
+    bank.addEventListener("pointerdown", this.onPointer);
+    bank.addEventListener("pointerleave", this.onLeave);
+    bank.addEventListener("pointercancel", this.onCancel);
     addEventListener("scroll", this.wake, { passive: true });
   }
 
@@ -118,6 +143,11 @@ export class BeaverStage {
     this.views.disconnect();
     this.loop.stop();
     bank.removeEventListener("toggle", this.onToggle, true);
+    bank.removeEventListener("pointermove", this.onPointer);
+    bank.removeEventListener("pointerdown", this.onPointer);
+    bank.removeEventListener("pointerleave", this.onLeave);
+    bank.removeEventListener("pointercancel", this.onCancel);
+    bank.style.cursor = "";
     removeEventListener("scroll", this.wake);
     picture.removeAttribute("data-ready");
   }
@@ -128,7 +158,10 @@ export class BeaverStage {
     this.still = still;
     if (still) {
       this.leaves = [];
-      this.mood.settle();
+      this.around.clear();
+      this.stroking = 0;
+      this.options.bank.style.cursor = "";
+      this.life.settle();
     }
     this.drawAll();
     this.wake();
@@ -142,13 +175,43 @@ export class BeaverStage {
   private readonly onToggle = ({ target }: Event) => {
     const { layout, still } = this;
     if (!layout || still || !(target instanceof HTMLDetailsElement) || !target.open) return;
-    const { unit, home, river, meadow } = layout;
-    const y = (target.getBoundingClientRect().top - this.options.bank.getBoundingClientRect().top) / unit;
-    // Tall windows only have room on the right of the beaver.
-    const side = meadow === meadows.tall || this.passed++ % 2 ? 1 : -1;
-    this.leaves = [...this.leaves.slice(1 - MOST_LEAVES), new Leaf(river, home, y, side)];
+    this.drop((target.getBoundingClientRect().top - this.options.bank.getBoundingClientRect().top) / layout.unit);
+  };
+
+  private drop(y: number) {
+    const { river, home } = this.layout!;
+    const waiting = this.leaves.filter((leaf) => !leaf.taken);
+    if (waiting.length >= MOST_LEAVES) return;
+    const free = spots.findIndex((_, i) => !this.leaves.some(({ spot }) => spot === i));
+    this.leaves = [...this.leaves, new Leaf(river, home, y, free)];
+    this.wake();
+  }
+
+  private readonly onPointer = ({ clientX, clientY, target }: PointerEvent) => {
+    if (!this.layout || this.still) return;
+    const { bank } = this.options;
+    this.pointer = [clientX, clientY];
+    this.stroking = STROKE;
+    bank.style.cursor = target === bank && this.drawn?.covers(this.beaver.context, this.hand) ? "grab" : "";
     this.wake();
   };
+
+  /** A finger that lifts leaves too, but its stroke goes on for a moment. */
+  private readonly onLeave = ({ pointerType }: PointerEvent) => {
+    if (pointerType === "mouse") this.stroking = 0;
+  };
+
+  /** The finger turned out to scroll the page. */
+  private readonly onCancel = () => {
+    this.stroking = 0;
+  };
+
+  /** Where the pointer is, in the beaver's units */
+  private get hand(): Point {
+    const { left, top, width } = this.beaver.canvas.getBoundingClientRect();
+    const scale = BEAVER.width / width;
+    return [(this.pointer[0] - left) * scale + BEAVER.left, (this.pointer[1] - top) * scale + BEAVER.top];
+  }
 
   private layOut() {
     const { bank, picture } = this.options;
@@ -160,9 +223,10 @@ export class BeaverStage {
     const { x, y, size } = meadow.beaver;
     const before = this.layout;
     this.layout = {
-      meadow, unit,
+      meadow,
+      unit,
       river: new WideningRiver(meadow, height),
-      home: { x, y: stretched(meadow, height)(y), size },
+      home: { x, y: stretched(meadow, height)(y) + POND * size, size: size * SIZE },
     };
     if (meadow === before?.meadow) this.leaves.forEach((leaf) => leaf.follow(this.layout!.river, this.layout!.home));
     else this.leaves = [];
@@ -183,7 +247,6 @@ export class BeaverStage {
       return "none";
     }
 
-    this.time += seconds;
     const scroll = Math.max(0, scrollY - this.scrolled) / this.layout.unit;
     this.scrolled = scrollY;
     this.run += seconds * FLOW + Math.min(60, scroll * PUSH);
@@ -191,23 +254,43 @@ export class BeaverStage {
     const beaverShows = this.beaver.onScreen;
     this.leaves.forEach((leaf) => leaf.move(seconds));
     if (beaverShows) {
-      this.mood.move(seconds, this.lure(), this.beaver.centerOnScreen);
-      if (this.mood.diving) this.leaves.filter((leaf) => leaf.arrived).forEach((leaf) => leaf.pull());
+      this.liveOn(seconds);
       this.drawBeaver();
     }
-    this.leaves = this.leaves.filter((leaf) => !leaf.gone);
+    this.leaves = this.leaves.filter((leaf) => !leaf.taken);
     this.drawRiver();
-    return this.mood.lively || this.leaves.some((leaf) => !leaf.arrived) ? "every" : "some";
+    return this.life.lively || this.around.busy || this.leaves.length ? "every" : "some";
   }
 
-  /** The leaf that is closest to the beaver */
-  private lure(): Lure | null {
-    const leaf = this.leaves[0];
-    if (!leaf) return null;
-    const { x, y } = this.layout!.home;
-    const [dx, dy] = [leaf.place[0] - x, leaf.place[1] - y];
-    const distance = Math.hypot(dx, dy) || 1;
-    return { gaze: [dx / distance, dy / distance], near: leaf.arrived };
+  private liveOn(seconds: number) {
+    const { life, around } = this;
+    this.pet(seconds);
+    life.move(seconds, this.beaver.centerOnScreen);
+    this.hungry = life.fed || this.leaves.length ? 0 : this.hungry + seconds;
+    if (this.hungry > HUNGRY) this.drop(0);
+    life.splashes.splice(0).forEach(({ at, strength, wide }) => around.splash(at, strength, wide));
+    life.ripples.splice(0).forEach(({ at, from, to }) => around.ripple(at, from, to));
+    const { drawn } = this;
+    if (drawn && life.wetShake > 0.3 && Math.random() < seconds * 34)
+      around.spray(drawn.headFrame.at, Math.random() < 0.5 ? -1 : 1);
+    if (drawn && life.crumbs && Math.random() < seconds * 6) around.crumb(drawn.mouth);
+    around.move(seconds);
+  }
+
+  /** The mouse over it, or a finger on it, strokes it. */
+  private pet(seconds: number) {
+    const { life, drawn } = this;
+    this.stroking = Math.max(0, this.stroking - seconds);
+    const hand = this.stroking > 0 && drawn ? this.hand : null;
+    const there =
+      hand !== null &&
+      // Once it's on its back, it has moved away under the hand.
+      (life.petting ? Math.abs(hand[0]) < 480 && hand[1] > -480 && hand[1] < 130 : drawn!.covers(this.beaver.context, hand));
+    life.stroke(there ? hand : null);
+    this.lastHeart += seconds;
+    if (!there || !life.petting || this.lastHeart < 0.42) return;
+    this.lastHeart = 0;
+    this.around.heart(drawn!.overHead(Math.random() * 2 - 1));
   }
 
   private drawAll() {
@@ -220,18 +303,23 @@ export class BeaverStage {
     const { from, span } = this.river;
     const c = this.river.clear();
     this.layout!.river.draw(c, riverTime(this.still || !this.onScreen), this.run, from, from + span);
-    this.leaves.forEach((leaf) => leaf.draw(c));
+    this.leaves.filter((leaf) => !leaf.close).forEach((leaf) => leaf.draw(c));
   }
 
   private drawBeaver() {
-    const pose = this.still ? munching : this.mood.pose;
+    const { x, y, size } = this.layout!.home;
     this.beaver.draw((c) => {
-      drawRipples(c, this.time);
-      drawBeaver(c, pose);
-      drawFoam(c, pose.sink);
-      if (this.still) return;
-      drawSplash(c, this.mood.splash);
-      if (this.mood.crumbs !== null) drawCrumbs(c, this.mood.crumbs, leafy.light);
+      const drawing = (this.drawn = new Drawing(c, this.life.pose));
+      this.around.drawBehind(c);
+      drawCollar(c, drawing.waterline);
+      drawing.draw();
+      // Leaves that wait for it lie in front of it.
+      c.save();
+      c.scale(1 / size, 1 / size);
+      c.translate(-x, -y);
+      this.leaves.filter((leaf) => leaf.close).forEach((leaf) => leaf.draw(c));
+      c.restore();
+      this.around.drawInFront(c);
     });
   }
 }
