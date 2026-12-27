@@ -9,7 +9,7 @@ import { cx } from "@/lib/cx";
 import type { ApplicationList as List, ListQuery } from "@/lib/admin/types";
 import { DecisionTable } from "./decision-table";
 import { ListControls } from "./list-controls";
-import { readQuery, writeQuery } from "./list-query";
+import { readQuery, writeQuery } from "@/lib/admin/list-query";
 import { ReleasePanel } from "./release-panel";
 import { useApplicationList } from "./use-application-list";
 
