@@ -225,6 +225,7 @@ Every endpoint under `/api/admin/` checks the admin role on the server first and
 | `PUT /api/admin/applications/{id}/scores` | `{ "scores": Record<criterionId, 1–5> }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/applications/{id}/notes` | `{ "text": string }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/decisions` | `{ "ids": string[]; "decision": Decision \| null }` | `{ "changed": ApplicationDetail[] }`. All or none | BE-10 |
+| `GET /api/admin/export` | The list's query (`search`, `status`, `school`, `sort`); `totals=1` for counts | `text/csv` download (docs/export-columns.md) | BE-12 |
 | `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
 | `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
 
