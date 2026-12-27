@@ -14,7 +14,20 @@ import {
   type RoleErrors,
 } from "@/lib/validation/role-application";
 
-const order = ["name", "email", "company", "message"] as const;
+/** Field order, so the first problem gets focus. */
+const order = ["name", "company", "email", "linkedin", "message"] as const;
+
+/** At the bottom of every form. */
+const FOLLOW_UP =
+  "Los Rios Hacks team will follow-up with an email regarding additional details in 1 week upon receiving your application.";
+
+/** Sponsors get their own wording, with examples in the boxes. */
+const sponsorText = {
+  name: { label: "Your name", placeholder: "Jane Doe" },
+  company: { label: "Company", placeholder: "Your organization" },
+  email: { label: "Work email", placeholder: "you@company.com" },
+  message: { placeholder: "Tell us a little about your team and interests." },
+};
 
 /** The mentor, judge or sponsor form. Calls `onSent` once the application is saved. */
 export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
@@ -60,28 +73,52 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4 text-lg">
-      <TextInput label="Name" name="name" autoComplete="name" required error={errors.name} />
+      <div className={isSponsor ? "grid gap-4 sm:grid-cols-2" : "contents"}>
+        <TextInput
+          label={isSponsor ? sponsorText.name.label : "Name"}
+          placeholder={isSponsor ? sponsorText.name.placeholder : undefined}
+          name="name"
+          autoComplete="name"
+          required
+          error={errors.name}
+        />
+        {isSponsor && (
+          <TextInput
+            label={sponsorText.company.label}
+            placeholder={sponsorText.company.placeholder}
+            name="company"
+            autoComplete="organization"
+            required
+            error={errors.company}
+          />
+        )}
+      </div>
       <TextInput
-        label="Email"
+        label={isSponsor ? sponsorText.email.label : "Email"}
+        placeholder={isSponsor ? sponsorText.email.placeholder : undefined}
         name="email"
         type="email"
         autoComplete="email"
         required
         error={errors.email}
       />
-      {isSponsor && (
+      {!isSponsor && (
         <TextInput
-          label="Company or organization"
-          name="company"
-          autoComplete="organization"
+          label="LinkedIn"
+          placeholder="linkedin.com/in/yourname"
+          name="linkedin"
+          type="url"
+          inputMode="url"
+          autoComplete="url"
           required
-          error={errors.company}
+          error={errors.linkedin}
         />
       )}
       <TextArea
         label={role.question}
+        placeholder={isSponsor ? sponsorText.message.placeholder : undefined}
         name="message"
-        rows={3}
+        rows={isSponsor ? 4 : 3}
         limit={ROLE_LIMITS.message}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
@@ -98,12 +135,18 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
       />
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button type="submit" loading={sending}>
-          Send
+          {isSponsor ? "Send sponsor interest" : "Send"}
+          {isSponsor && (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.5]">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 12H19M13 6L19 12L13 18" />
+            </svg>
+          )}
         </Button>
         <p role="alert" className="font-semibold text-ember empty:hidden">
           {problem}
         </p>
       </div>
+      <p className="text-base">{FOLLOW_UP}</p>
     </form>
   );
 }

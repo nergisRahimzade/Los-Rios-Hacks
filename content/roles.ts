@@ -27,6 +27,6 @@ export const roles: Role[] = [
     name: "Sponsor",
     description:
       "Support student builders with funding, prizes, food or a workshop, and meet them in person.",
-    question: "How would you like to support the event?",
+    question: "How would you like to get involved?",
   },
 ];

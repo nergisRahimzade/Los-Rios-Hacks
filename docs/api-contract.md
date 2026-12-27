@@ -203,10 +203,11 @@ No account is needed. The mentor and judge forms open from Get involved on the h
 
 | Method and path | Input | Output |
 |---|---|---|
-| `POST /api/role-applications` | `{ role: "mentor" \| "judge" \| "sponsor", name, email, company?, message? }` | 201 `{ result: "sent" }` |
+| `POST /api/role-applications` | `{ role: "mentor" \| "judge" \| "sponsor", name, email, company?, linkedin?, message? }` | 201 `{ result: "sent" }` |
 | `GET /api/admin/role-applications?role=sponsor` | Admins only | `StoredRoleApplication[]`, newest first |
 
-- `company` is required from sponsors and ignored for the others. Limits: name 200, email 254, company 200, message 1000 characters
+- `company` is required from sponsors and ignored for the others. `linkedin` is required from mentors and judges (a linkedin.com address, saved as a full `https://` link) and ignored for sponsors
+- Limits: name 200, email 254, company 200, LinkedIn 300, message 1000 characters
 - 400 `invalid-request` for an unknown role, 422 `incomplete` with `fields` for missing or too-long answers
 - 429 `rate-limited` after 3 applications from one email for one role in a day
 - A request that fills the hidden `website` field gets 201 and nothing is saved

@@ -6,12 +6,13 @@ import type { SendResult, StoredRoleApplication } from "./types";
 /** Saves and reads role applications with the secret key. The list is for admins only. */
 
 export async function saveRoleApplication(application: RoleApplication): Promise<SendResult> {
-  const { role, name, email, company, message } = application;
+  const { role, name, email, company, linkedin, message } = application;
   const { data, error } = await createAdminClient().rpc("add_role_application", {
     new_role: role,
     new_name: name,
     new_email: email,
     new_company: company,
+    new_linkedin: linkedin,
     new_message: message,
   });
   if (error) throw new Error(`Could not save the application: ${error.message}`);
