@@ -18,6 +18,8 @@ export type Question = {
   id: string;
   label: string;
   hint?: string;
+  /** A page to read before answering, shown under the question. Opens in a new tab. */
+  link?: { href: string; label: string };
   /** Makes the question required. This is the message shown when it's blank. */
   required?: string;
   /** Hidden from reviewers while they score, so it can't sway them (DA-9). */
@@ -419,7 +421,7 @@ export const steps: Step[] = [
             id: "agreePrivacy",
             kind: "confirm",
             label: "I have read the privacy notice",
-            hint: "The organizers are still writing it. It will be linked here.",
+            link: { href: "/privacy", label: "Read the privacy notice" },
             required: "You need to read the privacy notice to apply.",
           },
           {

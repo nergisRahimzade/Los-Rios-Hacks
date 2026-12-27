@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/components/ui/external-link";
 import { Checkbox, CheckboxGroup, Select, TextArea, TextInput } from "@/components/ui/field";
 import { listOf, textOf, type Answer, type Answers } from "@/lib/validation/application";
 import type { Option, Question } from "@/lib/validation/application-questions";
@@ -89,11 +90,21 @@ export function QuestionField(props: QuestionFieldProps) {
       );
     case "confirm":
       return (
-        <Checkbox
-          {...shared}
-          checked={value === "yes"}
-          onChange={(event) => onAnswer(id, event.target.checked ? "yes" : "")}
-        />
+        <div>
+          <Checkbox
+            {...shared}
+            checked={value === "yes"}
+            onChange={(event) => onAnswer(id, event.target.checked ? "yes" : "")}
+          />
+          {question.link && (
+            // A new tab, so the form stays where it was.
+            <p className="pl-8 text-base">
+              <ExternalLink href={question.link.href} className="font-semibold underline">
+                {question.link.label}
+              </ExternalLink>
+            </p>
+          )}
+        </div>
       );
   }
 }
