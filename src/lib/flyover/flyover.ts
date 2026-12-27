@@ -1,10 +1,11 @@
 import { eased, mixed } from "@/lib/falcon/ink";
 import { drawHawk, featherTips, onWing, type HawkPose } from "@/lib/hawk/hawk";
-import { drawHanging, droplets, type DropletName } from "@/lib/river/droplets";
 import { drawRiver, River, type Ribbon, type RiverLook } from "@/lib/river/river";
 import type { LayerName, Moment, Reach, Scene, Scenery } from "@/lib/river/scene";
-import { clamp01, easeOut, type Canvas, type Point } from "@/lib/river/shapes";
+import { clamp01, type Canvas, type Point } from "@/lib/river/shapes";
 import { tallLayout } from "@/lib/river/tall-layout";
+import { Departure, type Matrix } from "./departure";
+import { gliding } from "./gliding";
 import { drawBlur, drawRush, LowRiver, sway, type Reach as WingReach } from "./low-river";
 import { back, BURST, FOUND, GONE, HIT, low, shiver, START, through, WHIP } from "./route";
 import { drawShards } from "./shards";
@@ -42,8 +43,8 @@ const arrangements = {
   },
 };
 
-/** The hero gives way to the water between these moments, while the view dives into its river. */
-const DIVE = [-0.14, 0.1] as const;
+/** The hero's river turns into the wide one between these moments. By then, both run down the screen. */
+const DIVE = [-0.16, 0.1] as const;
 
 /** The hero's ribbons end where its picture does. From up high, more of them carry the current on. */
 function longer({ ribbons, ...look }: RiverLook): RiverLook {
@@ -74,7 +75,11 @@ function longer({ ribbons, ...look }: RiverLook): RiverLook {
 }
 
 /** What the page needs to place its own text over the picture. */
-export type Placed = { cards: { x: number; y: number; tilt: number; size: number; open: number }[]; signLift: number };
+export type Placed = {
+  cards: { x: number; y: number; tilt: number; size: number; open: number }[];
+  /** Where the hero's title goes, or null once it is gone */
+  title: Matrix | null;
+};
 
 /** `calm` is how far the hawk has come to rest in its last pose, 0 to 1. */
 type FlyoverMoment = Omit<Moment, "opening"> & { calm: number };
@@ -85,40 +90,18 @@ function leaning(roll: (at: number) => number, at: number) {
   return { roll: now, lead: roll(at + 0.09) - now, lag: roll(at - 0.09) - now };
 }
 
-/** The hawk over the water */
-function lowPose(at: number): HawkPose {
-  const { roll, lead, lag } = leaning(low.roll, at);
-  const pitch = low.pitch(at);
-  return {
-    phase: low.phase(at),
-    power: low.power(at),
-    open: 0,
-    sway: 0,
-    time: at,
-    wind: 0.6,
-    body: { yaw: low.yaw(at), pitch, roll },
-    neck: { yaw: -0.05 - 0.35 * lead, pitch: -0.4 * pitch, roll: -0.35 * roll + 0.3 * lead },
-    rear: { yaw: 0.1 * roll + 0.3 * lag, pitch: 0.12 + 0.2 * Math.abs(lag), roll: 0.2 * roll + 0.5 * lag },
-    fan: 1,
-    legs: 0.2,
-  };
-}
-
 /** The scene that carries on from the hero: the hawk grazes the river, bursts away, and comes back with the stats. */
 export class Flyover {
   private readonly tall: boolean;
   private readonly set: (typeof arrangements)["wide" | "tall"];
   private readonly vista: Vista;
   private readonly rivers: Record<"upper" | "lower", { hero: River; high: River; look: RiverLook }>;
-  private readonly pond: River;
   private readonly water: LowRiver;
   /** Half the window over the water, in pixels of that part of the flight */
   private readonly half: { width: number; height: number };
   /** A copy of the hero, to fade out over the water */
   private readonly copy = document.createElement("canvas");
-  /** A picture of the hero's droplets. They are too much work to draw again and again while they fly off. */
-  private readonly signs = document.createElement("canvas");
-  private signsReady = false;
+  private readonly departure: Departure;
 
   constructor(
     private readonly scene: Scene,
@@ -141,40 +124,44 @@ export class Flyover {
       look: longer(layout[name].look),
     });
     this.rivers = { upper: river("upper", -1), lower: river("lower", 1) };
-    this.pond = stretched(layout.pond.banks);
     this.half = { width: width / 2 / unit, height: reach.height / 2 / unit };
     this.water = new LowRiver(this.half, (at) => this.wingReach(c, at));
+    this.departure = new Departure(scene, scenery, reach, {
+      upper: this.rivers.upper.hero,
+      lower: this.rivers.lower.hero,
+      pond: stretched(layout.pond.banks),
+    });
     // The first picture of each kind takes the browser a moment, so it draws them once before the flight.
-    for (const picture of [this.copy, this.signs]) {
-      [picture.width, picture.height] = [c.canvas.width, c.canvas.height];
-      const own = picture.getContext("2d")!;
-      const scale = picture.width / width;
-      own.scale(scale, scale);
-      for (const { x, y, width: w, height: h, name } of Object.entries(layout.layers).map(([name, layer]) => ({ ...layer, name }))) {
-        own.drawImage(scenery[name as LayerName], x * stretch, y, w * stretch * 1.1, h * 1.1);
-      }
-      this.drawWater(own, picture === this.copy ? 0.1 : BURST + 0.1);
+    const { copy } = this;
+    [copy.width, copy.height] = [c.canvas.width, c.canvas.height];
+    const own = copy.getContext("2d")!;
+    own.scale(copy.width / width, copy.width / width);
+    for (const { x, y, width: w, height: h, name } of Object.entries(layout.layers).map(([name, layer]) => ({ ...layer, name }))) {
+      own.drawImage(scenery[name as LayerName], x * stretch, y, w * stretch * 1.1, h * 1.1);
     }
+    this.drawWater(own, 0.1, true);
+    this.drawWater(own, BURST + 0.1, true);
   }
 
   /** Draws the moment `at` seconds into the flight, and says where the stats go on top. */
   draw(c: Canvas, at: number, moment: FlyoverMoment): Placed {
-    const away = through(START, -0.02, at);
-    const signLift = -away * this.reach.height * 1.15;
     const covered = clamp01((at - DIVE[0]) / (DIVE[1] - DIVE[0]));
-    if (covered < 1) this.drawHero(c, at, away, signLift, moment);
+    if (covered < 1) this.departure.draw(c, at, moment);
     if (covered > 0 && covered < 1) this.keepCopy(c);
-    if (covered > 0 && at < FOUND) this.drawWater(c, at);
+    if (covered > 0 && at < FOUND) this.drawWater(c, at, covered === 1);
     if (covered > 0 && covered < 1) this.drawCopy(c, 1 - covered);
+    if (at > START && covered < 1) this.drawDeparting(c, at);
     const cards = at < FOUND ? this.hiddenCards() : this.drawReturn(c, at, moment);
 
     const turned = at < FOUND ? through(WHIP + 0.05, WHIP + 0.15, at) : 1 - through(FOUND, FOUND + 0.12, at);
     drawBlur(c, this.scene.width, this.reach.height, at, turned);
-    return { cards, signLift };
+    return { cards, title: covered < 1 ? this.departure.title(at) : null };
   }
 
   private keepCopy(c: Canvas) {
-    this.copy.getContext("2d")!.drawImage(c.canvas, 0, 0);
+    const own = this.copy.getContext("2d")!;
+    own.setTransform(1, 0, 0, 1, 0, 0);
+    own.drawImage(c.canvas, 0, 0);
   }
 
   private drawCopy(c: Canvas, shown: number) {
@@ -185,78 +172,20 @@ export class Flyover {
     c.restore();
   }
 
-  /** The hero without its signs, which leave first, the way a page scrolls. Then the view dives into river 2. */
-  private drawHero(c: Canvas, at: number, away: number, signLift: number, { time, text, linkState }: FlyoverMoment) {
-    const { height, floor } = this.reach;
-    const { layout, width, words } = this.scene;
-    const stretch = width / layout.width;
-    const dive = Math.max(0, at - START - 0.2) ** 2 * 5;
-    const layer = (name: LayerName, down = 0) => {
-      const { x, y, width: w, height: h } = layout.layers[name];
-      c.drawImage(this.scenery[name], x * stretch, y + down, w * stretch, h);
-    };
-    c.fillStyle = "#48708a";
-    c.fillRect(0, 0, width, height);
+  /** The hawk on its way out of the hero, on top of both pictures, so it never leaves the view */
+  private drawDeparting(c: Canvas, at: number) {
+    const { x, y, size } = this.departure.hawk(at);
+    const next = this.lowSpot(at);
+    const { unit } = this.set;
+    const { closer } = sway(at);
+    const over = through(-0.42, 0.04, at);
+    const middle = [this.scene.width / 2, this.reach.height / 2];
     c.save();
-    const [x, y] = [width * 0.62, layout.height * 0.58];
-    c.translate(x, y);
-    c.scale(1 + dive, 1 + dive);
-    c.translate(-x, -y);
-    layer("land");
-    drawRiver(c, this.rivers.upper.hero, layout.upper.look, time);
-    layer("shore");
-    drawRiver(c, this.rivers.lower.hero, layout.lower.look, time);
-    const wordsShow = 1 - clamp01(away * 3);
-    if (wordsShow > 0) {
-      c.globalAlpha = wordsShow;
-      for (const word of words) {
-        const state = linkState(word.text);
-        word.float(time, easeOut(state.rest));
-        word.draw(c, state);
-      }
-      c.globalAlpha = 1;
-    }
-    layer("bank");
-    drawRiver(c, this.pond, layout.pond.look, time);
-    layer("near");
-    layer("pondLife");
-    this.scene.drawGround(c, this.reach);
+    c.translate(mixed(x, middle[0] + next.x * unit * closer, over), mixed(y, middle[1] + next.y * unit * closer, over));
+    const scale = mixed(size, next.size * unit * closer, over);
+    c.scale(scale, scale);
+    drawHawk(c, at < 0 ? this.departure.pose(at) : gliding(low, at));
     c.restore();
-    // The leaves in front drop out of the way.
-    layer("leaves", floor - layout.height + away * 500);
-    if (away <= 0) {
-      this.signsReady = false;
-      this.drawSigns(c, time, text, linkState);
-    } else if (away < 1) {
-      if (!this.signsReady) this.keepSigns(c, time, text, linkState);
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, signLift * c.getTransform().d);
-      c.drawImage(this.signs, 0, 0);
-      c.restore();
-    }
-  }
-
-  private keepSigns(c: Canvas, ...look: [time: number, text: Moment["text"], linkState: Moment["linkState"]]) {
-    const own = this.signs.getContext("2d")!;
-    own.setTransform(1, 0, 0, 1, 0, 0);
-    own.clearRect(0, 0, this.signs.width, this.signs.height);
-    own.setTransform(c.getTransform());
-    this.drawSigns(own, ...look);
-    this.signsReady = true;
-  }
-
-  private drawSigns(c: Canvas, time: number, text: Moment["text"], linkState: Moment["linkState"]) {
-    const { layout, width } = this.scene;
-    for (const name of ["applyBy", "countdown", "apply"] as DropletName[]) {
-      const { x, y, scale } = layout.droplets[name];
-      const droplet = droplets[name];
-      c.save();
-      c.translate(x * (width / layout.width), y);
-      c.scale(scale, scale);
-      c.translate(-droplet.splash[0], -droplet.splash[1]);
-      drawHanging(c, droplet, text, linkState(name), time);
-      c.restore();
-    }
   }
 
   /** Where the hawk is over the water, from the middle of the window. The burst always reaches past the corner. */
@@ -272,7 +201,7 @@ export class Flyover {
 
   private wingReach(c: Canvas, at: number): WingReach {
     const { x, y, size } = this.lowSpot(at);
-    const tips = featherTips(c, lowPose(at));
+    const tips = featherTips(c, gliding(low, at));
     const lowest = tips.reduce((a, b) => (b[1] > a[1] ? b : a));
     const across = tips.map((tip) => tip[0]);
     return {
@@ -283,7 +212,7 @@ export class Flyover {
     };
   }
 
-  private drawWater(c: Canvas, at: number) {
+  private drawWater(c: Canvas, at: number, withHawk: boolean) {
     const { half, water } = this;
     const { unit } = this.set;
     const { x, y, roll, closer } = sway(at);
@@ -297,7 +226,7 @@ export class Flyover {
     c.scale(closer, closer);
     const lean = Math.abs(roll) * Math.max(half.width, half.height) + 60;
     water.draw(c, at, { left: lean + Math.max(0, -pan), right: lean + Math.max(0, pan), high: lean + 0.1 * Math.abs(pan) });
-    if (at < GONE) {
+    if (withHawk && at < GONE) {
       const { x: hx, y: hy, size } = this.lowSpot(at);
       const rush = this.lowSpot(Math.min(at, BURST + 0.13));
       drawRush(c, rush.x, rush.y, at, 2 * Math.hypot(half.width, half.height));
@@ -310,7 +239,7 @@ export class Flyover {
       c.scale(stretch, 1 / Math.sqrt(stretch));
       c.rotate(-along);
       c.scale(size, size);
-      drawHawk(c, lowPose(at));
+      drawHawk(c, gliding(low, at));
       c.restore();
     }
     water.drawSpray(c, at);

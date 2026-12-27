@@ -1,6 +1,6 @@
 import { PageHold, SCROLL_KEYS } from "@/lib/page-hold";
 import { clamp01 } from "@/lib/river/shapes";
-import { END, START } from "./route";
+import { END, START, WHIP } from "./route";
 
 /** The way back up is only a reminder, so it goes faster. */
 const BACK = 3;
@@ -67,8 +67,7 @@ export class Ride {
       const passed = Math.min(seconds, LONGEST) * (this.going > 0 ? 1 : BACK);
       this.at = Math.max(START, Math.min(END, this.at + this.going * passed));
       if (this.at === (this.going > 0 ? END : START)) this.finish();
-      // The hero's own menu comes back together with its signs.
-      else this.jump(this.going > 0 || this.at > 0 ? this.bottom : this.top);
+      else this.keepPlace();
     }
     this.calm = clamp01(this.calm + seconds * (this.at === END ? 0.7 : -8));
   }
@@ -126,6 +125,11 @@ export class Ride {
   private takeOff(way: 1 | -1) {
     this.going = way;
     this.hold.set(true);
-    this.jump(this.bottom);
+    this.keepPlace();
+  }
+
+  /** The page's header and the edge of the next section show up at the bottom, which goes unseen while the camera whips around. */
+  private keepPlace() {
+    this.jump(this.at > WHIP + 0.15 ? this.bottom : this.top);
   }
 }

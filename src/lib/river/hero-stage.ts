@@ -229,7 +229,7 @@ export class HeroStage {
     if (!scene || !scenery || !flyover || !ride) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     if (this.opening === null) {
-      const { cards, signLift } = flyover.draw(context, ride.at, {
+      const { cards, title } = flyover.draw(context, ride.at, {
         time: this.time,
         calm: this.still ? 0 : ride.calm,
         text: this.text,
@@ -237,7 +237,8 @@ export class HeroStage {
       });
       this.options.onFrame({
         away: ride.at > START,
-        signLift: signLift * unit,
+        // The layout's units become pixels.
+        title: title && [title[0], title[1], title[2], title[3], title[4] * unit, title[5] * unit],
         cards: cards.map((card) => ({ ...card, x: card.x * unit, y: card.y * unit })),
       });
       return;
