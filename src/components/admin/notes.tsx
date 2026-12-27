@@ -2,10 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/field";
 import type { Note } from "@/lib/admin/types";
+import { NOTE_LIMIT } from "@/lib/admin/validation";
 import { shortDateTimeLabel } from "@/lib/sacramento-time";
 import { countCharacters } from "@/lib/validation/text";
-
-const NOTE_LIMIT = 1000;
 
 type NotesProps = {
   notes: Note[];

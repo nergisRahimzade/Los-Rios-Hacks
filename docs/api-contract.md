@@ -199,7 +199,7 @@ A link to the hacker's own resume that works for 10 minutes.
 
 ## Admin (week 2: BE-9 to BE-12)
 
-Every endpoint under `/api/admin/` checks the admin role on the server first and answers 403 `forbidden` to anyone else. Answers never include sensitive answers (`reviewAnswers`, DA-9). The shapes match `AdminService` in `src/lib/admin/types.ts`; the frontend keeps using the mock until these land.
+Every endpoint under `/api/admin/` checks the admin role on the server first and answers 403 `forbidden` to anyone else. Answers never include sensitive answers (`reviewAnswers`, DA-9). The shapes match `AdminService` in `src/lib/admin/types.ts`; with Supabase set up, the pages use these endpoints instead of the mock.
 
 | Method and path | Input | Output | Task |
 |---|---|---|---|
@@ -243,4 +243,11 @@ Every submitted application, 20 a page. Drafts are only counted.
 }
 ```
 
-Every score, note and decision records who made it and when (BE-10).
+Every score, note and decision records who made it and when (BE-10), in `change_history`.
+
+**BE-10 details:**
+- An id that doesn't exist, or belongs to a draft, answers 404 `not-found`. For decisions, one such id means none are changed
+- **Scores** need a whole 1 to 5 for every criterion in `content/scoring.ts`. Scoring again replaces your own. The first score moves the application from Submitted to In review
+- **Notes** are 1 to 1000 characters
+- **Decisions** take 1 to 100 ids. `decision` must be sent: null takes a decision back, except one that's already released. `changed` leaves out applications that already had that decision
+- `resumeUrl` works for 10 minutes. `reviewer`, `author` and `by` are the admin's email, or "You"

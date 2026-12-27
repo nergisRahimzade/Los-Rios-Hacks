@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** The plain card that every admin page sits on. */
 export function AdminPanel({ children }: { children: ReactNode }) {
@@ -11,7 +12,9 @@ export function AdminPanel({ children }: { children: ReactNode }) {
   );
 }
 
+/** Only for the made-up applications, shown when Supabase isn't set up. */
 export function PreviewNotice({ children }: { children: ReactNode }) {
+  if (isSupabaseConfigured) return null;
   return (
     <p className="my-4 rounded-xl bg-butter px-4 py-2 text-base">
       <strong>Preview:</strong> {children}
