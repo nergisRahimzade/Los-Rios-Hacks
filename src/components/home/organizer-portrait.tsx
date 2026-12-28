@@ -30,8 +30,16 @@ function FlatPhoto({ photo }: { photo: NonNullable<Organizer["photo"]> }) {
   );
 }
 
-/** Somebody's photo, or a drawing until there is one. `index` is their place in the list. */
-export function OrganizerPortrait({ photo, index }: { photo: Organizer["photo"]; index: number }) {
+/** Somebody as a pixel art trainer or on a photo, or a drawing until there is either. `index` is their place in the list. */
+export function OrganizerPortrait({ sprite, photo, index }: Pick<Organizer, "sprite" | "photo"> & { index: number }) {
+  if (sprite) {
+    return (
+      <span className="portrait-sprite">
+        {/* Compressing it again would blur the pixels. */}
+        <Image src={sprite} alt="" unoptimized />
+      </span>
+    );
+  }
   if (photo) return <FlatPhoto photo={photo} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element

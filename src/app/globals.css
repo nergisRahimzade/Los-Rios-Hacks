@@ -2413,6 +2413,51 @@ html[data-flying] {
   margin-bottom: calc(-30 * var(--unit));
 }
 
+/* A pixel art trainer, who breathes and now and then blinks or chuckles. The frames lie next to each other. */
+.portrait-sprite {
+  overflow: hidden;
+  width: calc(384 * var(--unit));
+  aspect-ratio: 72 / 84;
+
+  /* It overshoots a little on its way up, so it goes on below the plate. */
+  margin-bottom: calc(-46 * var(--unit));
+
+  & img {
+    width: 300%;
+    max-width: none;
+    height: 100%;
+  }
+
+  [data-shown] > & img {
+    animation: sprite-idle 4s step-end infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes sprite-idle {
+  0%,
+  25%,
+  50%,
+  75%,
+  90% {
+    translate: 0;
+  }
+
+  12.5%,
+  37.5%,
+  62.5%,
+  93% {
+    translate: -33.3333%;
+  }
+
+  86% {
+    translate: -66.6667%;
+  }
+}
+
 .portrait-photo {
   position: relative;
   overflow: hidden;

@@ -9,6 +9,11 @@ export type Organizer = {
   name: string;
   role: string;
   /**
+   * The person as a pixel art trainer: a PNG with three frames of 72 by 84 pixels next to each other, each pixel drawn
+   * 8 times larger. The frames are resting, breathing, and a quick blink or chuckle. It's shown instead of the photo.
+   */
+  sprite?: StaticImageData;
+  /**
    * Null shows a drawing. To add a photo, put it in public/images/organizers and import it:
    * import alex from "../public/images/organizers/alex.jpg";
    * Somebody cut out of their background, in a PNG, stands up over the top of the card.
@@ -41,7 +46,8 @@ export const organizers: Organizer[] = [
   {
     name: "Coby Reyes",
     role: "Design Director",
-    photo: cobyReyes,
+    sprite: cobyReyes,
+    photo: null,
     links: [
       { site: "LinkedIn", url: "https://www.linkedin.com/in/coby-reyes-198659413" },
       { site: "GitHub", url: "https://github.com/cobyrays" },
