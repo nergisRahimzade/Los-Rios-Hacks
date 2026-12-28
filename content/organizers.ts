@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import cobyReyes from "../public/images/organizers/coby-reyes.png";
 import nergizRahimzade from "../public/images/organizers/nergiz-rahimzade.png";
 
 /** The sites that have a logo in src/components/home/site-logo.tsx */
@@ -37,7 +38,16 @@ export const organizers: Organizer[] = [
       { site: "Discord", url: "https://discord.com/users/1471414551793893397" },
     ],
   },
-  { name: "Organizer 4", role: "Design", photo: null, links: sampleLinks },
+  {
+    name: "Coby Reyes",
+    role: "Design Director",
+    photo: cobyReyes,
+    links: [
+      { site: "LinkedIn", url: "https://www.linkedin.com/in/coby-reyes-198659413" },
+      { site: "GitHub", url: "https://github.com/cobyrays" },
+      { site: "Discord", url: "https://discord.com/users/854144427248582697" },
+    ],
+  },
   { name: "Organizer 5", role: "Website", photo: null, links: sampleLinks },
   { name: "Organizer 6", role: "Outreach", photo: null, links: [] },
 ];
