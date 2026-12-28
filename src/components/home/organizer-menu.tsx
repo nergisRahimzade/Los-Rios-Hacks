@@ -54,9 +54,9 @@ function Card({ organizers, shown, turns }: { organizers: Organizer[]; shown: nu
         </svg>
       </div>
       <div aria-hidden="true" className="card-people">
-        {organizers.map(({ name: person, photo }, i) => (
+        {organizers.map(({ name: person, sprite, photo }, i) => (
           <div key={person} data-shown={i === shown || undefined}>
-            <OrganizerPortrait photo={photo} index={i} />
+            <OrganizerPortrait sprite={sprite} photo={photo} index={i} />
           </div>
         ))}
       </div>
