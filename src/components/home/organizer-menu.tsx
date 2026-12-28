@@ -8,6 +8,7 @@ import { namesShown, placeName, placeOnBoard, REACH, Reel, wrap } from "@/lib/or
 import { lessMotion } from "@/lib/river/stillness";
 import { CutOutLetters } from "./cut-out-letters";
 import { OrganizerPortrait } from "./organizer-portrait";
+import { SiteLogo } from "./site-logo";
 
 const SLOTS = 2 * REACH + 1;
 const slots = Array.from({ length: SLOTS }, (_, slot) => slot);
@@ -63,14 +64,15 @@ function Card({ organizers, shown, turns }: { organizers: Organizer[]; shown: nu
         <h3 aria-label={name} className="cut-out-title font-river" style={sized(Math.min(1, 16 / name.length))}>
           <CutOutLetters text={name} />
         </h3>
-        <p>{role}</p>
+        <p style={sized(Math.min(1, 24 / role.length))}>{role}</p>
       </div>
       {links.length > 0 && (
         <ul aria-label={`Links of ${name}`} className="card-links">
-          {links.map(({ label, url }) => (
-            <li key={label}>
-              <ExternalLink href={url} className="card-link sunlit">
-                {label}
+          {links.map(({ site, url }) => (
+            <li key={site}>
+              <ExternalLink href={url} className="card-link">
+                <SiteLogo site={site} />
+                <span className="sr-only">{site}</span>
               </ExternalLink>
             </li>
           ))}

@@ -1,4 +1,8 @@
 import type { StaticImageData } from "next/image";
+import nergizRahimzade from "../public/images/organizers/nergiz-rahimzade.png";
+
+/** The sites that have a logo in src/components/home/site-logo.tsx */
+export type LinkedSite = "LinkedIn" | "GitHub" | "Discord";
 
 export type Organizer = {
   name: string;
@@ -6,22 +10,33 @@ export type Organizer = {
   /**
    * Null shows a drawing. To add a photo, put it in public/images/organizers and import it:
    * import alex from "../public/images/organizers/alex.jpg";
+   * Somebody cut out of their background, in a PNG, stands up over the top of the card.
    */
   photo: StaticImageData | null;
-  /** Such as { label: "LinkedIn", url: "https://…" }. Can be empty. */
-  links: { label: string; url: string }[];
+  /** Such as { site: "LinkedIn", url: "https://…" }. Each one shows its site's logo. Can be empty. */
+  links: { site: LinkedSite; url: string }[];
 };
 
-const sampleLinks = [
-  { label: "LinkedIn", url: "https://example.com" },
-  { label: "Instagram", url: "https://example.com" },
+const sampleLinks: Organizer["links"] = [
+  { site: "LinkedIn", url: "https://example.com" },
+  { site: "GitHub", url: "https://example.com" },
+  { site: "Discord", url: "https://example.com" },
 ];
 
-/** Sample organizers. Replace them with the real team. */
+/** The numbered organizers are samples. Replace them with the real team. */
 export const organizers: Organizer[] = [
   { name: "Organizer 1", role: "Director", photo: null, links: sampleLinks },
   { name: "Organizer 2", role: "Logistics", photo: null, links: sampleLinks },
-  { name: "Organizer 3", role: "Sponsorship", photo: null, links: sampleLinks },
+  {
+    name: "Nergiz Rahimzade",
+    role: "Sponsorship & Outreach Director",
+    photo: nergizRahimzade,
+    links: [
+      { site: "LinkedIn", url: "https://www.linkedin.com/in/nergiz-rahimzade-183967337/" },
+      { site: "GitHub", url: "https://github.com/nergisRahimzade" },
+      { site: "Discord", url: "https://discord.com/users/1471414551793893397" },
+    ],
+  },
   { name: "Organizer 4", role: "Design", photo: null, links: sampleLinks },
   { name: "Organizer 5", role: "Website", photo: null, links: sampleLinks },
   { name: "Organizer 6", role: "Outreach", photo: null, links: [] },
