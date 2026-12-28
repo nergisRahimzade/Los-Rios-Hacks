@@ -36,7 +36,8 @@ export const organizers: Organizer[] = [
   {
     name: "Nergiz Rahimzade",
     role: "Sponsorship & Outreach Director",
-    photo: nergizRahimzade,
+    sprite: nergizRahimzade,
+    photo: null,
     links: [
       { site: "LinkedIn", url: "https://www.linkedin.com/in/nergiz-rahimzade-183967337/" },
       { site: "GitHub", url: "https://github.com/nergisRahimzade" },
