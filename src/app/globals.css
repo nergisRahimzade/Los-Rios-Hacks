@@ -2488,7 +2488,7 @@ html[data-flying] {
     background: var(--color-cream);
     clip-path: polygon(0 8%, 100% 0, 97% 100%, 3% 95%);
     color: var(--color-navy);
-    font-size: min(max(1.05rem, 33 * var(--unit)), 48 * var(--unit));
+    font-size: min(max(1.05rem, 33 * var(--unit) * var(--fit)), 48 * var(--unit));
     rotate: -2deg;
   }
 }
@@ -2504,26 +2504,68 @@ html[data-flying] {
   padding: calc(24 * var(--unit)) calc(8 * var(--unit));
 }
 
-.card-link {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  padding: 0.1em 0.8em 0.2em;
-  border-radius: 99px;
-  background-color: var(--color-deep-water);
-  color: var(--color-foam);
-  font-size: min(max(1.05rem, 33 * var(--unit)), 54 * var(--unit));
+/* A site's logo in front of a small sunrise. From one link to the next the sky gets lighter and the sun climbs. */
+.card-links li {
+  --sky: #c9a3cc;
+  --sun: 74%;
 
-  @variant tall {
-    font-size: min(max(1.05rem, 33 * var(--unit)), 40 * var(--unit));
+  rotate: -2deg;
+
+  &:nth-child(2) {
+    --sky: #eba596;
+    --sun: 62%;
   }
 
-  &:not(:focus-visible) {
-    box-shadow: calc(5 * var(--unit)) calc(7 * var(--unit)) rgb(76 44 92 / 0.26);
+  &:nth-child(n + 3) {
+    --sky: #f2b98a;
+    --sun: 50%;
+  }
+
+  &:nth-child(even) {
+    rotate: 2deg;
+  }
+}
+
+.card-link {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: max(2.75rem, calc(100 * var(--unit)));
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--color-navy);
+  transition: translate 0.2s ease-out;
+
+  /* The gold edge, and then the sky with the sun in it */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(4% 7%, 97% 0, 100% 94%, 0 100%);
+  }
+
+  &::after {
+    inset: 6%;
+    background: radial-gradient(ellipse 45% 45% at 50% var(--sun), var(--color-letter) 98%, transparent) var(--sky);
+    transition: background-color 0.2s ease-out;
+  }
+
+  & svg {
+    width: 54%;
+    fill: currentColor;
   }
 
   &:is(:hover, :focus-visible) {
-    color: var(--color-navy);
+    --sky: var(--color-sun);
+
+    translate: 0 calc(-6 * var(--unit));
+  }
+
+  &:active {
+    --sky: var(--color-sun-shade);
   }
 }
 
