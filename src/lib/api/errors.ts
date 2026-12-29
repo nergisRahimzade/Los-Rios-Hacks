@@ -18,6 +18,8 @@ export type ApiErrorCode =
   | "not-found"
   /** 409: the application was already submitted, so it can't change. */
   | "locked"
+  /** 409: decisions changed after the admin confirmed them, so nothing was released (BE-11). */
+  | "changed"
   /** 413 or 415: the resume is too big or isn't a PDF. */
   | "file-too-large"
   | "not-a-pdf"

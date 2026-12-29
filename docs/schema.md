@@ -61,6 +61,9 @@ One row per email sent, so no one gets the same email twice, even if a send runs
 | `kind` | text | `confirmation`, `accepted`, `waitlisted` or `rejected` |
 | `sent_at` | timestamptz | Null until Resend accepts it |
 | `resend_id` | text | Resend's id for the email |
+| `claimed_at` | timestamptz | When a batch took it (BE-11). Other batches skip it for 15 minutes |
+| `refusals` | integer | How many times Resend refused this email itself, such as a bad address (BE-11) |
+| `gave_up_at` | timestamptz | Set after 3 refusals: batches stop trying it (BE-11) |
 
 Primary key: (`application_id`, `kind`). **Hackers can read:** nothing.
 
@@ -89,7 +92,9 @@ Primary key: (`application_id`, `reviewer_id`): scoring again replaces it. **Hac
 | `released_decision` | text | What the hacker sees. Null until released |
 | `released_at` | timestamptz | |
 
-**Hackers can read:** only `released_decision` for their own application, through the API.
+**Hackers can read:** only `released_decision` for their own application, through `my_released_decision()`.
+
+**Releasing (BE-11):** `release_decisions(actor, seen_version)` copies every `decision` into `released_decision` in one statement, if `unreleased_version()` still matches what the admin confirmed. It writes a `release` row to `change_history` for each, and queues each email in `email_log`.
 
 ## admin_application_rows (BE-9)
 
