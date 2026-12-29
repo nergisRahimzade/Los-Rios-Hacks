@@ -138,6 +138,33 @@ body {
 }
 
 /*
+ * The hero's sign, small, at the start of the slim river. It's the way home. --unit is one unit of the
+ * river's drawing, as in slim-river.tsx, so the sign stops growing where the river does.
+ */
+.slim-sign {
+  --unit: min(0.0625rem, 100vw / 330);
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--unit) * 6);
+  left: calc(var(--unit) * 14);
+  width: calc(var(--unit) * 130);
+  border-radius: calc(var(--unit) * 8);
+  font-family: var(--font-river);
+  rotate: -1.5deg;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      rotate 0.2s ease-out,
+      scale 0.2s ease-out;
+  }
+
+  &:is(:hover, :focus-visible) {
+    rotate: 1deg;
+    scale: 1.06;
+  }
+}
+
+/*
  * One scroll on the hero starts the hawk's flight, which plays by itself and ends with the stats. The space below
  * the window lies between the two. The picture reaches under the toolbar that phones tuck away.
  */
