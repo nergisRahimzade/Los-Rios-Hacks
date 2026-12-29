@@ -62,10 +62,18 @@ export function ScoreForm({ scores, onChange, onSave }: ScoreFormProps) {
           >
             <legend className="font-semibold">{criterion.label}</legend>
             <p id={hintId} className="text-base">
+              <span className="italic">Read: {criterion.reads}</span>
+              <br />
               {LOWEST_SCORE}: {criterion.low}
+              <br />
+              3: {criterion.middle}
               <br />
               {HIGHEST_SCORE}: {criterion.high}
             </p>
+            <details className="mt-1 text-base">
+              <summary className="cursor-pointer font-semibold underline">Example of a {HIGHEST_SCORE}</summary>
+              <p className="mt-1">{criterion.example}</p>
+            </details>
             <div className="mt-2 flex flex-wrap gap-1">
               {choices.map((choice) => (
                 <label
