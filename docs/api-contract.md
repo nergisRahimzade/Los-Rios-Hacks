@@ -277,3 +277,6 @@ Every score, note and decision records who made it and when (BE-10), in `change_
 
 - **Decisions** take 1 to 100 ids. `decision` must be sent: null takes a decision back, except one that's already released. `changed` leaves out applications that already had that decision
 - `resumeUrl` works for 10 minutes. `reviewer`, `author` and `by` are the admin's email, or "You"
+
+**BE-12 details:**
+- **Export** answers `text/csv` as a download, with every application that matches the list's search and filters, in its order, all pages at once. Add `totals=1` for counts by status, school, shirt size and dietary need instead. Columns and totals are in [export-columns.md](export-columns.md)
