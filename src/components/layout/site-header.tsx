@@ -7,6 +7,7 @@ import { cx } from "@/lib/cx";
 import { event } from "../../../content/event";
 import { MenuPanel } from "./menu-panel";
 import { menuLinks, sectionLinks } from "./nav-links";
+import { SignBoard } from "./sign-board";
 import { SlimRiver } from "./slim-river";
 import { useCurrentSection } from "./use-current-section";
 import { useMenu } from "./use-menu";
@@ -71,8 +72,10 @@ export function SiteHeader() {
                 // The router doesn't scroll when you're already on this page.
                 if (isHome) window.scrollTo({ top: 0 });
               }}
-              className="absolute top-0 left-0 h-20 w-36 rounded-br-3xl focus-visible:-outline-offset-4"
-            />
+              className="slim-sign"
+            >
+              <SignBoard className="block w-full overflow-visible" />
+            </Link>
           }
         />
         <MenuPanel
