@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { saveScores } from "@/lib/admin/review-server";
 import { isId, readScores } from "@/lib/admin/validation";
 import { apiError, apiJson } from "@/lib/api/errors";
@@ -18,7 +19,7 @@ export async function PUT(request: Request, { params }: RouteContext<"/api/admin
       ? apiJson(application)
       : apiError(404, "not-found", "There is no such application.");
   } catch (error) {
-    console.error("[admin scores]", error);
+    await reportError("admin scores", error);
     return apiError(500, "server-error", "Could not save the scores.");
   }
 }

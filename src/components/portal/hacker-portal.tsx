@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { event } from "../../../content/event";
 import { statusMessages } from "../../../content/portal";
 import { LoadState } from "@/components/apply/load-state";
 import { PeriodMessage, periodTitles } from "@/components/apply/period-message";
 import { ButtonLink } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { applications } from "@/lib/application";
+import { applicationDates } from "@/lib/application/dates";
 import { usePeriod } from "@/lib/application/use-period";
 import type { SavedApplication } from "@/lib/application/types";
 import { useSession } from "@/lib/auth";
@@ -33,7 +33,7 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
 /** How long is left to submit. The closing day itself still counts. */
 function Deadline() {
   const date = useToday();
-  const { applicationsClose } = event;
+  const { close: applicationsClose } = applicationDates;
   if (!applicationsClose || !date) return <p>We’ll post the deadline soon.</p>;
 
   const days = daysBetween(date, applicationsClose);

@@ -19,6 +19,7 @@ import { wideLayout } from "@/lib/river/wide-layout";
 import { dateLabel, daysBetween } from "@/lib/sacramento-time";
 import { useToday } from "@/lib/use-today";
 import { event } from "../../../content/event";
+import { applicationDates } from "@/lib/application/dates";
 import { HawkStats } from "./hawk-stats";
 
 const labels = menuLinks.map(({ label }) => label);

@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { checkLimit, ipKey } from "@/lib/rate-limit";
 import { saveRoleApplication } from "@/lib/roles/server";
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
     }
     return apiJson({ result: "sent" }, 201);
   } catch (error) {
-    console.error("[role application]", error);
+    await reportError("role application", error);
     return apiError(500, "server-error", "Could not save the application.");
   }
 }

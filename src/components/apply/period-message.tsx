@@ -1,4 +1,4 @@
-import { event } from "../../../content/event";
+import { applicationDates } from "@/lib/application/dates";
 import type { Period } from "@/lib/application/period";
 import { dateLabel } from "@/lib/sacramento-time";
 
@@ -9,7 +9,7 @@ export const periodTitles: Record<Exclude<Period, "open">, string> = {
 };
 
 export function PeriodMessage({ period }: { period: Exclude<Period, "open"> }) {
-  const { applicationsOpen, applicationsClose } = event;
+  const { open: applicationsOpen, close: applicationsClose } = applicationDates;
 
   if (period === "early") {
     return (
