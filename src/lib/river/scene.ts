@@ -44,6 +44,9 @@ export type Reach = { floor: number; height: number };
 /** The edge of the near ground, where the window shows more than the picture */
 const NEAR_GROUND: Point[] = [[-60, -26], [260, -52], [620, -14], [980, -40], [1360, -58], [1700, -24], [1980, -46]];
 
+/** How long a droplet takes to come to rest in the air, in seconds. After this it only sways. */
+const LANDING = 0.4;
+
 /** Seconds from the authored start of a river to its end */
 const seconds = { upper: 1.62, lower: 1.81, pond: 0.73 };
 
@@ -56,6 +59,8 @@ export class Scene {
   private readonly pond: Course;
   private readonly wordTimes: number[];
   private readonly dropletTimes: Record<DropletName, number>;
+  /** Seconds into the opening when all the droplets hang in their places */
+  readonly landed: number;
 
   constructor(
     c: Canvas,
@@ -114,6 +119,7 @@ export class Scene {
       applyBy: leaves("applyBy", 0.04),
       apply: leaves("apply", 0.08),
     };
+    this.landed = Math.max(...Object.values(this.dropletTimes)) + LANDING;
   }
 
   /** The box around a droplet, for its button. */

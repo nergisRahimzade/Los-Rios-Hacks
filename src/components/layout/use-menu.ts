@@ -4,20 +4,22 @@ import { useFollowLink } from "./use-follow-link";
 
 /**
  * Opens and closes the list behind the word Menu. `button` is that word, and `containerProps` go on
- * an element around both.
+ * an element around both. A list that the browser opens by itself reports that with `setOpen`.
  */
-export function useMenu(button: RefObject<HTMLButtonElement | null>) {
+export function useMenu(button: RefObject<HTMLElement | null>) {
   const pathname = usePathname();
   // Remembers the page, so the browser's Back button closes the menu too.
   const [menuPage, setMenuPage] = useState<string | null>(null);
   const followLink = useFollowLink();
   const open = menuPage === pathname;
-  const close = () => setMenuPage(null);
+  const setOpen = (next: boolean) => setMenuPage(next ? pathname : null);
+  const close = () => setOpen(false);
 
   return {
     open,
     close,
-    toggle: () => setMenuPage(open ? null : pathname),
+    setOpen,
+    toggle: () => setOpen(!open),
     follow(event: MouseEvent<HTMLAnchorElement>, href: string) {
       // The menu is about to hide its links, so give the popup a visible place to return focus to.
       if (open) button.current?.focus();

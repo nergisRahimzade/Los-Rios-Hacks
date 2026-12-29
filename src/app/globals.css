@@ -216,9 +216,110 @@ body {
 /* Where the words roughly are, until the canvas knows exactly. */
 .river-links {
   position: absolute;
-  inset: 3% 1% auto 18%;
+  inset: 3% 1.5% auto 16%;
   display: flex;
   justify-content: space-between;
+}
+
+/* The canvas draws the word, and there is no arrow for a list. */
+.river-menu {
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &.river-plain {
+    position: absolute;
+    top: 10.3%;
+    left: 50%;
+    translate: -50% -50%;
+    rotate: -0.38rad;
+    font-size: 1.5rem;
+
+    @variant tall {
+      top: 8.8%;
+      left: 80.5%;
+    }
+  }
+}
+
+/* Apply lies where its droplet lands. */
+.river-apply {
+  position: absolute;
+  top: 75.2%;
+  left: calc(69.06% + 26.22cqh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39cqh;
+  min-width: 7rem;
+  height: 18.5cqh;
+  min-height: 2.75rem;
+  translate: -50% -50%;
+  border: 0.8cqh solid var(--color-sun);
+  border-radius: 46% 50% 50% 44% / 55% 50% 52% 48%;
+  background: #edf6f6;
+  box-shadow: 1.1cqh 1.4cqh 0 var(--color-shade);
+  color: var(--color-navy);
+  font-size: 8.6cqh;
+  pointer-events: none;
+
+  @variant tall {
+    top: 90.9%;
+    left: calc(39% + 17.49cqh);
+    width: 26cqh;
+    height: 12.6cqh;
+    font-size: 5.6cqh;
+  }
+}
+
+/*
+ * The links until the river takes over. Nobody sees them unless it doesn't: they show when a file is missing or
+ * after ten seconds without the river, and at once where there are no scripts.
+ */
+.river-plain {
+  z-index: 1;
+  opacity: 0;
+  animation: river-plain 0.3s 10s forwards;
+
+  &.river-word {
+    padding: 0 0.7em 0.12em;
+    border-radius: 1.1em 0.7em 1.2em 0.6em;
+    background: var(--color-deep-water);
+    box-shadow: 0.12em 0.16em 0 var(--color-shade);
+    color: var(--color-foam);
+  }
+
+  .river-idle & {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+  }
+
+  @media (scripting: none) {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+  }
+}
+
+@keyframes river-plain {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.river-apply-word {
+  display: inline-block;
+  line-height: 1.1;
+
+  &::first-letter {
+    padding: 0 0.12em;
+    background: var(--color-sun);
+  }
 }
 
 .river-sign {
@@ -472,14 +573,6 @@ body {
     @variant tall {
       background-image: url("/images/hero/tall-full.webp");
     }
-  }
-
-  .river-links {
-    background: var(--color-deep-water);
-  }
-
-  .river-word {
-    color: var(--color-foam) !important;
   }
 }
 
