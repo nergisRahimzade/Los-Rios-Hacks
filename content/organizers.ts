@@ -3,9 +3,10 @@ import alexLal from "../public/images/organizers/alex-lal.png";
 import cobyReyes from "../public/images/organizers/coby-reyes.png";
 import nathanRivera from "../public/images/organizers/nathan-rivera.png";
 import nergizRahimzade from "../public/images/organizers/nergiz-rahimzade.png";
+import shelbySolana from "../public/images/organizers/shelby-solana.png";
 
 /** The sites that have a logo in src/components/home/site-logo.tsx */
-export type LinkedSite = "LinkedIn" | "GitHub" | "Discord";
+export type LinkedSite = "LinkedIn" | "GitHub" | "Discord" | "Instagram";
 
 export type Organizer = {
   name: string;
@@ -78,5 +79,15 @@ export const organizers: Organizer[] = [
       { site: "Discord", url: "https://discord.com/users/459026909280600086" },
     ],
   },
-  { name: "Organizer 6", role: "Outreach", photo: null, links: [] },
+  {
+    name: "Shelby Solana",
+    role: "Marketing Director",
+    sprite: shelbySolana,
+    photo: null,
+    links: [
+      { site: "LinkedIn", url: "https://www.linkedin.com/in/shelbyfaithsolana" },
+      { site: "GitHub", url: "https://github.com/shellbeeee" },
+      { site: "Instagram", url: "https://www.instagram.com/shelbsol/" },
+    ],
+  },
 ];
