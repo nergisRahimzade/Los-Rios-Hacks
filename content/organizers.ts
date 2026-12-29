@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import alexLal from "../public/images/organizers/alex-lal.png";
 import cobyReyes from "../public/images/organizers/coby-reyes.png";
+import nathanRivera from "../public/images/organizers/nathan-rivera.png";
 import nergizRahimzade from "../public/images/organizers/nergiz-rahimzade.png";
 
 /** The sites that have a logo in src/components/home/site-logo.tsx */
@@ -66,6 +67,16 @@ export const organizers: Organizer[] = [
       { site: "Discord", url: "https://discord.com/users/854144427248582697" },
     ],
   },
-  { name: "Organizer 5", role: "Website", photo: null, links: sampleLinks },
+  {
+    name: "Nathan Rivera",
+    role: "Tech Director",
+    sprite: nathanRivera,
+    photo: null,
+    links: [
+      { site: "LinkedIn", url: "https://www.linkedin.com/in/nathan-rivera-a5b1402b1/" },
+      { site: "GitHub", url: "https://github.com/NathanRivera1" },
+      { site: "Discord", url: "https://discord.com/users/459026909280600086" },
+    ],
+  },
   { name: "Organizer 6", role: "Outreach", photo: null, links: [] },
 ];
