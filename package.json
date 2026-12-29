@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --require ./tests/ignore-images.cjs --conditions=react-server --test tests/*/*.test.ts",
-    "seed:build": "tsx --require ./tests/ignore-images.cjs scripts/fake-applications.ts"
+    "test": "tsx --require ./tests/ignore-images.cjs --conditions=react-server --test tests/*/*.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

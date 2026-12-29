@@ -5,10 +5,7 @@ import { cleanAnswers, type Answers } from "@/lib/validation/application";
 import { isDecision } from "./decision";
 import type { AdminStatus, ApplicationDetail, ApplicationRow, Note, Review } from "./types";
 
-/**
- * 100 made-up applications, the same ones every time (DA-7). The admin preview shows them, and
- * `npm run seed:build` turns them into supabase/seed/fake-applications.sql for the test database.
- */
+/** Made-up applications, the same ones every time. DA-7 replaces them. */
 const firstNames = [
   "Amara", "Ben", "Camila", "Dmitri", "Elena", "Farid", "Grace", "Hiro", "Imani", "José",
   "Kavya", "Liam", "Mei", "Noah", "Olivia", "Priya", "Quinn", "Rosa", "Samuel", "Thuy",
@@ -43,19 +40,6 @@ const reasons = [
   "I want to meet people from the other colleges.",
   "I’m changing careers after six years in a kitchen. I’ve taken two programming classes, and I learn best when I’m building something real with other people. I’d especially like to try working with maps and live data, because every restaurant I worked in wasted food that a shelter down the street could have used.\n\nI also want practice explaining my ideas to people who don’t know me. That’s the part of tech that scares me most, so I’d rather start now.",
 ];
-/** Close to the 900-character limit, to test long answers everywhere they show. */
-reasons.push(
-  [
-    "I’m a second-year nursing student, and I’ve noticed how much of a shift goes into paperwork that a small tool could make faster.",
-    "Last semester I taught myself enough Python to clean up the spreadsheet our clinic uses for supply counts, and it saved my supervisor about an hour a week.",
-    "That made me curious about what I could build with a real team, a mentor and a deadline.",
-    "I want to learn how people who build software every day plan a project, split up the work and decide what to leave out when time runs short.",
-    "I also want to meet students from the other Los Rios colleges, because I usually only see people from my own program.",
-    "If my team builds something useful for nurses, I’d love to show it to my instructors afterward and keep working on it over the summer, even if it starts out rough.",
-    "My plan is to bring a notebook full of ideas and leave with at least one of them working.",
-  ].join(" "),
-);
-
 const projects = [
   "A small website for my mom’s bakery. The hardest part was the order form, and I rewrote it three times until she could use it without calling me.",
   "I built a bookshelf.",
