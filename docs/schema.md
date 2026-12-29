@@ -61,6 +61,9 @@ One row per email sent, so no one gets the same email twice, even if a send runs
 | `kind` | text | `confirmation`, `accepted`, `waitlisted` or `rejected` |
 | `sent_at` | timestamptz | Null until Resend accepts it |
 | `resend_id` | text | Resend's id for the email |
+| `claimed_at` | timestamptz | When a batch took it (BE-11). Other batches skip it for 15 minutes |
+| `refusals` | integer | How many times Resend refused this email itself, such as a bad address (BE-11) |
+| `gave_up_at` | timestamptz | Set after 3 refusals: batches stop trying it (BE-11) |
 
 Primary key: (`application_id`, `kind`). **Hackers can read:** nothing.
 

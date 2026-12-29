@@ -55,8 +55,10 @@ What to check before launch:
 Resend's free plan sends **100 emails a day across everything**: codes, confirmations and decisions. In this code:
 
 - Every email we send is written to the `email_log` table first, one row per application and kind. A person is never emailed the same kind twice, even if a send runs again, and the Resend idempotency key stops a second copy if two sends race.
-- If Resend refuses (for example `429` when the day's limit is reached), the row keeps `sent_at` empty and the error in `last_error`. The next batch tries it again, 15 minutes or more later.
-- **Decision emails (BE-11)** are sent in batches. The first goes out right after decisions are released; then `/api/cron/emails` runs once a day (`vercel.json`). Each batch sends at most `EMAIL_DAILY_LIMIT` − `EMAIL_RESERVE` − emails sent in the last 24 hours, so with the defaults (100 and 30), about 70 a day, leaving room for sign-in codes and confirmations.
+- If Resend refuses (for example `429` when the day's limit is reached), the row keeps `sent_at` empty and the error in `last_error`. The **next daily batch** (17:00 UTC) tries it again. A failed email isn't retried sooner, unless you run the daily job by hand (below).
+- If Resend refuses the email itself, such as a badly formed address, it counts in `refusals`. After 3 (about 3 days), `gave_up_at` is set and batches stop trying it, so it no longer takes a place every day. Problems on our side (`401`, `403`, `429`, `5xx`) don't count, because fixing them makes every email sendable again.
+- **Decision emails (BE-11)** are sent in batches. The first goes out right after decisions are released; then `/api/cron/emails` runs once a day (`vercel.json`). Each batch sends at most `EMAIL_DAILY_LIMIT` − `EMAIL_RESERVE` − emails sent so far that day, so with the defaults (100 and 50), about 50 a day. "That day" is the UTC day (midnight to midnight UTC), the way Resend counts its limit.
+- **Why the reserve is half:** each decision email links to the hacker portal, and a hacker who has signed out gets a sign-in code to open it, from the same 100. Lower `EMAIL_RESERVE` only if few hackers have to sign in again.
 - **Set `CRON_SECRET`** in Vercel (any long random text) for the daily job. Vercel Cron only runs on the **production** deployment: on the test site, only the batch right after a release goes out. To send the rest there, run the daily job by hand:
 
   ```bash
@@ -67,4 +69,16 @@ To see what's waiting, in the SQL editor:
 
 ```sql
 select kind, count(*) from public.email_log where sent_at is null group by kind;
+```
+
+To see the emails given up on, and why:
+
+```sql
+select application_id, kind, to_address, last_error from public.email_log where gave_up_at is not null;
+```
+
+After fixing an address, to have the next batch try it again:
+
+```sql
+update public.email_log set gave_up_at = null, refusals = 0 where application_id = '<id>' and kind = '<kind>';
 ```

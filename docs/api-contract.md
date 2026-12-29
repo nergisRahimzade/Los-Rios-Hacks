@@ -270,7 +270,8 @@ Every score, note and decision records who made it and when (BE-10), in `change_
 **BE-11 details:**
 - **Release** shows every unreleased decision to its hacker in one transaction, so they all appear at the same moment. If any decision changed after the admin's list was loaded, the version no longer matches, nothing is released and the answer is 409 `changed`. Releasing again with nothing waiting releases 0 and sends nothing
 - Each released decision queues one email in `email_log`. The first batch goes out right after the release; Vercel Cron sends the next one daily at 17:00 UTC (9 or 10 a.m. in Sacramento)
-- A batch sends at most `EMAIL_DAILY_LIMIT` (100) minus `EMAIL_RESERVE` (30, kept for sign-in codes and confirmations) minus what was sent in the last 24 hours. Confirmations waiting after a failure go first
+- A batch sends at most `EMAIL_DAILY_LIMIT` (100) minus `EMAIL_RESERVE` (50, kept for sign-in codes and confirmations) minus what was sent so far that UTC day, which is how Resend counts its limit. Confirmations waiting after a failure go first
+- An email Resend refuses 3 times (a bad address, for example) is given up (`gave_up_at`) and no longer retried
 - A decision changed after release is released again with the next release, and its new email is sent once. An email of a kind the person already got is never sent again
 - Hackers read only their own released decision, through `my_released_decision()`
 

@@ -6,6 +6,13 @@
 -- at once can't both send it.
 alter table public.email_log add column claimed_at timestamptz;
 
+-- How many times Resend refused this email itself (a bad address, for example), and when we stopped
+-- trying (after 3, in src/lib/email/send-once.ts). A given-up email no longer takes a place in each
+-- day's batch. To try one again: set gave_up_at to null and refusals to 0.
+alter table public.email_log
+  add column refusals integer not null default 0,
+  add column gave_up_at timestamptz;
+
 -- Every unreleased decision, as the same text the admin list hashes (unreleasedVersion in
 -- src/lib/admin/list.ts, then shorten in src/lib/admin/server.ts). "C" ordering matches JavaScript's
 -- sort for these strings.
@@ -73,7 +80,9 @@ $$;
 
 -- Takes the next waiting emails that fit today's budget, and marks them taken. All email counts:
 -- `daily_limit` is Resend's limit, and `reserve` is kept free for sign-in codes and confirmations,
--- which can't wait. A decision email that's no longer the released decision is skipped.
+-- which can't wait. "Today" is the UTC day, which is how Resend counts its limit, so a release late
+-- in the day doesn't use up the next day's budget. A decision email that's no longer the released
+-- decision is skipped, and so is one we gave up on.
 create function public.claim_email_batch(daily_limit integer, reserve integer)
 returns table (application_id uuid, kind text, to_address text, first_name text)
 language plpgsql
@@ -90,7 +99,7 @@ begin
 
   select count(*) into used
   from public.email_log as e
-  where e.sent_at > now() - interval '1 day'
+  where e.sent_at >= date_trunc('day', now(), 'UTC')
      or (e.sent_at is null and e.claimed_at > now() - interval '15 minutes');
   budget := greatest(0, daily_limit - reserve - used);
 
@@ -100,6 +109,7 @@ begin
     from public.email_log as e
     left join public.decisions as d on d.application_id = e.application_id
     where e.sent_at is null
+      and e.gave_up_at is null
       and (e.claimed_at is null or e.claimed_at < now() - interval '15 minutes')
       and (e.kind = 'confirmation' or e.kind = d.released_decision)
     -- Confirmations first, then the oldest.
@@ -120,7 +130,7 @@ begin
 end;
 $$;
 
--- How many decision emails are still waiting, for the admin page.
+-- How many decision emails are still waiting, for the admin page. Given-up ones aren't waiting.
 create function public.waiting_decision_emails()
 returns integer
 language sql
@@ -131,7 +141,7 @@ as $$
   select count(*)::integer
   from public.email_log as e
   join public.decisions as d on d.application_id = e.application_id
-  where e.sent_at is null and e.kind = d.released_decision;
+  where e.sent_at is null and e.gave_up_at is null and e.kind = d.released_decision;
 $$;
 
 -- The hacker's own released decision, or null. Runs as the hacker: auth.uid() picks the row, so no

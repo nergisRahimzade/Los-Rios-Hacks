@@ -6,12 +6,14 @@ import { confirmationEmail } from "./templates/confirmation";
 import { decisionEmail } from "./templates/decision";
 
 /**
- * BE-11: sends the next waiting emails that fit today's budget. All email from our domain counts
- * toward Resend's daily limit, including sign-in codes, so `EMAIL_RESERVE` of it is kept for those
- * and for confirmations. The rest is sent oldest first; anything left waits for tomorrow's batch.
+ * BE-11: sends the next waiting emails that fit today's budget (a UTC day, as Resend counts it).
+ * All email from our domain counts toward Resend's daily limit, including sign-in codes, so
+ * `EMAIL_RESERVE` of it is kept for those and for confirmations. Half is kept: each decision email
+ * links to the portal, and a hacker who signed out needs a sign-in code to open it. The rest is
+ * sent oldest first; anything left waits for tomorrow's batch.
  */
 const DAILY_LIMIT = Number(process.env.EMAIL_DAILY_LIMIT ?? 100);
-const RESERVE = Number(process.env.EMAIL_RESERVE ?? 30);
+const RESERVE = Number(process.env.EMAIL_RESERVE ?? 50);
 /** Resend allows a few requests a second. */
 const AT_ONCE = 4;
 
