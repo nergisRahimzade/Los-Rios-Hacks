@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import alexLal from "../public/images/organizers/alex-lal.png";
 import cobyReyes from "../public/images/organizers/coby-reyes.png";
 import nergizRahimzade from "../public/images/organizers/nergiz-rahimzade.png";
 
@@ -31,8 +32,18 @@ const sampleLinks: Organizer["links"] = [
 
 /** The numbered organizers are samples. Replace them with the real team. */
 export const organizers: Organizer[] = [
-  { name: "Organizer 1", role: "Director", photo: null, links: sampleLinks },
-  { name: "Organizer 2", role: "Logistics", photo: null, links: sampleLinks },
+  {
+    name: "Alex Lal",
+    role: "Logistics Director",
+    sprite: alexLal,
+    photo: null,
+    links: [
+      { site: "LinkedIn", url: "https://www.linkedin.com/in/alex-lal-644723346" },
+      { site: "GitHub", url: "https://github.com/BreezyAGD" },
+      { site: "Discord", url: "https://discord.com/users/365998565824266241" },
+    ],
+  },
+  { name: "Organizer 2", role: "Director", photo: null, links: sampleLinks },
   {
     name: "Nergiz Rahimzade",
     role: "Sponsorship & Outreach Director",
