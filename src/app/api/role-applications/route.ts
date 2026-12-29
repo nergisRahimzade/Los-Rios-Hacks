@@ -1,4 +1,5 @@
 import { apiError, apiJson } from "@/lib/api/errors";
+import { checkLimit, ipKey } from "@/lib/rate-limit";
 import { saveRoleApplication } from "@/lib/roles/server";
 import {
   findRoleErrors,
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
   }
 
   try {
+    const limited = await checkLimit("roleApplication", ipKey(request));
+    if (limited) return limited;
     if ((await saveRoleApplication(application)) === "too-many") {
       return apiError(429, "rate-limited", "This email has applied for this role 3 times today.");
     }

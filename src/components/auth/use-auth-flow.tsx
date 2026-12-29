@@ -29,6 +29,7 @@ const problems: Record<AuthErrorCode, StepError> = {
     message: "That code isn’t right. Check the newest email and try again.",
   },
   "expired-code": { field: "code", message: "That code has expired. Send a new one below." },
+  "too-many": { message: "Too many tries in a short while. Wait a few minutes and try again." },
   unknown: { message: "Something went wrong. Please try again." },
 };
 

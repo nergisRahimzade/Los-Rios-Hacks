@@ -60,7 +60,10 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
       // The hidden field only matters to the API, which pretends to save what a bot sends.
       const result = trap ? "sent" : await roleApplications.send(application);
       if (result === "too-many") {
-        setProblem("You’ve already applied 3 times today. We have your answers, so we’ll be in touch.");
+        // The same email 3 times today, or 10 sends from one network in an hour (BE-13).
+        setProblem(
+          "You’ve sent this form many times in a short while, so this one wasn’t saved. If you sent it before, we have your answers. Otherwise, try again in an hour.",
+        );
       } else {
         onSent();
       }

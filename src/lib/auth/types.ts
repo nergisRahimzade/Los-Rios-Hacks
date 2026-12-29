@@ -3,6 +3,7 @@ export type AuthErrorCode =
   | "wrong-credentials"
   | "wrong-code"
   | "expired-code"
+  | "too-many"
   | "unknown";
 
 /** `previewCode` is only set by the mock, which can't send email. */

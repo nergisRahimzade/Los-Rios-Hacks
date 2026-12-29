@@ -21,6 +21,10 @@ function failure(error: AuthError): AuthResult {
     // Supabase gives this one code for a wrong code and for an expired one.
     case "otp_expired":
       return fail("wrong-code");
+    // Supabase Auth's own limits (BE-13, docs/request-limits.md).
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return fail("too-many");
     default:
       return fail("unknown");
   }

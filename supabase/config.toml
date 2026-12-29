@@ -19,6 +19,19 @@ otp_expiry = 600
 # At most one code a minute per address.
 max_frequency = "60s"
 
+# Sign-up and sign-in limits (BE-13). Hosted projects: Authentication > Rate Limits, with the
+# same numbers (docs/request-limits.md).
+[auth.rate_limit]
+# Emails Auth sends an hour, all addresses together: codes for sign-up and password resets.
+# Leaves most of Resend's 100 a day for confirmations and decisions.
+email_sent = 30
+# Sign-ups and sign-ins per 5 minutes, per IP address.
+sign_in_sign_ups = 30
+# Code checks per 5 minutes, per IP address.
+token_verifications = 30
+# Session refreshes per 5 minutes, per IP address.
+token_refresh = 150
+
 [auth.email.template.confirmation]
 subject = "Your Los Rios Hacks code"
 content_path = "./supabase/templates/confirmation.html"
