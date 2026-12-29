@@ -47,7 +47,7 @@ export const organizers: Organizer[] = [
   { name: "Organizer 2", role: "Director", photo: null, links: sampleLinks },
   {
     name: "Nergiz Rahimzade",
-    role: "Sponsorship & Outreach Director",
+    role: "Tech, Sponsorship & Outreach Director",
     sprite: nergizRahimzade,
     photo: null,
     links: [
