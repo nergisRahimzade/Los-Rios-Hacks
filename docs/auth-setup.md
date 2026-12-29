@@ -59,7 +59,7 @@ Supabase's own email service only sends to team members, so codes go through Res
 | Sender email | The address on the verified domain, like `hello@<our domain>` |
 | Sender name | Los Rios Hacks |
 
-**Resend's free plan sends 100 emails a day in total**, and these codes count toward it alongside confirmation and decision emails (BE-8, BE-11). Under **Authentication > Rate Limits**, keep "emails sent per hour" low enough to leave room for those.
+**Resend's free plan sends 100 emails a day in total**, and these codes count toward it alongside confirmation and decision emails (BE-8, BE-11). Under **Authentication > Rate Limits**, set the numbers in [request-limits.md](request-limits.md) (30 emails an hour), to leave room for those.
 
 ## 4. Google
 

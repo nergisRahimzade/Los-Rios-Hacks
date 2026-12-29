@@ -33,10 +33,10 @@ const winding = (width: number, height: number, top: number, swell: number, bank
 
 /** From the mountains to the ledge. In tall windows, only its far end is in the first picture. */
 export const valleyRiver: StripLayouts = {
-  wide: winding(1920, 470, 540, 2, [
-    [1396, 560, 1404, 560], [1424, 582, 1446, 576], [1496, 606, 1540, 598], [1510, 634, 1586, 640],
-    [1410, 664, 1490, 690], [1250, 694, 1318, 742], [1100, 728, 1160, 802], [930, 764, 970, 868],
-    [720, 792, 740, 930], [480, 806, 484, 970], [220, 808, 216, 990], [-90, 796, -90, 996],
+  wide: winding(1920, 490, 540, 2, [
+    [881, 560, 889, 560], [896, 580, 914, 574], [916, 606, 950, 597], [904, 640, 966, 645], [830, 690, 896, 724],
+    [730, 734, 790, 794], [610, 774, 650, 862], [440, 808, 456, 926], [260, 826, 264, 974], [90, 834, 90, 1000],
+    [-90, 826, -90, 1008],
   ]),
   narrow: winding(780, 90, 396, 1, [
     [497, 403, 503, 403], [520, 418, 540, 414], [590, 432, 620, 424], [680, 452, 700, 436], [860, 476, 860, 446],
@@ -124,7 +124,7 @@ function wideWater(windows: "wide" | "tall", { height, deepFrom, higher, river }
   };
 }
 
-/** Below the flower fields around the sponsor form and the application */
+/** Below the flower fields of the Sponsor us page and the application */
 export const shoreWater: StripLayouts = {
   wide: wideWater("wide", { height: 510, deepFrom: 110, higher: 1660 }),
   narrow: wideWater("tall", { height: 620, deepFrom: 94, higher: 2196 }),

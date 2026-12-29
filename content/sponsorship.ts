@@ -12,7 +12,7 @@ export type Benefit = {
   tiers: Record<TierName, boolean | string>;
 };
 
-/** From the sponsorship package (public/docs/sponsorship-packet.pdf). Change both together. */
+/** From the sponsorship package (public/docs/sponsorship-packet.pdf). Change both together, and the pictures of its pages. */
 export const sponsorReasons = [
   {
     title: "Get product feedback",
@@ -63,3 +63,5 @@ export const startupPackages = [
 export const startupBundle = "Both for $1,250";
 
 export const packetPath = "/docs/sponsorship-packet.pdf";
+/** Pictures of the packet's four pages. They stay about 560 pixels wide. */
+export const packetPages = [1, 2, 3, 4].map((page) => `/images/packet/page-${page}.webp`);

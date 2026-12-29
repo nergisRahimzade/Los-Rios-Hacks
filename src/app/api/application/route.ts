@@ -3,6 +3,7 @@ import { apiError, apiJson } from "@/lib/api/errors";
 import { loadApplication } from "@/lib/application/server";
 import type { SaveResult } from "@/lib/application/types";
 import { requireUser } from "@/lib/auth/server";
+import { checkLimit } from "@/lib/rate-limit";
 import { readDraftChanges } from "@/lib/validation/draft";
 
 /** GET /api/application: the signed-in hacker's own application (docs/api-contract.md). */
@@ -22,8 +23,10 @@ export async function GET() {
  * function `save_draft` finds the draft from the session, so no one can name someone else's.
  */
 export async function PATCH(request: Request) {
-  const { supabase, response } = await requireUser();
+  const { user, supabase, response } = await requireUser();
   if (response) return response;
+  const limited = await checkLimit("save", user.id);
+  if (limited) return limited;
 
   const body: unknown = await request.json().catch(() => null);
   const changes = readDraftChanges(

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { contact } from "../../../content/contact";
 import { event } from "../../../content/event";
 import {
-  packetPath,
   sponsorReasons,
   startupBundle,
   startupPackages,
   tierNote,
 } from "../../../content/sponsorship";
 import { CutBoard, CutTitle, CutWords, Star } from "@/components/river-page/board";
-import { Crossing, FlowerField, Grove, Valley } from "@/components/river-page/scenery";
+import { FlowerField, Grove, Valley } from "@/components/river-page/scenery";
+import { PacketPreview } from "@/components/sponsor/packet-preview";
 import { SponsorApplication } from "@/components/sponsor/sponsor-application";
 import { TierTable } from "@/components/sponsor/tier-table";
 import { buttonClass } from "@/components/ui/button-style";
@@ -20,14 +20,6 @@ export const metadata: Metadata = {
 };
 
 const contactLink = `mailto:${contact.email}?subject=${encodeURIComponent(`Sponsoring ${event.name}`)}`;
-
-function PacketLink() {
-  return (
-    <a href={packetPath} download className={buttonClass("secondary")}>
-      Download the packet (PDF)
-    </a>
-  );
-}
 
 /** The boards are each cut a little differently. */
 const reasonCuts = [
@@ -48,26 +40,39 @@ export default function SponsorPage() {
     <div className="river-look">
       <section aria-labelledby="sponsor-heading" className="valley">
         <Valley />
-        <CutBoard tab="70%" step={56} className="valley-sign">
-          <h1 id="sponsor-heading">
-            <span className="sr-only">Sponsor {event.name}</span>
-            <span aria-hidden="true">
-              <CutWords text="Sponsor" />
-              <CutWords text={nameWords.slice(0, 2).join(" ")} cuts={2} />
-              <CutWords text={nameWords.slice(2).join(" ")} />
-            </span>
-          </h1>
-          <p>Help students spend {event.dateLabel}, building something new.</p>
-          <Star />
-          <Star />
-          <Star />
-        </CutBoard>
-        <div className="button-row">
-          <a href={contactLink} className={buttonClass()}>
+        <PacketPreview
+          sign={
+            <CutBoard tab="70%" step={56} className="valley-sign">
+              <h1 id="sponsor-heading">
+                <span className="sr-only">Sponsor {event.name}</span>
+                <span aria-hidden="true">
+                  <CutWords text="Sponsor" />
+                  <CutWords text={nameWords.slice(0, 2).join(" ")} cuts={2} />
+                  <CutWords text={nameWords.slice(2).join(" ")} />
+                </span>
+              </h1>
+              <p>Help students spend {event.dateLabel}, building something new.</p>
+              <Star />
+              <Star />
+              <Star />
+            </CutBoard>
+          }
+          form={
+            <section id="apply" aria-labelledby="apply-heading" className="valley-form">
+              <CutBoard tone="paper" className="form-board">
+                <h2 id="apply-heading">
+                  <CutTitle text="Apply to be a sponsor" />
+                </h2>
+                <p>Tell us a little about you, and we’ll email you to talk about the details.</p>
+                <SponsorApplication />
+              </CutBoard>
+            </section>
+          }
+        >
+          <a href={contactLink} className={buttonClass("secondary")}>
             Contact us
           </a>
-          <PacketLink />
-        </div>
+        </PacketPreview>
       </section>
 
       <div className="grove">
@@ -122,39 +127,9 @@ export default function SponsorPage() {
         </section>
       </div>
 
-      <section aria-labelledby="contact-heading" className="crossing">
-        <Crossing />
-        <CutBoard tab="38%" className="talk">
-          <h2 id="contact-heading">
-            <CutTitle text="Let’s talk" />
-          </h2>
-          <p>
-            Have a question, or something else in mind? Email us at <a href={contactLink}>{contact.email}</a>.
-          </p>
-          <div className="button-row">
-            <a href="#apply" className={buttonClass()}>
-              Apply to be a sponsor
-            </a>
-            <a href={contactLink} className={buttonClass("secondary")}>
-              Contact us
-            </a>
-            <PacketLink />
-          </div>
-          <Star />
-          <Star />
-        </CutBoard>
-      </section>
-
-      <section id="apply" aria-labelledby="apply-heading" className="flowers">
+      <div className="meadow-end">
         <FlowerField />
-        <CutBoard tone="paper" className="form-board">
-          <h2 id="apply-heading">
-            <CutTitle text="Apply to be a sponsor" />
-          </h2>
-          <p>Tell us a little about you, and we’ll email you to talk about the details.</p>
-          <SponsorApplication />
-        </CutBoard>
-      </section>
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type { SubmitError } from "./use-draft";
 const messages: Record<SubmitError, string> = {
   incomplete: "Some answers still need fixing. Refresh this page to see which ones.",
   closed: "Applications are closed, so this wasn’t submitted.",
+  "too-many": "You’ve tried to submit many times in a short while. Wait an hour and try again.",
   failed: "Your application wasn’t submitted. Check your connection and try again.",
 };
 

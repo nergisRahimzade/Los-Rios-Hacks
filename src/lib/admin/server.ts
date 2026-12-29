@@ -76,3 +76,16 @@ export async function listApplications(query: ListQuery): Promise<ApplicationLis
 
 /** The version names every unreleased decision, which is long. BE-11 compares this short form. */
 export const shorten = (version: string) => createHash("sha256").update(version).digest("hex");
+
+/**
+ * Releases every unreleased decision at once (BE-11), if they still match `version`. Returns how
+ * many were released, or null when a decision changed since the admin's list was loaded.
+ */
+export async function releaseDecisions(actorId: string, version: string): Promise<number | null> {
+  const { data, error } = await createAdminClient().rpc("release_decisions", {
+    actor: actorId,
+    seen_version: version,
+  });
+  if (error) throw new Error(`Could not release the decisions: ${error.message}`);
+  return data as number | null;
+}

@@ -36,7 +36,7 @@ Screens choose what to show from `code`. `message` is for logs, not for hackers.
 | 413 | `file-too-large` | The resume is over 5 MB |
 | 415 | `not-a-pdf` | The resume isn't a PDF |
 | 422 | `incomplete` | Answers are missing or break a rule. `fields` maps question id to the message |
-| 429 | `rate-limited` | Too many requests (BE-13) |
+| 429 | `rate-limited` | Too many requests, with a `Retry-After` header in seconds. Limits are in [request-limits.md](request-limits.md) (BE-13) |
 | 500 | `server-error` | Something broke on our side |
 
 Any endpoint can answer 401, 429 or 500, so they are not repeated below.
@@ -209,7 +209,7 @@ No account is needed. The mentor and judge forms open from Get involved on the h
 - `company` is required from sponsors and ignored for the others. `linkedin` is required from mentors and judges (a linkedin.com address, saved as a full `https://` link) and ignored for sponsors
 - Limits: name 200, email 254, company 200, LinkedIn 300, message 1000 characters
 - 400 `invalid-request` for an unknown role, 422 `incomplete` with `fields` for missing or too-long answers
-- 429 `rate-limited` after 3 applications from one email for one role in a day
+- 429 `rate-limited` after 3 applications from one email for one role in a day, or 10 from one IP address in an hour
 - A request that fills the hidden `website` field gets 201 and nothing is saved
 
 ---
@@ -225,7 +225,8 @@ Every endpoint under `/api/admin/` checks the admin role on the server first and
 | `PUT /api/admin/applications/{id}/scores` | `{ "scores": Record<criterionId, 1–5> }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/applications/{id}/notes` | `{ "text": string }` | `ApplicationDetail` | BE-10 |
 | `POST /api/admin/decisions` | `{ "ids": string[]; "decision": Decision \| null }` | `{ "changed": ApplicationDetail[] }`. All or none | BE-10 |
-| `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": ReleaseResult }` | BE-11 |
+| `POST /api/admin/release` | `{ "version": string }` (the `unreleasedVersion` the admin confirmed) | `{ "result": "released", "released": number }`, or 409 `changed` | BE-11 |
+| `GET /api/cron/emails` | `Authorization: Bearer $CRON_SECRET` (Vercel Cron only) | `{ "sent": number, "failed": number }` | BE-11 |
 | `GET /api/admin/export` | The list query, without `page` | `text/csv` file | BE-12 |
 
 ### `GET /api/admin/applications`
@@ -266,5 +267,16 @@ Every score, note and decision records who made it and when (BE-10), in `change_
 - An id that doesn't exist, or belongs to a draft, answers 404 `not-found`. For decisions, one such id means none are changed
 - **Scores** need a whole 1 to 5 for every criterion in `content/scoring.ts`. Scoring again replaces your own. The first score moves the application from Submitted to In review
 - **Notes** are 1 to 1000 characters
+**BE-11 details:**
+- **Release** shows every unreleased decision to its hacker in one transaction, so they all appear at the same moment. If any decision changed after the admin's list was loaded, the version no longer matches, nothing is released and the answer is 409 `changed`. Releasing again with nothing waiting releases 0 and sends nothing
+- Each released decision queues one email in `email_log`. The first batch goes out right after the release; Vercel Cron sends the next one daily at 17:00 UTC (9 or 10 a.m. in Sacramento)
+- A batch sends at most `EMAIL_DAILY_LIMIT` (100) minus `EMAIL_RESERVE` (50, kept for sign-in codes and confirmations) minus what was sent so far that UTC day, which is how Resend counts its limit. Confirmations waiting after a failure go first
+- An email Resend refuses 3 times (a bad address, for example) is given up (`gave_up_at`) and no longer retried
+- A decision changed after release is released again with the next release, and its new email is sent once. An email of a kind the person already got is never sent again
+- Hackers read only their own released decision, through `my_released_decision()`
+
 - **Decisions** take 1 to 100 ids. `decision` must be sent: null takes a decision back, except one that's already released. `changed` leaves out applications that already had that decision
 - `resumeUrl` works for 10 minutes. `reviewer`, `author` and `by` are the admin's email, or "You"
+
+**BE-12 details:**
+- **Export** answers `text/csv` as a download, with every application that matches the list's search and filters, in its order, all pages at once. Add `totals=1` for counts by status, school, shirt size and dietary need instead. Columns and totals are in [export-columns.md](export-columns.md)

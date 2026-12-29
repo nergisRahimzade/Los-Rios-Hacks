@@ -158,6 +158,20 @@ npm run typecheck  # check the TypeScript types
 npm test         # run the tests
 ```
 
+### Tests (BE-14)
+
+`npm test` runs every file in `tests/*/`, with Node's own test runner. It needs no Supabase project, no Docker and no `.env.local`.
+
+`tests/permissions/` is the one that matters most. It runs every migration in a real Postgres in memory ([PGlite](https://pglite.dev)), with Supabase's roles and default grants, then tries as a signed-in hacker and as a visitor:
+
+- A hacker reads only their own application, by any id, and can't change it except through `save_draft`
+- No hacker or visitor can read or change resumes, decisions, scores, notes, emails, the admin list or any other table. A new table is checked automatically
+- Unreleased decisions never reach the hacker
+- Hackers can run only `is_admin`, `save_draft` and `my_released_decision`, and visitors no function at all. A new function is refused unless it's added to the list in the test
+- Every admin route calls `requireAdmin`, and every application and resume route calls `requireUser`
+
+Run them on their own with `npx tsx --conditions=react-server --test tests/permissions/*.test.ts`. **If one fails, don't merge**: a migration has opened something to browsers.
+
 ### Environment variables
 
 Copy `.env.example` to `.env.local` and fill it in with the **test** Supabase project's and Resend's values (Supabase: Project Settings > API Keys). `.env.local` is never committed.

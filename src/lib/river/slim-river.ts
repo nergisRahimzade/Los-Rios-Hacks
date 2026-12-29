@@ -18,68 +18,18 @@ function above(width: number, drop: number, rough: number) {
   return points;
 }
 
-/** A shape whose far side from the sun lies in shade */
-function drawLit(c: Canvas, points: Point[], lit: string, shade: string, depth: number) {
-  fill(c, points, lit);
-  inside(c, points, () => {
-    c.translate(-depth * 0.54, depth * 0.84);
-    fill(c, points, shade);
-  });
-}
-
-function drawPeak(c: Canvas, [x, top]: Point, left: number, right: number, base: number) {
-  const height = base - top;
-  const outline: Point[] = [
-    [left, base],
-    [left + (x - left) * 0.5, base - height * 0.55],
-    [x, top],
-    [x + (right - x) * 0.45, top + height * 0.45],
-    [right, base],
-  ];
-  drawLit(c, outline, "#dcbab7", "#a590ad", height * 0.22);
-  inside(c, outline, () => {
-    fill(
-      c,
-      [
-        [x - 30, top - 4],
-        [x - 30, top + height * 0.42],
-        [x - 10, top + height * 0.34],
-        [x - 5, top + height * 0.5],
-        [x + 2, top + height * 0.34],
-        [x + 20, top + height * 0.4],
-        [x + 20, top - 4],
-      ],
-      "#fdf3ea",
-    );
-    fill(
-      c,
-      [
-        [x, top - 3],
-        [x + 4, top + height * 0.4],
-        [x + 1, top + height * 0.6],
-        [x + 6, base + 3],
-        [right + 20, base + 3],
-        [right + 20, top],
-      ],
-      "#8f82b6",
-    );
-  });
-}
-
-function drawMountains(c: Canvas) {
+/** The sky and the sand behind the sign, which covers the river's beginning. */
+function drawSunrise(c: Canvas) {
   fill(c, [[0, -9], [232, -9], [150, 62], [90, 64], [0, 130]], "#dcafbd");
   const sunrise = Array.from({ length: 31 }, (_, i): Point => {
     const angle = Math.PI * (1 + i / 30);
     return [84 + Math.cos(angle) * 92, 62 + Math.sin(angle) * 66];
   });
   fill(c, sunrise, "#f6d2b0");
-  drawLit(c, [[56, 64], [72, 34], [84, 42], [96, 32], [112, 64]], "#e0b9b5", "#a98eaa", 7);
-  drawPeak(c, [110, 20], 88, 146, 62);
-  drawPeak(c, [56, 12], 14, 84, 62);
   fill(c, [[-20, 66], [40, 60], [90, 59], [106, 78], [150, 93], [-20, 140]], "#d6c7a2");
 }
 
-/** The slim river that stays at the top of the page, `width` units wide. Its mountains are the way home. */
+/** The slim river that stays at the top of the page, `width` units wide. The sign at its start is the way home. */
 export function layOutSlimRiver(c: Canvas, width: number, links: string[]) {
   const banks = [
     [94, 58, 82, 60],
@@ -129,7 +79,7 @@ export function layOutSlimRiver(c: Canvas, width: number, links: string[]) {
   function drawBackground(c: Canvas) {
     fill(c, above(width, 23, 2.6), bank.shade);
     fill(c, above(width, 19, 2.2), bank.lit);
-    inside(c, above(width, 7, 0), () => drawMountains(c));
+    inside(c, above(width, 7, 0), () => drawSunrise(c));
     drawRiver(c, river, look, 0);
   }
 

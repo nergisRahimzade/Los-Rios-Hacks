@@ -8,6 +8,3 @@ import type { AdminService } from "./types";
  * browser-only mock with made-up people, so the frontend still runs on any machine.
  */
 export const admin: AdminService = isSupabaseConfigured ? apiAdmin : mockAdmin;
-
-/** Only the mock can release decisions until BE-11 adds the endpoint. */
-export const canRelease = !isSupabaseConfigured;

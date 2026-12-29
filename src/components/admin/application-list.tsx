@@ -8,6 +8,7 @@ import { count } from "@/lib/count";
 import { cx } from "@/lib/cx";
 import type { ApplicationList as List, ListQuery } from "@/lib/admin/types";
 import { DecisionTable } from "./decision-table";
+import { ExportLinks } from "./export-links";
 import { ListControls } from "./list-controls";
 import { readQuery, writeQuery } from "@/lib/admin/list-query";
 import { ReleasePanel } from "./release-panel";
@@ -51,6 +52,7 @@ export function ApplicationList() {
         </>
       )}
       <ListControls query={query} onChange={show} />
+      <ExportLinks query={query} />
 
       <div className="mt-6 flex min-h-12 flex-wrap items-center gap-x-4">
         <p ref={results} tabIndex={-1} role="status" className="scroll-mt-32 font-semibold outline-none">

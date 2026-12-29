@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { statusLabel } from "@/components/ui/status-badge";
-import { admin, canRelease } from "@/lib/admin";
+import { admin } from "@/lib/admin";
 import { totalOf } from "@/lib/admin/decision";
 import { decisions, type ApplicationList } from "@/lib/admin/types";
 import { count } from "@/lib/count";
@@ -64,17 +64,15 @@ export function ReleasePanel({ list, loading, onReload }: ReleasePanelProps) {
       <p ref={summary} tabIndex={-1} role="status" className="outline-none">
         {describe()}
       </p>
-      {canRelease && (
-        <Button
-          disabled={total === 0}
-          onClick={() => {
-            setError("");
-            setAskedAbout(unreleasedVersion);
-          }}
-        >
-          Release decisions
-        </Button>
-      )}
+      <Button
+        disabled={total === 0}
+        onClick={() => {
+          setError("");
+          setAskedAbout(unreleasedVersion);
+        }}
+      >
+        Release decisions
+      </Button>
       <Dialog
         open={askedAbout !== undefined}
         onClose={() => setAskedAbout(undefined)}

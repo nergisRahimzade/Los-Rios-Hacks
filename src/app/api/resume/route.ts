@@ -1,6 +1,7 @@
 import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { requireUser } from "@/lib/auth/server";
+import { checkLimit } from "@/lib/rate-limit";
 import {
   createResumeLink,
   findOrCreateApplication,
@@ -29,6 +30,8 @@ const failed = (message: string) => apiError(500, "server-error", message);
 export async function POST() {
   const { user, supabase, response } = await requireUser();
   if (response) return response;
+  const limited = await checkLimit("upload", user.id);
+  if (limited) return limited;
   try {
     const application = await findOrCreateApplication(supabase, user.id);
     if (application.status !== "draft") return locked();

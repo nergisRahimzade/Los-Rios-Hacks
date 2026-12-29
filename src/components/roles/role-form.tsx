@@ -17,7 +17,7 @@ import {
 /** Field order, so the first problem gets focus. */
 const order = ["name", "company", "email", "linkedin", "message"] as const;
 
-/** At the bottom of every form. */
+/** At the bottom of every form. Sponsors read it next to the button, so that their form fits beside the page's title. */
 const FOLLOW_UP =
   "Los Rios Hacks team will follow-up with an email regarding additional details in 1 week upon receiving your application.";
 
@@ -60,7 +60,10 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
       // The hidden field only matters to the API, which pretends to save what a bot sends.
       const result = trap ? "sent" : await roleApplications.send(application);
       if (result === "too-many") {
-        setProblem("You’ve already applied 3 times today. We have your answers, so we’ll be in touch.");
+        // The same email 3 times today, or 10 sends from one network in an hour (BE-13).
+        setProblem(
+          "You’ve sent this form many times in a short while, so this one wasn’t saved. If you sent it before, we have your answers. Otherwise, try again in an hour.",
+        );
       } else {
         onSent();
       }
@@ -118,7 +121,7 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
         label={role.question}
         placeholder={isSponsor ? sponsorText.message.placeholder : undefined}
         name="message"
-        rows={isSponsor ? 4 : 3}
+        rows={3}
         limit={ROLE_LIMITS.message}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
@@ -142,11 +145,12 @@ export function RoleForm({ role, onSent }: { role: Role; onSent: () => void }) {
             </svg>
           )}
         </Button>
+        {isSponsor && <p className="min-w-56 flex-1 text-base leading-snug">{FOLLOW_UP}</p>}
         <p role="alert" className="font-semibold text-ember empty:hidden">
           {problem}
         </p>
       </div>
-      <p className="text-base">{FOLLOW_UP}</p>
+      {!isSponsor && <p className="text-base">{FOLLOW_UP}</p>}
     </form>
   );
 }

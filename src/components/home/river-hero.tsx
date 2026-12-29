@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ApplyLink } from "@/components/auth/apply-link";
 import { MenuPanel } from "@/components/layout/menu-panel";
 import { menuLinks } from "@/components/layout/nav-links";
@@ -11,9 +11,11 @@ import { useMenu } from "@/components/layout/use-menu";
 import { InlineScript } from "@/components/ui/inline-script";
 import { cx } from "@/lib/cx";
 import type { DropletText } from "@/lib/river/droplets";
-import { HeroStage, type Box, type Frame } from "@/lib/river/hero-stage";
+import { HeroStage, TALL, type Box, type Frame } from "@/lib/river/hero-stage";
 import { LinkStates } from "@/lib/river/link-states";
 import { lessMotion } from "@/lib/river/stillness";
+import { tallLayout } from "@/lib/river/tall-layout";
+import { wideLayout } from "@/lib/river/wide-layout";
 import { dateLabel, daysBetween } from "@/lib/sacramento-time";
 import { useToday } from "@/lib/use-today";
 import { event } from "../../../content/event";
@@ -44,7 +46,12 @@ function rememberOpened() {
 /** Shows the full rivers from the first paint to anyone who won't see the opening. */
 const skipDryBeds = `try{if(location.hash||sessionStorage.getItem("${OPENED}"))document.getElementById("river-stage").dataset.river="full"}catch{}`;
 
-const deadline = applicationDates.close ? dateLabel(applicationDates.close) : "Date coming soon";
+const sources = ({ layers }: typeof tallLayout) => Object.values(layers).map(({ src }) => src);
+
+/** Asks for the pictures while the page's scripts are still on their way. The stage picks them up once it starts. */
+const requestPictures = `for(const src of matchMedia("${TALL}").matches?${JSON.stringify(sources(tallLayout))}:${JSON.stringify(sources(wideLayout))})document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"image",href:src}))`;
+
+const deadline = event.applicationsClose ? dateLabel(event.applicationsClose) : "Date coming soon";
 
 /** What the countdown droplet shows, and what a screen reader says. */
 function countdown(today: string | null): { face: DropletText["countdown"]; label: string } {
@@ -81,11 +88,12 @@ export function RiverHero({ children }: { children: ReactNode }) {
   const stage = useRef<HeroStage>(null);
   const [states] = useState(() => new LinkStates());
   const [boxes, setBoxes] = useState<Record<string, Box> | null>(null);
-  const [opened, setOpened] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [failed, setFailed] = useState(false);
   const today = useToday();
   const followLink = useFollowLink();
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLElement>(null);
+  const menuList = useRef<HTMLDetailsElement>(null);
   const menu = useMenu(menuButton);
   const { label } = countdown(today);
 
@@ -110,12 +118,10 @@ export function RiverHero({ children }: { children: ReactNode }) {
       open,
       onLayout: (next) => {
         setBoxes(Object.fromEntries(next.map((box) => [box.name, box])));
-        if (!open) setOpened(true);
+        if (!open) setLanded(true);
       },
-      onOpened: () => {
-        rememberOpened();
-        setOpened(true);
-      },
+      onLanded: () => setLanded(true),
+      onOpened: rememberOpened,
       onFrame: (frame) => root.current && moveOverlay(root.current, frame),
       onError: () => setFailed(true),
     });
@@ -147,6 +153,18 @@ export function RiverHero({ children }: { children: ReactNode }) {
     // The stage starts once today is known.
   }, [today]);
 
+  // The list may have been opened before this page's scripts arrived, when nothing was listening.
+  useEffect(() => {
+    if (menuList.current!.open) menuList.current!.dispatchEvent(new Event("toggle"));
+  }, []);
+
+  /** A link to a section ends the opening, which would hold the page at the top. */
+  const leaveFor = (href: string) => href.startsWith("/#") && stage.current?.finish();
+  const follow = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    leaveFor(href);
+    followLink(event, href);
+  };
+
   const place = (name: string): CSSProperties | undefined => {
     const box = boxes?.[name];
     return (
@@ -160,10 +178,10 @@ export function RiverHero({ children }: { children: ReactNode }) {
     );
   };
   const placed = boxes !== null;
-  const wordClass = cx("river-word", placed ? "absolute -translate-1/2 text-transparent" : !failed && "text-transparent");
+  const wordClass = cx("river-word", placed ? "absolute -translate-1/2 text-transparent" : "river-plain");
   const dropletClass = cx(
     "river-droplet absolute -translate-1/2 rounded-[50%] text-transparent",
-    opened && placed ? "pointer-events-auto" : "pointer-events-none",
+    landed && placed ? "pointer-events-auto" : "pointer-events-none",
   );
 
   return (
@@ -180,20 +198,20 @@ export function RiverHero({ children }: { children: ReactNode }) {
             className="river-stage font-river"
             {...menu.containerProps}
           >
-            <InlineScript html={skipDryBeds} />
+            <InlineScript html={skipDryBeds + requestPictures} />
             <canvas ref={canvas} aria-hidden="true" className="absolute inset-x-0 top-0 h-lvh w-full" />
             <div data-signs className="absolute inset-0 origin-top-left will-change-transform">
               {children}
             </div>
             <nav aria-label="Main" className="river-leaves">
               {/* Once placed, the words sit on the whole picture, so the list can't keep a box of its own. */}
-              <ul className={placed ? "contents" : cx("river-links", failed && "bg-deep-water")}>
+              <ul className={placed ? "contents" : "river-links"}>
                 {menuLinks.map(({ href, label }) => (
                   <li key={href} className="hidden long-river:contents">
                     <Link
                       href={href}
                       data-word={label}
-                      onClick={(event) => followLink(event, href)}
+                      onClick={(event) => follow(event, href)}
                       className={wordClass}
                       style={place(label)}
                     >
@@ -202,31 +220,34 @@ export function RiverHero({ children }: { children: ReactNode }) {
                   </li>
                 ))}
               </ul>
-              <button
-                ref={menuButton}
-                type="button"
-                data-word="Menu"
-                aria-expanded={menu.open}
-                aria-controls="big-menu"
-                onClick={menu.toggle}
-                className={cx(wordClass, !placed && "absolute top-[6%] right-[8%]", "long-river:hidden")}
-                style={place("Menu")}
-              >
-                Menu
-              </button>
-              <MenuPanel
-                id="big-menu"
+              {/* The browser opens this list by itself, so it works before the scripts arrive, and without them. */}
+              <details
+                ref={menuList}
                 open={menu.open}
-                onFollow={menu.follow}
-                className="top-[calc(12cqh+1rem)] max-h-[84cqh] long-river:hidden"
-              />
+                suppressHydrationWarning
+                onToggle={(event) => menu.setOpen(event.currentTarget.open)}
+                className="long-river:hidden"
+              >
+                <summary ref={menuButton} data-word="Menu" className={cx(wordClass, "river-menu")} style={place("Menu")}>
+                  Menu
+                </summary>
+                <MenuPanel
+                  id="big-menu"
+                  open
+                  onFollow={(event, href) => {
+                    leaveFor(href);
+                    menu.follow(event, href);
+                  }}
+                  className="top-[calc(12cqh+1rem)] max-h-[84cqh]"
+                />
+              </details>
             </nav>
             <ul aria-label="Dates and application" className="river-leaves">
               <li className="contents">
                 <Link
                   href="/#schedule"
                   data-word="countdown"
-                  onClick={(event) => followLink(event, "/#schedule")}
+                  onClick={(event) => follow(event, "/#schedule")}
                   className={dropletClass}
                   style={place("countdown")}
                 >
@@ -239,8 +260,12 @@ export function RiverHero({ children }: { children: ReactNode }) {
                 </ApplyLink>
               </li>
               <li className="contents">
-                <ApplyLink data-word="apply" className={dropletClass} style={place("apply")}>
-                  <span className="sr-only">Apply</span>
+                <ApplyLink
+                  data-word="apply"
+                  className={placed ? dropletClass : "river-droplet river-plain river-apply"}
+                  style={place("apply")}
+                >
+                  <span className={placed ? "sr-only" : "river-apply-word"}>Apply</span>
                 </ApplyLink>
               </li>
             </ul>
