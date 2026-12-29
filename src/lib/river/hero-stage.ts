@@ -12,7 +12,7 @@ import { tallLayout } from "./tall-layout";
 import { wideLayout } from "./wide-layout";
 
 /** These match the `tall` and `long-river` variants in globals.css. */
-const TALL = "(max-aspect-ratio: 1/1)";
+export const TALL = "(max-aspect-ratio: 1/1)";
 const LONG_RIVER = "(min-width: 64rem) and (min-aspect-ratio: 1001/1000)";
 /** Smallest size of the word Menu, in CSS pixels */
 const MENU_SIZE = 24;
@@ -25,6 +25,8 @@ const MAX_PIXELS = 4_500_000;
 const PATIENCE = 7000;
 /** A scroll from before the page began to wait can still arrive for this long, in milliseconds. */
 const LATE = 500;
+/** The opening keeps to the clock on slow phones, but never skips more than this between two frames, in milliseconds. */
+const LONGEST_SKIP = 250;
 
 const dropletNames: DropletName[] = ["countdown", "applyBy", "apply"];
 
@@ -51,6 +53,8 @@ type Options = {
   /** Whether the beds start dry and fill up */
   open: boolean;
   onLayout: (boxes: Box[]) => void;
+  /** The droplets hang in their places, so they can be tapped. */
+  onLanded: () => void;
   onOpened: () => void;
   onFrame: (frame: Frame) => void;
   /** The pictures or the font didn't arrive. */
@@ -94,6 +98,9 @@ export class HeroStage {
   private ride: Ride | null = null;
   private time = 0;
   private opening: number | null;
+  /** When the opening last moved on */
+  private openingAt: number | null = null;
+  private landed = false;
   /** The page waits until the rivers are full. */
   private readonly hold = new PageHold();
   private heldAt = -Infinity;
@@ -187,8 +194,15 @@ export class HeroStage {
   private fill() {
     if (this.opening === null) return;
     this.opening = null;
+    this.land();
     this.options.onOpened();
     this.wake();
+  }
+
+  private land() {
+    if (this.landed) return;
+    this.landed = true;
+    this.options.onLanded();
   }
 
   private async layOut() {
@@ -258,7 +272,10 @@ export class HeroStage {
     const { states } = this.options;
     if (!this.still) this.time += ms / 1000;
     if (this.opening !== null) {
-      this.opening += ms / 1000;
+      const now = performance.now();
+      this.opening += Math.min(LONGEST_SKIP, now - (this.openingAt ?? now - ms)) / 1000;
+      this.openingAt = now;
+      if (this.scene && this.opening >= this.scene.landed) this.land();
       if (this.opening >= openingTimes.end) {
         this.fill();
         // A flick from before the rivers were full doesn't send the hawk off.
