@@ -1,6 +1,27 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { apiError } from "@/lib/api/errors";
 import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
+
+const WRITES = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * A request from another website that would change data through our API, with the visitor's
+ * session cookies (cross-site request forgery). The cookies are SameSite=Lax, which already stops
+ * most of these; this also stops any that slip past, such as a form posting JSON as plain text.
+ * Browsers send `Origin` and `Sec-Fetch-Site` on every such request, and pages can't change them.
+ */
+function isCrossSiteWrite(request: NextRequest) {
+  if (!WRITES.has(request.method) || !request.nextUrl.pathname.startsWith("/api/")) return false;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return true;
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Runs before every page and API request to keep the Supabase session fresh. A session token lasts
@@ -10,6 +31,9 @@ import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib
  * This is not the permission check. Every Route Handler checks who is asking on its own.
  */
 export async function proxy(request: NextRequest) {
+  if (isCrossSiteWrite(request)) {
+    return apiError(403, "forbidden", "Requests that change data must come from this site.");
+  }
   if (!isSupabaseConfigured) return NextResponse.next({ request });
 
   // Supabase sends sign-ins to the Site URL (the home page) when the return address isn't on its
