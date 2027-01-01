@@ -46,7 +46,7 @@ What the code already does:
 What to check before launch:
 
 - [ ] Domain shows **Verified** in Resend, and the DMARC record is in place
-- [ ] Replace `hello@example.com` in `content/contact.ts` with the team's inbox
+- [x] `content/contact.ts` uses the team inbox, `team@losrioshacks.com`
 - [ ] Submit a test application and confirm the email arrives in the **inbox** (not Promotions or Spam) on Gmail, Outlook and iCloud
 - [ ] In Gmail, open the email, choose **Show original**, and check that SPF, DKIM and DMARC all say **PASS**
 
