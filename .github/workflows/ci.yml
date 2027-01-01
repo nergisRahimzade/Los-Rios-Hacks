@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # Unit tests and the database permission tests (an in-memory Postgres, no network).
+      - run: npm test
       - run: npm run build
       - name: Secret keys never reach the browser
         run: |
