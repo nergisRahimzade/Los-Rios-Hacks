@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { sendEmailBatch } from "@/lib/email/batch";
 
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
   try {
     return apiJson(await sendEmailBatch());
   } catch (error) {
-    console.error("[email batch]", error);
+    await reportError("email batch", error);
     return apiError(500, "server-error", "The email batch failed.");
   }
 }

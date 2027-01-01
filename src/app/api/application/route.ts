@@ -37,6 +37,9 @@ export async function PATCH(request: Request) {
   }
 
   const { data, error } = await supabase.rpc("save_draft", { changes });
-  if (error) return apiError(500, "server-error", "Could not save the draft.");
+  if (error) {
+    await reportError("application save", error);
+    return apiError(500, "server-error", "Could not save the draft.");
+  }
   return apiJson({ result: data as SaveResult });
 }

@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { releaseDecisions } from "@/lib/admin/server";
 import { requireAdmin } from "@/lib/auth/server";
@@ -28,11 +29,11 @@ export async function POST(request: Request) {
       return apiError(409, "changed", "Some decisions changed since the list was loaded.");
     }
     if (released > 0) {
-      after(() => sendEmailBatch().catch((error) => console.error("[decision emails]", error)));
+      after(() => sendEmailBatch().catch((error) => reportError("decision emails", error)));
     }
     return apiJson({ result: "released", released });
   } catch (error) {
-    console.error("[release decisions]", error);
+    await reportError("release decisions", error);
     return apiError(500, "server-error", "Nothing was released.");
   }
 }
