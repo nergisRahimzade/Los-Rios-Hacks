@@ -12,7 +12,7 @@ export const event = {
    * coming soon.
    */
   applicationsOpen: null as string | null,
-  applicationsClose: null as string | null,
+  applicationsClose: "2027-03-31" as string | null,
   /** Draft copy, waiting for organizer approval. */
   about: [
     "Los Rios Hacks is a weekend hackathon where students come together to design and build a project from scratch.",
