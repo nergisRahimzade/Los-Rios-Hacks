@@ -4,10 +4,11 @@ export type Stat = {
   label: string;
 };
 
-/** The numbers on the hawk's wing. Placeholders until the organizers have the real ones. */
-export const stats: [Stat, Stat, Stat, Stat] = [
-  { value: "00+", label: "hackers" },
+/**
+ * The numbers on the hawk's wing. The hero places up to four, one for each spot on the wing
+ * (src/lib/flyover/flyover.ts), so hackers and projects can come back once there are real counts.
+ */
+export const stats: Stat[] = [
   { value: "$5K+", label: "in prizes" },
-  { value: "00+", label: "projects" },
   { value: "24", label: "hours" },
 ];
