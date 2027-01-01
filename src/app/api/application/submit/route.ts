@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { reportError } from "@/lib/alerts";
 import { apiError, apiJson } from "@/lib/api/errors";
 import { currentPeriod } from "@/lib/application/period";
 import type { StoredStatus } from "@/lib/application/server";
@@ -42,7 +43,10 @@ export async function POST() {
       .select("id, answers, status, submitted_at, updated_at")
       .eq("user_id", user.id)
       .maybeSingle<Row>();
-    if (error) return apiError(500, "server-error", "Could not load the application.");
+    if (error) {
+      await reportError("application submit", error);
+      return apiError(500, "server-error", "Could not load the application.");
+    }
 
     // Submitting twice is fine: answer with the first time.
     if (row?.submitted_at) return submitted(row.submitted_at);
@@ -65,7 +69,10 @@ export async function POST() {
         seen_updated_at: row.updated_at,
       },
     );
-    if (submitError) return apiError(500, "server-error", "Could not submit the application.");
+    if (submitError) {
+      await reportError("application submit", submitError);
+      return apiError(500, "server-error", "Could not submit the application.");
+    }
     if (typeof submittedAt === "string") {
       // After the answer is sent, so a slow email never holds up the hacker. To the account's own
       // (checked) email. If it fails, email_log keeps it waiting for a later batch.

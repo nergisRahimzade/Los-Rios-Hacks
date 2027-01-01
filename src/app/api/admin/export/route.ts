@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { reportError } from "@/lib/alerts";
 import { apiError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth/server";
 import { applicationsCsv, totals } from "@/lib/admin/export";
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("[export]", error);
+    await reportError("admin export", error);
     return apiError(500, "server-error", "Could not make the export.");
   }
 }
