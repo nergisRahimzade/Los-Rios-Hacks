@@ -8,6 +8,7 @@ import type { SubmitError } from "./use-draft";
 const messages: Record<SubmitError, string> = {
   incomplete: "Some answers still need fixing. Refresh this page to see which ones.",
   closed: "Applications are closed, so this wasn’t submitted.",
+  "too-many": "You’ve tried to submit many times in a short while. Wait an hour and try again.",
   failed: "Your application wasn’t submitted. Check your connection and try again.",
 };
 
@@ -36,7 +37,7 @@ export function ReviewStep({ answers, busy, onEdit, onSubmit }: ReviewStepProps)
     <>
       <p className="mt-2">Check everything before you submit.</p>
       <AnswerSummary answers={answers} onEdit={onEdit} disabled={sending} />
-      <div className="mt-8 border-t-2 border-night/20 pt-6">
+      <div className="ui-rule mt-8 border-t-2 border-night/20 pt-6">
         <p>You can’t change your answers after you submit.</p>
         <div role="alert">
           {error && <p className="mt-2 font-semibold text-ember">{messages[error]}</p>}

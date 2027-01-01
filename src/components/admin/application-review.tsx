@@ -12,7 +12,7 @@ import { scoreLabel } from "@/lib/admin/score";
 import type { Decision, DetailPage, ListQuery } from "@/lib/admin/types";
 import { dateTimeLabel } from "@/lib/sacramento-time";
 import { PreviewNotice } from "./admin-panel";
-import { readQuery, withQuery, writeQuery } from "./list-query";
+import { readQuery, withQuery, writeQuery } from "@/lib/admin/list-query";
 import { DecisionPanel } from "./decision-panel";
 import { Notes } from "./notes";
 import { Reviews } from "./reviews";

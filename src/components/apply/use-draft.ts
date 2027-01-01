@@ -8,7 +8,7 @@ import { useOnShow } from "@/lib/use-on-show";
 const SAVE_DELAY = 500;
 
 export type SaveState = "idle" | "saving" | "saved" | "failed";
-export type SubmitError = "incomplete" | "closed" | "failed";
+export type SubmitError = "incomplete" | "closed" | "too-many" | "failed";
 
 /** Loads the account's application, saves each change shortly after it's made, and submits it. */
 export function useDraft(email: string) {

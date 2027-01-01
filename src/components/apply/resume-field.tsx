@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/field";
+import { ApiError } from "@/lib/api/client";
 import { applications } from "@/lib/application";
 import { findResumeError, RESUME_HINT } from "@/lib/validation/resume";
 
@@ -47,8 +48,12 @@ export function ResumeField(props: ResumeFieldProps) {
       const problem = await findResumeError(file);
       if (!problem) await applications.uploadResume(email, file);
       finish(() => (problem ? setError(problem) : onChange(file.name)));
-    } catch {
-      finish(() => setError("Your resume didn’t upload. Check your connection and try again."));
+    } catch (error) {
+      const message =
+        error instanceof ApiError && error.code === "rate-limited"
+          ? "You’ve uploaded many files in a short while. Wait an hour and try again."
+          : "Your resume didn’t upload. Check your connection and try again.";
+      finish(() => setError(message));
     }
     // Lets the same file be chosen again.
     input.value = "";
@@ -70,7 +75,7 @@ export function ResumeField(props: ResumeFieldProps) {
       {fileName ? (
         <div>
           <p className="font-semibold">{label}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 rounded-xl border-2 border-night/60 bg-white px-4">
+          <div className="ui-field mt-1.5 flex flex-wrap items-center gap-x-4 rounded-xl border-2 border-night/60 bg-white px-4">
             <p role="status" className="py-2 wrap-anywhere">
               {fileName}
             </p>

@@ -4,7 +4,7 @@ import { Select, TextInput } from "@/components/ui/field";
 import { statusLabel } from "@/components/ui/status-badge";
 import { adminStatuses, sortOptions, type ListQuery } from "@/lib/admin/types";
 import { schoolOptions } from "@/lib/validation/application-questions";
-import { readQuery } from "./list-query";
+import { readQuery } from "@/lib/admin/list-query";
 
 type ListControlsProps = {
   query: ListQuery;

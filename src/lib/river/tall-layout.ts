@@ -1,0 +1,181 @@
+import type { SceneLayout } from "./scene";
+import { smooth } from "./shapes";
+
+const layer = (name: string, x: number, y: number, width: number, height: number) => ({
+  src: `/images/hero/tall-${name}.webp`,
+  x,
+  y,
+  width,
+  height,
+});
+
+/** The hero for phones, and for tablets held upright. */
+export const tallLayout: SceneLayout = {
+  width: 1000,
+  height: 1700,
+  upper: {
+    banks: [
+      [336, 199, 316, 201],
+      [343, 212, 316, 226],
+      [360, 219, 326, 258],
+      [398, 211, 376, 296],
+      [460, 185, 472, 304],
+      [560, 136, 598, 268],
+      [700, 78, 748, 226],
+      [870, 30, 904, 202],
+      [1060, 0, 1082, 196],
+      [1270, -10, 1280, 206],
+    ],
+    look: {
+      sand: 0.85,
+      ribbons: [
+        {
+          color: "deep",
+          from: 0,
+          to: 12,
+          across: [[0, 0.5], [2, 0.55], [5, 0.5], [7, 0.38], [9, 0.4], [12, 0.5]],
+          half: [[0, 0.12], [2, 0.21], [5, 0.18], [7.5, 0.22], [12, 0.18]],
+          phase: 2,
+          line: [2.2, 7.4],
+        },
+        {
+          color: "pale",
+          from: 0,
+          to: 12,
+          across: 0,
+          half: [[0, 0.05], [2.4, 0.13], [4.4, 0.07], [6.8, 0.13], [9, 0.07], [12, 0.16]],
+          phase: 4,
+        },
+        {
+          color: "pale",
+          from: 1.2,
+          to: 6.6,
+          across: [[1.2, 0.96], [3.6, 0.88], [6.6, 0.76]],
+          half: [[1.2, 0.02], [4.2, 0.07], [6.6, 0.05]],
+          swell: 2.4,
+          point: 2.4,
+          phase: 1,
+        },
+      ],
+    },
+    stones: [
+      { part: 0.4, across: 0.62, size: 26 },
+      { part: 0.57, across: 0.3, size: 34 },
+      { part: 0.6, across: 0.36, size: 22 },
+    ],
+  },
+  lower: {
+    banks: [
+      [238, 200, 256, 203],
+      [206, 226, 241, 234],
+      [172, 280, 226, 276],
+      [156, 370, 250, 348],
+      [152, 490, 278, 456],
+      [152, 640, 304, 590],
+      [164, 800, 350, 720],
+      [190, 960, 450, 850],
+      [214, 1120, 620, 950],
+      [236, 1290, 830, 1020],
+      [264, 1470, 1080, 1090],
+      [310, 1700, 1360, 1230],
+      [390, 1960, 1640, 1500],
+    ],
+    look: {
+      ribbons: [
+        {
+          color: "deep",
+          from: 0,
+          to: 11,
+          across: [[0, 0.42], [2.5, 0.46], [5, 0.36], [7.5, 0.47], [11, 0.4]],
+          half: [[0, 0.1], [2, 0.19], [4.3, 0.12], [7, 0.22], [11, 0.16]],
+          phase: 1,
+          line: [1.2, 6.6],
+        },
+        {
+          color: "pale",
+          from: 0,
+          to: 11,
+          across: 1,
+          half: [[0, 0.12], [2, 0.17], [4, 0.07], [6, 0.19], [8, 0.1], [11, 0.2]],
+          phase: 3,
+        },
+        {
+          color: "pale",
+          from: 0.8,
+          to: 6.9,
+          across: [[0.8, 0.05], [3, 0.12], [4.8, 0.1], [6.9, 0.24]],
+          half: [[0.8, 0.02], [3.8, 0.075], [6.9, 0.06]],
+          swell: 3,
+          point: 2.6,
+          phase: 5,
+        },
+      ],
+    },
+    stones: [
+      { part: 0.3, across: 0.55, size: 24 },
+      { part: 0.47, across: 0.38, size: 40 },
+      { part: 0.5, across: 0.52, size: 26 },
+      { part: 0.69, across: 0.66, size: 58 },
+      { part: 0.72, across: 0.56, size: 34 },
+      { part: 0.86, across: 0.3, size: 52 },
+    ],
+  },
+  pond: {
+    inlet: [262, 1460],
+    banks: [
+      [262, 1456, 290, 1500],
+      [240, 1470, 262, 1524],
+      [200, 1482, 212, 1562],
+      [140, 1490, 142, 1578],
+      [70, 1500, 66, 1574],
+      [10, 1516, 6, 1560],
+      [-20, 1524, -24, 1550],
+    ],
+    look: {
+      sand: 0.8,
+      sandColors: { lit: "#a99aa6", shade: "#847d99" },
+      ribbons: [
+        {
+          color: "deep",
+          from: 0,
+          to: 5.4,
+          across: 0.42,
+          half: [[0, 0.2], [3, 0.22], [5.4, 0.1]],
+          point: 2,
+          phase: 1,
+        },
+        {
+          color: "pale",
+          from: 0.2,
+          to: 4.6,
+          across: [[0, 0.98], [4.6, 0.93]],
+          half: [[0, 0.05], [3, 0.12], [4.6, 0.08]],
+          swell: 1.4,
+          point: 2,
+          phase: 2,
+        },
+      ],
+    },
+  },
+  menu: {
+    // Over the sign, the words keep to the far side of the river.
+    across: (x) => 0.53 - 0.2 * smooth((x - 820) / 400) * (1 - smooth((x - 1500) / 460)),
+    from: 350,
+    to: 1902,
+    size: (part) => 30 + 8 * part,
+  },
+  shortMenu: { from: 610, to: 960, size: 66 },
+  droplets: {
+    countdown: { x: 440, y: 1112, scale: 1.12 },
+    applyBy: { x: 520, y: 1424, scale: 1.18 },
+    apply: { x: 390, y: 1572, scale: 1.05 },
+  },
+  layers: {
+    land: layer("land", 0, 0, 1000, 1700),
+    shore: layer("shore", 0, 196.9, 1000, 470.8),
+    bank: layer("bank", 0, 384.6, 1000, 1107.7),
+    near: layer("near", 46.2, 1452.3, 286.2, 247.7),
+    pondLife: layer("pond-life", 6.2, 1526.2, 261.5, 55.4),
+    leaves: layer("leaves", 0, 1587.7, 1000, 112.3),
+  },
+};

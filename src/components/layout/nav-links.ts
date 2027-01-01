@@ -9,7 +9,13 @@ export const sectionLinks = [
 ];
 
 /** Links that open their own page. */
-export const pageLinks = [
+const pageLinks = [
   { href: "/sponsor", label: "Sponsor us" },
   { href: "/apply", label: "Apply" },
+];
+
+/** The whole menu, in the order it floats down the river. */
+export const menuLinks = [
+  ...sectionLinks.map(({ id, label }) => ({ href: `/#${id}`, label })),
+  ...pageLinks,
 ];

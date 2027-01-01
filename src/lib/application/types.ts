@@ -25,7 +25,7 @@ export type SaveResult = "saved" | "locked";
 
 export type SubmitResult =
   | { status: "submitted"; submittedAt: string }
-  | { status: "error"; code: "incomplete" | "closed" };
+  | { status: "error"; code: "incomplete" | "closed" | "too-many" };
 
 /** What the form needs. BE-5, BE-6 and BE-7 replace the mock with the API behind this same shape. */
 export type ApplicationService = {

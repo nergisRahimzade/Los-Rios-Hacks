@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EB_Garamond, Elsie_Swash_Caps } from "next/font/google";
+import { Caprasimo, EB_Garamond, Elsie_Swash_Caps } from "next/font/google";
 import { event } from "../../content/event";
 import { AccountPopupProvider } from "@/components/auth/account-popup";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -14,6 +14,13 @@ const elsie = Elsie_Swash_Caps({
 
 const garamond = EB_Garamond({
   variable: "--font-garamond",
+  subsets: ["latin"],
+});
+
+/** The river's lettering, from the style rules. */
+const caprasimo = Caprasimo({
+  variable: "--font-caprasimo",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -36,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${elsie.variable} ${garamond.variable} h-full antialiased`}
+      className={`${elsie.variable} ${garamond.variable} ${caprasimo.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-lg">
         {/* Hidden until the keyboard reaches it, first on every page. */}

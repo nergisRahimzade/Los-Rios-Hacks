@@ -1,26 +1,32 @@
 import { schedule, type ScheduleEvent } from "../../../content/schedule";
+import { CutOutLetters } from "./cut-out-letters";
+import { SunriseBoard } from "./sunrise-board";
 
-const dayName = new Intl.DateTimeFormat("en-US", {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  timeZone: "UTC",
-});
+/** How far down each board stands, in units of the picture */
+const places = [220, 900];
 
-/** Turns "14:30" into "2:30 PM". */
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(":").map(Number);
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+const monthDay = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+
+const half = (time: string) => (Number(time.split(":")[0]) < 12 ? "AM" : "PM");
+
+/** Turns "14:30" into "2:30". */
+function clock(time: string) {
+  const [hours, minutes] = time.split(":");
+  return `${Number(hours) % 12 || 12}:${minutes}`;
 }
 
-function EventTime({ event }: { event: ScheduleEvent }) {
+/** Such as "8:00 – 9:30 AM" */
+function EventTime({ event: { start, end } }: { event: ScheduleEvent }) {
+  const sameHalf = end && half(start) === half(end);
+
   return (
-    <p className="font-semibold text-gold">
-      <time dateTime={event.start}>{formatTime(event.start)}</time>
-      {event.end && (
+    <p className="event-time">
+      <time dateTime={start}>{sameHalf ? clock(start) : `${clock(start)} ${half(start)}`}</time>
+      {end && (
         <>
           {" – "}
-          <time dateTime={event.end}>{formatTime(event.end)}</time>
+          <time dateTime={end}>{`${clock(end)} ${half(end)}`}</time>
         </>
       )}
     </p>
@@ -29,32 +35,30 @@ function EventTime({ event }: { event: ScheduleEvent }) {
 
 export function Schedule() {
   return (
-    <section id="schedule" aria-labelledby="schedule-heading">
-      <h2 id="schedule-heading" className="font-display text-5xl font-black">
-        Schedule
+    <section id="schedule" aria-labelledby="schedule-heading" className="bank-section">
+      <h2 id="schedule-heading" aria-label="Schedule" className="cut-out-title font-river">
+        <CutOutLetters text="Schedule" />
       </h2>
-      {schedule.length === 0 && <p className="mt-6 text-xl text-mist">Coming soon.</p>}
-      {schedule.map((day) => (
-        <div key={day.date} className="mt-8">
-          <h3 className="border-b-2 border-dusk pb-2 font-display text-2xl font-black">
-            {dayName.format(new Date(`${day.date}T00:00Z`))}
-          </h3>
-          <ol className="text-lg leading-snug text-mist">
-            {day.events.map((event) => (
-              <li
-                key={`${event.start} ${event.title}`}
-                className="grid gap-x-5 border-b border-dusk/60 py-3 last:border-b-0 sm:grid-cols-[11.5rem_1fr] lg:max-xl:grid-cols-1"
-              >
-                <EventTime event={event} />
-                <div>
-                  <h4 className="text-xl font-semibold">{event.title}</h4>
-                  <p className="text-glint">{event.location}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
+      {schedule.length === 0 && <p>Coming soon.</p>}
+      {schedule.map((day, i) => {
+        const date = new Date(`${day.date}T00:00Z`);
+        const [name, note] = [weekday.format(date), monthDay.format(date)];
+        return (
+          <SunriseBoard key={day.date} name={name} label={`${name}, ${note}`} note={note} down={places[Math.min(i, places.length - 1)]}>
+            <ol>
+              {day.events.map((event) => (
+                <li key={`${event.start} ${event.title}`} className="event">
+                  <EventTime event={event} />
+                  <div>
+                    <h4>{event.title}</h4>
+                    <p>{event.location}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </SunriseBoard>
+        );
+      })}
     </section>
   );
 }

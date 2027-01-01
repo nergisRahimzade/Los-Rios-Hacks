@@ -3,7 +3,7 @@ import { admin } from "@/lib/admin";
 import type { ApplicationDetail, Decision, DetailPage } from "@/lib/admin/types";
 import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
-import { readQuery } from "./list-query";
+import { readQuery } from "@/lib/admin/list-query";
 
 /** Loads an application and its neighbors in the list that `address` describes, and saves reviews. */
 export function useApplicationReview(id: string, address: string) {

@@ -14,7 +14,7 @@ type AnswerSummaryProps = {
 /** Every question with its answer, grouped by step. */
 export function AnswerSummary({ answers, onEdit, disabled, forReview }: AnswerSummaryProps) {
   return steps.map((step) => (
-    <section key={step.id} className="mt-8 border-t-2 border-night/20 pt-5">
+    <section key={step.id} className="ui-rule mt-8 border-t-2 border-night/20 pt-5">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4">
         <h3 className="font-display text-xl font-black">{step.title}</h3>
         {onEdit && (

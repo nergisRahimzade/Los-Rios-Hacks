@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./river-pages.css";
 
 /* Sunrise river palette. Each color is also a Tailwind class, such as bg-night or text-butter. */
 @theme {
@@ -28,6 +29,19 @@
   --color-bark: #7d5546;
   --color-stone: #918ea6;
 
+  /* River style rules: the hero, the menu, and every section restyled after them. The canvas uses
+     the same colors, from src/lib/river/colors.ts. */
+  --color-navy: #262c66;
+  --color-deep-water: #365ca6;
+  --color-mid-water: #568cc8;
+  --color-pale-water: #a3cfe3;
+  --color-foam: #dcf0f6;
+  --color-sun: #efc67c;
+  --color-sun-shade: #dca765;
+  --color-cream: #fff6e6;
+  --color-letter: #fbe9c0;
+  --color-shade: rgb(34 38 92 / 0.42);
+
   /* Error text and borders. Coral is too light to read on mist. */
   --color-ember: #a83440;
 }
@@ -35,6 +49,28 @@
 @theme inline {
   --font-display: var(--font-elsie), Georgia, serif;
   --font-body: var(--font-garamond), Georgia, serif;
+  --font-river: var(--font-caprasimo), Georgia, serif;
+}
+
+/* Phones and tablets held upright. They get their own arrangement of the hero. */
+@custom-variant tall {
+  @media (max-aspect-ratio: 1/1) {
+    @slot;
+  }
+}
+
+/* Phones held upright. They get their own arrangement of the clearing. */
+@custom-variant upright {
+  @media (max-aspect-ratio: 1/1) and (max-width: 48rem) {
+    @slot;
+  }
+}
+
+/* Screens where all the links fit on the hero's river. The others show the word Menu there. */
+@custom-variant long-river {
+  @media (min-width: 64rem) and (min-aspect-ratio: 1001/1000) {
+    @slot;
+  }
 }
 
 /* The sticky navbar covers 6rem. This keeps links clear of it when the keyboard moves to them. */
@@ -68,98 +104,2837 @@ body {
   box-shadow: 0 0 0 3px var(--color-night);
 }
 
-/* Comic halftone dots that fade in toward the bottom edge. Uses the current text color. */
-@utility halftone {
-  position: relative;
-  isolation: isolate;
+/* Turns sunlit gold when someone reaches for it, sweeping in from the left the way the river flows. */
+@utility sunlit {
+  background-image: linear-gradient(var(--color-sun), var(--color-sun));
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  transition: background-size 0.2s ease-out;
 
-  &::before {
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 100%;
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--color-sun-shade), var(--color-sun-shade));
+  }
+}
+
+/* A link whose word floats on a river. */
+@utility river-word {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* The canvas draws these links, and the rings around them. */
+.river-word.text-transparent:focus-visible,
+.river-droplet:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/*
+ * The hero's sign, small, at the start of the slim river. It's the way home. --unit is one unit of the
+ * river's drawing, as in slim-river.tsx, so the sign stops growing where the river does.
+ */
+.slim-sign {
+  --unit: min(0.0625rem, 100vw / 330);
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--unit) * 6);
+  left: calc(var(--unit) * 14);
+  width: calc(var(--unit) * 130);
+  border-radius: calc(var(--unit) * 8);
+  font-family: var(--font-river);
+  rotate: -1.5deg;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      rotate 0.2s ease-out,
+      scale 0.2s ease-out;
+  }
+
+  &:is(:hover, :focus-visible) {
+    rotate: 1deg;
+    scale: 1.06;
+  }
+}
+
+/*
+ * One scroll on the hero starts the hawk's flight, which plays by itself and ends with the stats. The space below
+ * the window lies between the two. The picture reaches under the toolbar that phones tuck away.
+ */
+.river-track {
+  height: calc(100lvh + 60vh);
+}
+
+.river-view {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: #48708a;
+}
+
+/*
+ * The hero's stage fills the first screen. On narrow windows its picture ends sooner, and the ground
+ * goes on below it. The land and rivers stretch to the window's width. Sizes inside it use cqh, so
+ * they follow the picture. The backgrounds show until the canvas has drawn.
+ */
+.river-stage {
+  position: relative;
+  container-type: size;
+  height: min(100svh, 56.25vw);
+  background: #9fb097 url("/images/hero/wide-dry.webp") 0 0 / 100% 100%;
+
+  @variant motion-reduce {
+    background-image: url("/images/hero/wide-full.webp");
+  }
+
+  &[data-river="full"] {
+    background-image: url("/images/hero/wide-full.webp");
+  }
+
+  @variant tall {
+    height: min(100svh, 175vw);
+    background-image: url("/images/hero/tall-dry.webp");
+
+    @variant motion-reduce {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+
+    &[data-river="full"] {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+  }
+}
+
+/* Where the words roughly are, until the canvas knows exactly. */
+.river-links {
+  position: absolute;
+  inset: 3% 1.5% auto 16%;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* The canvas draws the word, and there is no arrow for a list. */
+.river-menu {
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &.river-plain {
+    position: absolute;
+    top: 10.3%;
+    left: 50%;
+    translate: -50% -50%;
+    rotate: -0.38rad;
+    font-size: 1.5rem;
+
+    @variant tall {
+      top: 8.8%;
+      left: 80.5%;
+    }
+  }
+}
+
+/* Apply lies where its droplet lands. */
+.river-apply {
+  position: absolute;
+  top: 75.2%;
+  left: calc(69.06% + 26.22cqh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39cqh;
+  min-width: 7rem;
+  height: 18.5cqh;
+  min-height: 2.75rem;
+  translate: -50% -50%;
+  border: 0.8cqh solid var(--color-sun);
+  border-radius: 46% 50% 50% 44% / 55% 50% 52% 48%;
+  background: #edf6f6;
+  box-shadow: 1.1cqh 1.4cqh 0 var(--color-shade);
+  color: var(--color-navy);
+  font-size: 8.6cqh;
+  pointer-events: none;
+
+  @variant tall {
+    top: 90.9%;
+    left: calc(39% + 17.49cqh);
+    width: 26cqh;
+    height: 12.6cqh;
+    font-size: 5.6cqh;
+  }
+}
+
+/*
+ * The links until the river takes over. Nobody sees them unless it doesn't: they show when a file is missing or
+ * after ten seconds without the river, and at once where there are no scripts.
+ */
+.river-plain {
+  z-index: 1;
+  opacity: 0;
+  animation: river-plain 0.3s 10s forwards;
+
+  &.river-word {
+    padding: 0 0.7em 0.12em;
+    border-radius: 1.1em 0.7em 1.2em 0.6em;
+    background: var(--color-deep-water);
+    box-shadow: 0.12em 0.16em 0 var(--color-shade);
+    color: var(--color-foam);
+  }
+
+  .river-idle & {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+  }
+
+  @media (scripting: none) {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+  }
+}
+
+@keyframes river-plain {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.river-apply-word {
+  display: inline-block;
+  line-height: 1.1;
+
+  &::first-letter {
+    padding: 0 0.12em;
+    background: var(--color-sun);
+  }
+}
+
+.river-sign {
+  position: absolute;
+  top: 8.9cqh;
+  left: 74.5%;
+  width: 59.3cqh;
+  translate: -50%;
+
+  @variant tall {
+    top: 24.1cqh;
+    left: 65.3%;
+    width: 39.5cqh;
+  }
+}
+
+.river-date {
+  position: absolute;
+  top: 52.4cqh;
+  left: 77.2%;
+  translate: -50%;
+  rotate: -1deg;
+  padding: 0.4cqh 2.6cqh 0.7cqh;
+  background: var(--color-cream);
+  box-shadow: 0.6cqh 0.7cqh 0 var(--color-shade);
+  color: var(--color-navy);
+  font-family: var(--font-body);
+  font-size: clamp(2.7cqh, 1rem, 4cqh);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+
+  @variant tall {
+    top: 52.4cqh;
+    left: 65%;
+    font-size: clamp(2.7cqh, 1rem, 3.1cqh);
+  }
+}
+
+.river-school {
+  font-size: clamp(0.72em, 0.8rem, 0.9em);
+
+  @variant tall {
+    font-size: 0.82em;
+  }
+}
+
+/* The words and droplets fade into the picture, so their links go with them. */
+.river-track[data-away] .river-leaves {
+  visibility: hidden;
+}
+
+/*
+ * The numbers on the hawk's wing, cut out like the sign: a stepped navy panel, a thick gold edge and
+ * a solid gold shadow. --k is a pixel of the design, so they grow and shrink with the picture.
+ */
+.hawk-stats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hawk-stat {
+  --k: 0.09cqh;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  isolation: isolate;
+  color: var(--color-navy);
+  opacity: 0;
+  white-space: nowrap;
+  will-change: transform, opacity;
+
+  @variant tall {
+    --k: 0.0953cqh;
+  }
+
+  &:nth-child(1) {
+    --cut: 2% 14%, 57% 7%, 58% 0, 100% 3%, 97% 88%, 44% 94%, 43% 100%, 0 97%;
+  }
+
+  &:nth-child(2) {
+    --cut: 0 5%, 38% 0, 39% 8%, 100% 3%, 98% 100%, 60% 97%, 59% 90%, 3% 93%;
+  }
+
+  &:nth-child(3) {
+    --cut: 3% 0, 50% 4%, 51% 12%, 98% 8%, 100% 96%, 36% 100%, 35% 93%, 0 90%;
+  }
+
+  &:nth-child(4) {
+    --cut: 0 10%, 46% 6%, 47% 0, 97% 4%, 100% 91%, 55% 95%, 54% 100%, 4% 96%;
+  }
+
+  & dd {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: calc(16 * var(--k)) calc(30 * var(--k)) calc(24 * var(--k)) calc(20 * var(--k));
+    color: var(--color-letter);
+    font-size: calc(66 * var(--k));
+    line-height: 1;
+  }
+
+  /* The label is a strip of paper pinned over the panel's lower edge. */
+  & dt {
+    position: relative;
+    z-index: 1;
+    margin: calc(-13 * var(--k)) 0 0 calc(38 * var(--k));
+    padding: calc(1 * var(--k)) calc(14 * var(--k)) calc(5 * var(--k));
+    background: var(--color-cream);
+    box-shadow: calc(5 * var(--k)) calc(6 * var(--k)) var(--color-sun-shade);
+    font-size: max(1rem, calc(27 * var(--k)));
+    line-height: 1.2;
+    rotate: 2.5deg;
+  }
+
+  &:nth-child(even) dt {
+    margin-left: calc(22 * var(--k));
+    rotate: -3deg;
+  }
+
+  /* Every character is cut out on its own. The first one sits on a tile of its own. */
+  & b {
+    position: relative;
+    margin-left: calc(3 * var(--k));
+    font-weight: 400;
+    translate: 0 calc(var(--y, 0) * var(--k));
+    rotate: var(--r, 0deg);
+  }
+
+  & b:nth-of-type(1) {
+    --y: -3;
+    --r: -5deg;
+    margin: 0 calc(5 * var(--k)) 0 0;
+    padding: 0 calc(9 * var(--k)) calc(5 * var(--k));
+    background: var(--color-cream);
+    box-shadow: calc(4 * var(--k)) calc(5 * var(--k)) var(--color-sun-shade);
+    color: var(--color-navy);
+    font-size: 1.06em;
+  }
+
+  & b:nth-of-type(2) {
+    --y: 3;
+    --r: 3deg;
+  }
+
+  & b:nth-of-type(3) {
+    --y: -4;
+    --r: -4deg;
+    scale: 1.08;
+  }
+
+  & b:nth-of-type(4) {
+    --y: 3;
+    --r: 5deg;
+  }
+
+  &:nth-child(even) b:nth-of-type(1) {
+    --r: 4deg;
+    background: var(--color-sun);
+  }
+
+  &:nth-child(even) b:nth-of-type(2) {
+    --y: -2;
+    --r: -4deg;
+  }
+
+  &:nth-child(even) b:nth-of-type(3) {
+    --y: 4;
+    --r: 3deg;
+  }
+}
+
+.hawk-stat-panel {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: drop-shadow(calc(8 * var(--k)) calc(9 * var(--k)) 0 var(--color-sun-shade));
+
+  &::before,
+  &::after {
     content: "";
     position: absolute;
+    clip-path: polygon(var(--cut));
+  }
+
+  &::before {
+    inset: calc(-9 * var(--k));
+    background: var(--color-sun);
+  }
+
+  &::after {
     inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 7px 7px;
-    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.3), transparent 65%);
+    background: var(--color-navy);
+  }
+}
+
+.hawk-stat-star {
+  position: absolute;
+  top: calc(-15 * var(--k));
+  right: calc(-17 * var(--k));
+  width: calc(30 * var(--k));
+  aspect-ratio: 1;
+  background: var(--color-cream);
+  clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 82% 97%, 50% 76%, 18% 97%, 29% 60%, 0 37%, 37% 34%);
+  rotate: 12deg;
+
+  .hawk-stat:nth-child(2) & {
+    right: auto;
+    left: calc(-19 * var(--k));
+    rotate: -14deg;
+  }
+}
+
+/* If the pictures don't arrive, the hero is one still screen without the hawk. */
+.river-idle {
+  height: auto;
+
+  & .river-view {
+    position: relative;
+    height: 100svh;
+  }
+
+  & .hawk-stats {
+    display: none;
+  }
+}
+
+/* Without scripts nothing is drawn, so the words show on the full river. */
+@media (scripting: none) {
+  .river-track {
+    height: auto;
+  }
+
+  .river-view {
+    position: relative;
+    height: 100svh;
+  }
+
+  .hawk-stats {
+    display: none;
+  }
+
+  .river-stage {
+    background-image: url("/images/hero/wide-full.webp");
+
+    @variant tall {
+      background-image: url("/images/hero/tall-full.webp");
+    }
+  }
+}
+
+/*
+ * The About section: a clearing under the river's ledge. --unit is one unit of the picture, which is 1920
+ * wide, or 780 on phones. Very wide windows stretch the land and the rivers instead of growing everything.
+ */
+.clearing {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  view-timeline: --clearing;
+  background: #5f938c;
+
+  /* Links to it stop where the stone is in view. The river's ledge above it stays out of the way. */
+  main &[id] {
+    scroll-margin-top: calc(min(6rem, 12svh) - 512 * min(100vw / 1920, 1.1px));
+
+    @variant upright {
+      scroll-margin-top: calc(min(6rem, 12svh) - 718 * min(100vw / 780, 0.72px));
+    }
+  }
+}
+
+.clearing-picture,
+.clearing > .clearing-layer {
+  --unit: min(100cqw / 1920, 1.1px);
+
+  @variant upright {
+    --unit: min(100cqw / 780, 0.72px);
+  }
+}
+
+.clearing-picture {
+  position: relative;
+  overflow: clip;
+  padding-block: calc(512 * var(--unit)) calc(168 * var(--unit));
+
+  @variant upright {
+    padding-block: calc(718 * var(--unit)) calc(202 * var(--unit));
+  }
+}
+
+/* The land reaches farther down than the section. The river that goes on in Tracks covers the end of it. */
+.clearing-land {
+  position: absolute;
+  inset: 0 0 calc(-120 * var(--unit));
+
+  @variant upright {
+    bottom: calc(-170 * var(--unit));
+  }
+}
+
+.clearing-layer {
+  position: absolute;
+  inset: var(--wide-inset);
+  width: var(--wide-width);
+  height: var(--wide-height);
+  pointer-events: none;
+
+  @variant upright {
+    inset: var(--upright-inset);
+    width: var(--upright-width);
+    height: var(--upright-height);
+  }
+}
+
+/* The stone grows when the text needs more room, and everything below it moves down. */
+.clearing-stone {
+  position: relative;
+  isolation: isolate;
+  left: calc(-20 * var(--unit));
+  width: calc(1120 * var(--unit));
+  min-height: calc(640 * var(--unit));
+  margin-inline: auto;
+  padding: calc(116 * var(--unit)) calc(150 * var(--unit)) calc(104 * var(--unit)) calc(226 * var(--unit));
+  color: var(--color-navy);
+  font-size: max(1.0625rem, 35 * var(--unit));
+  font-weight: 500;
+  line-height: 1.343;
+
+  /* Small windows need more of the stone for the text. */
+  @container (max-width: 64rem) {
+    padding-inline: calc(176 * var(--unit)) calc(110 * var(--unit));
+  }
+
+  @variant upright {
+    left: 0;
+    width: calc(740 * var(--unit));
+    min-height: calc(770 * var(--unit));
+    padding: calc(84 * var(--unit)) calc(50 * var(--unit)) 4em calc(102 * var(--unit));
+    font-size: max(1.0625rem, 37 * var(--unit));
+    line-height: 1.4;
+  }
+
+  & p + p {
+    margin-top: 0.58em;
+  }
+}
+
+/* A heading in the sign's letters. The first one is cut out of gold paper, and the others stand unevenly. */
+.cut-out-title {
+  margin-bottom: 0.24em;
+  font-size: min(2.75em, 20cqw);
+  line-height: 1.2;
+  text-align: center;
+  white-space: pre;
+
+  & span {
+    display: inline-block;
+    margin-left: 0.02em;
+    translate: 0 var(--y, 0.014em);
+    rotate: var(--r, 1.7deg);
+  }
+
+  & span:nth-child(even) {
+    --y: -0.016em;
+    --r: -1.7deg;
+  }
+
+  & span:first-child {
+    --y: 0;
+    --r: -3deg;
+    margin-right: 0.08em;
+    padding: 0 0.1em 0.06em;
+    background: var(--color-sun);
+    box-shadow: 0.05em 0.06em var(--color-sun-shade);
+    line-height: 1;
+  }
+}
+
+/*
+ * The Tracks section. Like the hero, it stays put for a while as the page scrolls. --unit is one unit of the
+ * scene, which is 1920 by 1080. The height sets how long the scene lasts, and `scenes` in
+ * src/lib/falcon/story.ts divides it up. The box is open after the page has scrolled past two windows of it.
+ */
+.falcon-track {
+  position: relative;
+  height: 400vh;
+  background: #4d8a83;
+
+  @variant tall {
+    height: 300vh;
+  }
+
+  @variant motion-reduce {
+    height: auto;
+  }
+}
+
+/* Links to it go to the open box. */
+main section.falcon-track {
+  scroll-margin-top: calc(-220vh - 6.5rem);
+
+  @variant tall {
+    scroll-margin-top: calc(-150vh - 6.5rem);
+  }
+
+  @variant motion-reduce {
+    scroll-margin-top: -6.5rem;
+  }
+}
+
+.falcon-view {
+  --unit: min(100vw / 1920, 100svh / 1080);
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #e3b9b8;
+}
+
+/* The falcon first flies by over the end of About, so its canvas starts one window earlier. */
+.falcon-pass {
+  position: absolute;
+  inset: -100vh 0 0;
+  pointer-events: none;
+
+  & canvas {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+
+  @variant motion-reduce {
+    display: none;
+  }
+}
+
+.falcon-hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.4em 1em;
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-size: 1rem;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+
+  .falcon-track[data-landed] & {
+    opacity: 0;
+  }
+
+  @variant motion-reduce {
+    display: none;
+  }
+}
+
+/* The box blows in from the left. Everything in it is sized by its text, which follows the scene. */
+.track-box {
+  position: absolute;
+  isolation: isolate;
+  top: max(7rem, calc(50% - 380 * var(--unit)));
+  left: max(3.4em, calc(50% - 828 * var(--unit)));
+  display: flex;
+  flex-direction: column;
+  width: 17em;
+  min-height: 18.25em;
+  padding: 1.2em 1.3em 1.1em;
+  color: var(--color-navy);
+  font-size: max(0.95rem, 25 * var(--unit));
+  font-weight: 500;
+  line-height: 1.16;
+
+  @variant tall {
+    top: 7rem;
+    left: 50%;
+    width: min(100% - 6.4em, 22em);
+    min-height: 15.5em;
+    margin-left: calc(min(100% - 6.4em, 22em) / -2);
+    font-size: max(1.0625rem, 25 * var(--unit));
+  }
+
+  /* Phones held sideways */
+  @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+    top: 6.5rem;
+    left: 3.4em;
+    width: 15em;
+    min-height: 0;
+    padding-block: 0.8em;
+  }
+
+  /* It would sit there at first, and then jump to where the scroll has it. */
+  @media (scripting: enabled) {
+    .falcon-track:not([data-ready]) & {
+      visibility: hidden;
+    }
+  }
+
+  & .cut-out-title {
+    margin-bottom: 0.1em;
+    font-size: 3.1em;
+
+    @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+      font-size: 2em;
+    }
+  }
+}
+
+.track-details {
+  flex: 1;
+  min-height: 3em;
+
+  & .cut-out-title {
+    margin-bottom: 0.3em;
+    font-size: 1.55em;
+    text-align: left;
+  }
+}
+
+.track-prompt {
+  max-width: 11em;
+  margin-inline: auto;
+  font-size: 1.2em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Devices without a mouse have nothing to hover with. */
+.track-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .track-hover {
+    display: none;
+  }
+
+  .track-tap {
+    display: inline;
+  }
+}
+
+.track-squares {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.64em;
+  margin-top: 0.6em;
+}
+
+.track-square {
+  --surface: #cfe6ef;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: max(4.16em, 2.75rem);
+  background: var(--surface);
+  clip-path: polygon(0 2%, 100% -2%, 98% 98%, 3% 97%);
+  cursor: pointer;
+
+  @variant tall {
+    height: max(3.2em, 2.75rem);
+  }
+
+  @media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+    height: 2.75rem;
+  }
+
+  &[aria-pressed="true"] {
+    --surface: var(--color-sun);
+  }
+
+  /* The clipped corners would cut off an outline around it. */
+  &:focus-visible {
+    outline-color: var(--color-navy);
+    outline-offset: -4px;
+    box-shadow: none;
+  }
+}
+
+.track-icon {
+  height: 2.6em;
+  fill: currentColor;
+}
+
+.track-icon-cut {
+  fill: var(--surface);
+}
+
+/* Without scripts nobody can pick a feather, so the box lists every track. */
+.track-list {
+  display: grid;
+  gap: 0.6em;
+  margin-top: 1em;
+
+  & dt {
+    font-weight: 700;
+  }
+}
+
+@media (scripting: none) {
+  .falcon-track {
+    height: auto;
+  }
+
+  main section.falcon-track {
+    scroll-margin-top: -1.5rem;
+  }
+
+  .falcon-view {
+    position: relative;
+    height: auto;
+    padding: 7rem 5rem 4rem;
+    border-top: 3rem solid var(--color-mid-water);
+  }
+
+  .falcon-view > .h-svh {
+    height: auto;
+  }
+
+  .falcon-hint,
+  .track-prompt,
+  .track-squares {
+    display: none;
+  }
+
+  .track-box {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+}
+
+/*
+ * The flight through the forest, from Tracks to Get involved. Tracks lies on top, so Get involved is already in
+ * place when the trees open. The page is 0.6 windows longer than the scene of Tracks, and a scroll into that part
+ * starts the flight. src/lib/forest/flight.ts knows that number too. Without the flight, one just follows the other.
+ */
+.forest-treetops {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .forest-flight:not([data-grounded]) {
+    & .falcon-track {
+      z-index: 1;
+      height: 460vh;
+
+      @variant tall {
+        height: 360vh;
+      }
+    }
+
+    & .forest {
+      margin-top: -100vh;
+    }
+
+    & .forest-bank {
+      display: none;
+    }
+
+    & .forest-treetops {
+      display: block;
+    }
+  }
+}
+
+/* The view has turned away from the valley. Its buttons stay there for keyboards and screen readers. */
+.falcon-track[data-gone] {
+  background: none;
+  pointer-events: none;
+
+  & .falcon-view {
+    background: none;
+  }
+
+  & .falcon-view > * {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  & button {
     pointer-events: none;
   }
 }
 
-/* Light moving along the navbar river. */
-.river-glint {
-  fill: none;
-  stroke: var(--color-mist);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 50 210 18 322;
-  animation: river-flow 14s linear infinite;
+/* The page waits while the flight plays. */
+html[data-flying] {
+  overflow: hidden;
 }
 
-.river-glint-slow {
-  stroke-dasharray: 30 270 80 220;
-  animation-duration: 22s;
-}
+/*
+ * The Get involved section: a forest with the panther's tree on the left. --unit is one unit of the picture,
+ * which is 1920 wide, or 780 in tall windows. It grows when the text of a role needs more room.
+ */
+.forest {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  background: #5f938c;
 
-@keyframes river-flow {
-  from {
-    stroke-dashoffset: 600;
+  main &[id] {
+    scroll-margin-top: calc(-6.5rem - 110 * 100vw / 1920);
+
+    @variant tall {
+      scroll-margin-top: calc(-6.5rem + 40 * 100vw / 780);
+    }
   }
 }
 
-/* Light moving down a river. Each path is measured as 100 units long. */
-.river-current {
-  fill: none;
-  stroke: var(--color-mist);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 3 17 1.2 28.8;
-  animation: river-current 12s linear infinite;
-}
+.forest-picture {
+  --unit: calc(100cqw / 1920);
+  position: relative;
+  overflow: clip;
+  padding-block: calc(400 * var(--unit)) calc(300 * var(--unit));
+  color: var(--color-navy);
+  font-weight: 500;
 
-@keyframes river-current {
-  from {
-    stroke-dashoffset: 50;
+  @variant tall {
+    --unit: calc(100cqw / 780);
+    padding-block: calc(640 * var(--unit)) calc(360 * var(--unit));
+  }
+
+  /* Text at the visitor's own size pushes the forest floor down, and the trees grow along. */
+  & > div > picture {
+    display: block;
+    height: 100%;
   }
 }
 
-.hero-float {
-  animation: hero-float 2.8s ease-in-out infinite alternate;
+.forest-river,
+.forest-top,
+.forest-foot {
+  position: absolute;
+  inset-inline: 0;
 }
 
-@keyframes hero-float {
-  to {
-    translate: 0 -10px;
+.forest-river {
+  bottom: 0;
+  height: calc(336 * var(--unit));
+}
+
+.forest-top {
+  top: 0;
+  height: calc(736 * var(--unit));
+
+  @variant tall {
+    height: calc(596 * var(--unit));
   }
 }
 
-.feather-sway {
-  animation: feather-sway 4s ease-in-out infinite alternate;
-}
+.forest-foot {
+  bottom: 0;
+  height: calc(620 * var(--unit));
 
-@keyframes feather-sway {
-  from {
-    rotate: -2deg;
-    translate: 0 -4px;
-  }
-  to {
-    rotate: 2deg;
-    translate: 0 5px;
+  @variant tall {
+    height: calc(560 * var(--unit));
   }
 }
 
-.ripple {
-  pointer-events: none;
-  animation: ripple 1.1s ease-out both;
+/* A leafy branch in front of the tree. It turns where it grows out of the edge. */
+.forest-branch {
+  --size: var(--unit);
+  position: absolute;
+  top: calc(570 * var(--unit));
+  left: calc(-160 * var(--unit));
+  width: calc(400 * var(--size));
+  height: calc(360 * var(--size));
+  transform-origin: 0 calc(80 * var(--size));
+
+  & + & {
+    top: calc(1200 * var(--unit));
+    left: calc(-170 * var(--unit));
+  }
+
+  @variant tall {
+    --size: calc(0.5 * var(--unit));
+    top: calc(1125 * var(--unit));
+    left: calc(-70 * var(--unit));
+
+    & + & {
+      top: calc(2160 * var(--unit));
+      left: calc(-75 * var(--unit));
+    }
+  }
 }
 
-@keyframes ripple {
-  from {
-    opacity: 0.9;
-    scale: 0.1;
+.forest-title {
+  position: absolute;
+  top: calc(470 * var(--unit));
+  left: calc(1668 * var(--unit));
+  translate: -50% -50%;
+  font-size: calc(92 * var(--unit));
+  line-height: 1;
+  text-align: center;
+
+  @variant tall {
+    top: calc(350 * var(--unit));
+    left: calc(540 * var(--unit));
   }
-  to {
+
+  & > * {
+    display: block;
+    font-size: 0.72em;
+  }
+
+  & > .cut-out-title {
+    margin-bottom: 0.1em;
+    font-size: 1em;
+    line-height: 1;
+  }
+}
+
+/* One way to get involved: a picture, and a board with a button. They take turns on the left. */
+.role {
+  display: flex;
+  gap: calc(40 * var(--unit));
+  min-height: calc(620 * var(--unit));
+  padding-bottom: calc(60 * var(--unit));
+  margin-left: calc(518 * var(--unit));
+
+  &:last-child {
+    min-height: calc(460 * var(--unit));
+  }
+
+  .forest-picture[data-ready] &:not([data-in]) {
+    pointer-events: none;
+  }
+
+  /* They fade in once the forest has opened. */
+  .forest-picture[data-covered] & {
     opacity: 0;
-    scale: 1;
+  }
+
+  /* Someone who gets here with the keyboard sees it at once. */
+  .forest-picture[data-ready] &:not([data-in], :focus-within) {
+    opacity: 0;
+    translate: 0 calc(34 * var(--unit));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.55s,
+      translate 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  @media (min-aspect-ratio: 1001/1000) {
+    &:nth-child(even) {
+      flex-direction: row-reverse;
+      margin-right: calc(164 * var(--unit));
+    }
+  }
+
+  @variant tall {
+    flex-direction: column;
+    gap: calc(26 * var(--unit));
+    min-height: calc(800 * var(--unit));
+    margin-left: calc(296 * var(--unit));
+
+    &:last-child {
+      min-height: calc(700 * var(--unit));
+    }
+  }
+}
+
+.role-picture {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: calc(14 * var(--unit));
+  width: calc(398 * var(--unit));
+  height: calc(298 * var(--unit));
+  border: calc(8 * var(--unit)) solid var(--color-sun);
+  background: #cfe6ef;
+  box-shadow: calc(9 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.26);
+  font-size: max(0.875rem, 26 * var(--unit));
+  text-align: center;
+  rotate: 0.5deg;
+
+  @variant tall {
+    width: calc(440 * var(--unit));
+    height: calc(270 * var(--unit));
+  }
+
+  & svg {
+    width: calc(137 * var(--unit));
+    overflow: visible;
+    color: #8fb7cf;
+  }
+}
+
+.role-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(26 * var(--unit));
+  padding-top: calc(16 * var(--unit));
+
+  @media (min-aspect-ratio: 1001/1000) {
+    .role:nth-child(even) & {
+      align-items: flex-end;
+    }
+  }
+
+  @variant tall {
+    padding-top: 0;
+  }
+}
+
+/* Crooked like the hero's sign. The board behind the text stretches along with it. */
+.role-card {
+  --name-size: min(max(1.8rem, 62 * var(--unit)), 84 * var(--unit));
+  position: relative;
+  isolation: isolate;
+  width: calc(456 * var(--unit));
+  padding: calc(20 * var(--unit)) calc(34 * var(--unit)) calc(34 * var(--unit));
+  color: var(--color-cream);
+  font-size: max(1rem, 29 * var(--unit));
+  line-height: 1.2;
+
+  @variant tall {
+    width: calc(440 * var(--unit));
+  }
+
+  & p {
+    text-wrap: pretty;
+  }
+
+  & .cut-out-title {
+    margin-bottom: 0.23em;
+    color: var(--color-letter);
+    font-size: var(--name-size);
+    line-height: 1.1;
+    text-align: left;
+
+    & span:first-child {
+      --r: -4deg;
+      padding-inline: 0.12em;
+      color: var(--color-navy);
+    }
+  }
+
+  .role:nth-child(even) & .cut-out-title {
+    text-align: right;
+
+    & span:first-child {
+      --r: 3deg;
+      background: var(--color-cream);
+    }
+  }
+}
+
+/* The shadow, then the gold edge, then the navy face, so that the tab and the body look like one piece */
+.role-board {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  font-size: var(--name-size);
+
+  & svg {
+    position: absolute;
+    overflow: visible;
+  }
+
+  & path {
+    stroke-width: calc(18 * var(--unit));
+    stroke-miterlimit: 7;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.role-board-shadow {
+  translate: calc(14 * var(--unit)) calc(12 * var(--unit));
+  fill: var(--color-navy);
+  stroke: var(--color-navy);
+  opacity: 0.3;
+}
+
+.role-board-edge {
+  fill: var(--color-sun);
+  stroke: var(--color-sun);
+}
+
+.role-board-face {
+  fill: var(--color-navy);
+}
+
+.role-star {
+  position: absolute;
+  width: calc(46 * var(--unit));
+  overflow: visible;
+  font-size: var(--name-size);
+}
+
+.role-button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.45em 1em 0.6em;
+  border-radius: 99px;
+  background-color: var(--color-deep-water);
+  color: var(--color-foam);
+  font-size: max(1rem, 28 * var(--unit));
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:not(:focus-visible) {
+    box-shadow: 5px 7px rgb(38 44 102 / 0.26);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-navy);
+  }
+}
+
+/*
+ * FAQ and Schedule: a river between two meadows, and below its bushes the same river cut open. --unit is one unit
+ * of the picture, which is 1920 wide, or 780 in tall windows. --height, --top and --bottom are the picture's, as in
+ * src/lib/river/widening-river.ts: what lies between its top and its bottom stretches when the text needs more room.
+ */
+.beaver-river {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  color: var(--color-navy);
+  font-weight: 500;
+
+  /* The river's mouth reaches into the section above. */
+  overflow-x: clip;
+}
+
+.beaver-bank,
+.river-depths {
+  --unit: calc(100cqw / 1920);
+  position: relative;
+
+  @variant tall {
+    --unit: calc(100cqw / 780);
+  }
+}
+
+.beaver-bank {
+  --height: 2186;
+  --top: 410;
+  --bottom: 886;
+  --mouth: 110;
+  --side: 85;
+  --column: 550;
+  display: grid;
+  grid-template-columns: repeat(2, calc(var(--column) * var(--unit)));
+  align-content: start;
+  justify-content: space-between;
+  min-height: calc(var(--height) * var(--unit));
+  padding: calc(66 * var(--unit)) calc(var(--side) * var(--unit)) calc(var(--bottom) * var(--unit));
+
+  /* Small windows need all the room beside the river. */
+  @media (max-width: 64rem) {
+    --side: 40;
+    --column: 620;
+  }
+
+  @variant tall {
+    --height: 4600;
+    --top: 420;
+    --bottom: 900;
+    --side: 36;
+    --column: 566;
+    grid-template-columns: calc(var(--column) * var(--unit));
+    row-gap: calc(110 * var(--unit));
+    min-height: calc(3560 * var(--unit));
+    padding-top: calc(130 * var(--unit));
+  }
+}
+
+/* One picture in three parts */
+.bank-top,
+.bank-middle,
+.bank-bottom {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+
+  & img {
+    position: absolute;
+    inset-inline: 0;
+    width: 100%;
+    max-width: none;
+    height: calc((var(--height) + var(--mouth)) * var(--unit));
+  }
+}
+
+/* A pixel more hides the seams. */
+.bank-top {
+  top: calc(-1 * var(--mouth) * var(--unit));
+  height: calc((var(--top) + var(--mouth)) * var(--unit) + 1px);
+
+  & img {
+    top: 0;
+  }
+}
+
+.bank-middle {
+  --middle: calc(var(--height) - var(--top) - var(--bottom));
+  top: calc(var(--top) * var(--unit));
+  bottom: calc(var(--bottom) * var(--unit));
+
+  & img {
+    top: calc(-100% * (var(--top) + var(--mouth)) / var(--middle));
+    height: calc(100% * (var(--height) + var(--mouth)) / var(--middle));
+  }
+}
+
+.bank-bottom {
+  bottom: 0;
+  height: calc(var(--bottom) * var(--unit) + 1px);
+
+  & img {
+    bottom: 0;
+  }
+}
+
+.bank-river {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* The box that the canvas covers, as in src/lib/beaver/stage.ts. The still picture covers the same. */
+.beaver {
+  --size: calc(1.08 * var(--unit));
+  position: absolute;
+  bottom: calc(416 * var(--unit) - 210 * var(--size));
+  left: calc(956 * var(--unit) - 700 * var(--size));
+  width: calc(1400 * var(--size));
+  height: calc(850 * var(--size));
+
+  @variant tall {
+    --size: calc(0.78 * 1.08 * var(--unit));
+    bottom: calc((490 - 0.78 * 170) * var(--unit) - 210 * var(--size));
+    left: calc(390 * var(--unit) - 700 * var(--size));
+  }
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .beaver-river[data-ready] & img {
+    visibility: hidden;
+  }
+}
+
+.bank-section {
+  main &[id] {
+    scroll-margin-top: 1rem;
+  }
+
+  & > .cut-out-title {
+    width: fit-content;
+    margin-bottom: 0.52em;
+    font-size: calc(110 * var(--unit));
+    line-height: 1;
+
+    @variant tall {
+      font-size: calc(102 * var(--unit));
+    }
+  }
+}
+
+/* A window onto the sunrise, with a tab for its name. The corners are a little crooked, like the other boards. */
+.sunrise-board {
+  --name-size: min(max(1.6rem, 54 * var(--unit)), 66 * var(--unit));
+  --tab: calc(0.88 * var(--name-size));
+  --edge: calc(7.5 * var(--unit));
+  position: relative;
+  isolation: isolate;
+  padding: 0 calc(34 * var(--unit)) calc(24 * var(--unit));
+  font-size: max(1.0625rem, 31 * var(--unit));
+  line-height: 1.2;
+
+  @variant tall {
+    font-size: max(1.0625rem, 28 * var(--unit));
+  }
+
+  & + & {
+    margin-top: calc(48 * var(--unit));
+  }
+
+  & h3 {
+    position: relative;
+    width: fit-content;
+    height: calc(1.6 * var(--name-size));
+    margin-left: calc(-34 * var(--unit));
+    padding: calc(0.12 * var(--name-size)) calc(48 * var(--unit)) 0 calc(34 * var(--unit));
+    font-size: var(--name-size);
+  }
+
+  & .cut-out-title {
+    display: block;
+    margin: 0;
+    font-size: 1em;
+    line-height: 1.25;
+    text-align: left;
+
+    & span:first-child {
+      background: var(--color-cream);
+      box-shadow: 0.05em 0.06em #dc9f6c;
+    }
+  }
+}
+
+/*
+ * Both pieces of a board reach --rim past their place, which leaves room for the edge. The corners count from there,
+ * and --grow pushes them outward for the edge and its shadow.
+ */
+.board-body,
+.board-tab {
+  --rim: calc(20 * var(--unit));
+  --grow: 0px;
+  position: absolute;
+  z-index: -1;
+}
+
+.board-body {
+  inset: calc(var(--tab) - var(--rim)) calc(-1 * var(--rim)) calc(-1 * var(--rim));
+  clip-path: polygon(
+    calc(var(--rim) - var(--grow)) calc(var(--rim) - var(--grow)),
+    calc(100% - var(--rim) + var(--grow)) calc(var(--rim) - 4 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) - 6 * var(--unit) + var(--grow)) calc(100% - var(--rim) - 8 * var(--unit) + var(--grow)),
+    calc(var(--rim) + 5 * var(--unit) - var(--grow)) calc(100% - var(--rim) + var(--grow))
+  );
+}
+
+.board-tab {
+  inset: calc(-1 * var(--rim)) calc(-1 * var(--rim)) auto;
+  height: calc(var(--tab) + 2 * var(--rim));
+  clip-path: polygon(
+    calc(var(--rim) - 2 * var(--unit) - var(--grow)) calc(var(--rim) + 6 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) - 3 * var(--unit) + var(--grow)) calc(var(--rim) - 4 * var(--unit) - var(--grow)),
+    calc(100% - var(--rim) + var(--grow)) calc(100% - var(--rim) + 2 * var(--unit)),
+    calc(var(--rim) - var(--grow)) calc(100% - var(--rim) + 2 * var(--unit))
+  );
+}
+
+.board-shadow {
+  --grow: calc(7.5 * var(--unit));
+  z-index: -3;
+  translate: calc(13 * var(--unit)) calc(15 * var(--unit));
+  background: rgb(38 44 102 / 0.28);
+}
+
+.board-edge {
+  --grow: calc(7.5 * var(--unit));
+  z-index: -2;
+  background: #eaae63;
+}
+
+/* All the faces show parts of the same picture, so the sun stands in one place behind them. */
+.board-face {
+  --across: var(--side);
+  background: #f5d3b1 url("/images/faq-schedule/sunrise.svg") no-repeat;
+  background-position:
+    calc(-1 * var(--across) * var(--unit) + var(--rim))
+    calc(-1 * var(--down) * var(--unit) + var(--rim));
+  background-size: calc(1920 * var(--unit)) auto;
+
+  .bank-section + .bank-section & {
+    --across: calc(1920 - var(--side) - var(--column));
+
+    @variant tall {
+      --across: 660;
+    }
+  }
+
+  /* One sun for each board, so that all of them get some */
+  @variant tall {
+    --across: 660;
+    --down: 480 !important;
+  }
+
+  &.board-body {
+    background-position-y: calc(-1 * var(--down) * var(--unit) + var(--rim) - var(--tab));
+  }
+}
+
+.board-note {
+  position: absolute;
+  top: calc(var(--tab) + 2 * var(--unit));
+  right: calc(34 * var(--unit));
+  font-size: min(max(1rem, 27 * var(--unit)), 36 * var(--unit));
+  line-height: 1;
+}
+
+.board-rule {
+  width: 94%;
+  height: calc(4 * var(--unit));
+  margin-bottom: calc(10 * var(--unit));
+  fill: #d98f58;
+}
+
+.question {
+  & summary {
+    display: flex;
+    min-height: 1.5rem;
+    align-items: baseline;
+    gap: calc(14 * var(--unit));
+    margin-inline: calc(-10 * var(--unit));
+    padding: calc(4 * var(--unit)) calc(10 * var(--unit)) calc(6 * var(--unit));
+    border-radius: calc(8 * var(--unit));
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* Room for a finger */
+    @media (pointer: coarse) {
+      min-height: 2.75rem;
+      padding-block: 0.65rem;
+    }
+  }
+
+  & svg {
+    flex: none;
+    width: 0.48em;
+    fill: #c3303f;
+    transition: rotate 0.15s ease-out;
+  }
+
+  &[open] svg {
+    rotate: 90deg;
+  }
+
+  & p {
+    padding: calc(2 * var(--unit)) 0 calc(12 * var(--unit)) calc(0.48em + 14 * var(--unit));
+    color: #3a3f78;
+    font-size: max(1rem, 0.9em);
+    text-wrap: pretty;
+  }
+}
+
+.event {
+  display: grid;
+  grid-template-columns: calc(214 * var(--unit)) 1fr;
+  gap: 0 calc(4 * var(--unit));
+  margin-right: calc(-16 * var(--unit));
+  padding-block: calc(4.5 * var(--unit));
+  font-size: max(1.0625rem, 29 * var(--unit));
+  line-height: 1.1;
+
+  /* The time goes above the title where the boards are narrow. */
+  @media (max-width: 80rem) and (min-aspect-ratio: 1001/1000), (max-width: 40rem) {
+    display: block;
+    padding-block: 0.4rem;
+  }
+
+  & h4 {
+    font-weight: 500;
+  }
+
+  & div p {
+    color: #4a4d80;
+    font-size: max(1rem, 0.78em);
+  }
+}
+
+.event-time {
+  color: #8c2f4b;
+  font-size: max(1rem, 0.82em);
+  line-height: 1.34;
+}
+
+.river-depths {
+  /* The logos and the title keep their places, because the current winds around them. Below, there's room for the plants. */
+  padding-block: calc(220 * var(--unit)) calc(490 * var(--unit));
+
+  @variant tall {
+    padding-block: calc(190 * var(--unit)) calc(430 * var(--unit));
+  }
+}
+
+/* The still pictures cover the same boxes that src/lib/river/deep-river.ts draws in. */
+.deep-water {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  & > * {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  & > canvas {
+    top: 0;
+    width: 100%;
+  }
+
+  &[data-drawn] :is(.deep-top, .deep-bed) {
+    visibility: hidden;
+  }
+}
+
+.deep-top {
+  top: 0;
+  height: calc(880 * var(--unit));
+
+  @variant tall {
+    height: calc(750 * var(--unit));
+  }
+}
+
+.deep-bed {
+  bottom: 0;
+  height: calc(480 * var(--unit));
+}
+
+.deep-stones {
+  bottom: 0;
+  height: calc(170 * var(--unit));
+}
+
+.deep-water img,
+.river-front img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The bushes, and the lily pads on the surface */
+.river-front {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-516 * var(--unit));
+  height: calc(816 * var(--unit));
+
+  @variant tall {
+    top: calc(-340 * var(--unit));
+    height: calc(560 * var(--unit));
+  }
+}
+
+.depths-bubble {
+  position: absolute;
+  aspect-ratio: 1;
+  border: max(1.5px, 2.5 * var(--unit)) solid var(--color-pale-water);
+  border-radius: 50%;
+  background: var(--color-mid-water);
+
+  /* Its glint */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 16%;
+    left: 18%;
+    width: 34%;
+    height: 34%;
+    border: solid var(--color-foam);
+    border-width: max(1px, 2.5 * var(--unit)) 0 0 max(1px, 2.5 * var(--unit));
+    border-radius: 100% 0 0;
+  }
+}
+
+.college-row {
+  display: flex;
+  justify-content: center;
+  gap: calc(62 * var(--unit));
+
+  @variant tall {
+    gap: calc(6 * var(--unit));
+  }
+}
+
+.college-star {
+  width: calc(100 * var(--unit));
+  height: calc(140 * var(--unit));
+  margin-top: calc(6 * var(--unit));
+  overflow: visible;
+  animation: twinkle 3.4s ease-in-out infinite alternate;
+
+  @variant tall {
+    width: calc(60 * var(--unit));
+    height: calc(84 * var(--unit));
+    margin-top: calc(16 * var(--unit));
+  }
+
+  &:last-child {
+    animation-delay: -4.6s;
+  }
+
+  & .star-shadow {
+    fill: rgb(38 44 102 / 0.3);
+    translate: 8px 10px;
+  }
+
+  & .star-heart {
+    transform-origin: 50% 50%;
+    animation: star-heart 1.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    scale: 0.8;
+    rotate: -7deg;
+  }
+  to {
+    scale: 1.08;
+    rotate: 5deg;
+  }
+}
+
+@keyframes star-heart {
+  from {
+    scale: 0.55;
+  }
+  to {
+    scale: 1.15;
+  }
+}
+
+.college-logos {
+  display: flex;
+  gap: calc(68 * var(--unit));
+
+  @variant tall {
+    gap: calc(24 * var(--unit));
+  }
+
+  & li {
+    display: grid;
+    width: calc(176 * var(--unit));
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: hidden;
+    border: calc(6 * var(--unit)) solid var(--color-sun);
+    border-radius: 50%;
+    background: white;
+    box-shadow: calc(8 * var(--unit)) calc(12 * var(--unit)) rgb(38 44 102 / 0.3);
+    animation: float 5s ease-in-out infinite alternate;
+
+    @variant tall {
+      width: calc(136 * var(--unit));
+    }
+  }
+
+  & li:nth-child(2),
+  & li:nth-child(3) {
+    margin-top: calc(14 * var(--unit));
+    margin-bottom: calc(-14 * var(--unit));
+    animation-delay: -2.6s;
+  }
+
+  & li:nth-child(even) {
+    animation-duration: 6.2s;
+  }
+}
+
+/*
+ * The sponsors float in the deep water. The title's place and size match the wave around it. Further down, sizes
+ * have a lower limit, so that names stay readable in small windows.
+ */
+.sponsors {
+  display: grid;
+  justify-items: center;
+  padding-top: calc(94 * var(--unit));
+  padding-inline: calc(60 * var(--unit));
+
+  @variant tall {
+    padding-top: calc(92 * var(--unit));
+    padding-inline: calc(16 * var(--unit));
+  }
+
+  main &[id] {
+    scroll-margin-top: -1rem;
+  }
+
+  & > .cut-out-title {
+    margin-bottom: 0;
+    color: var(--color-cream);
+    font-size: calc(152 * var(--unit));
+    line-height: 1;
+    text-shadow: 0.035em 0.045em rgb(38 44 102 / 0.45);
+
+    @variant tall {
+      font-size: calc(92 * var(--unit));
+    }
+
+    & > .title-gap {
+      width: 0.3em;
+    }
+
+    /* Both words start with a letter on a scrap of its own. */
+    & > span:first-child,
+    & > .title-gap + span {
+      --y: 0;
+      --r: -3deg;
+      margin-right: 0.05em;
+      padding: 0.02em 0.11em 0.1em;
+      background: var(--color-sun);
+      box-shadow: 0.05em 0.06em rgb(38 44 102 / 0.45);
+      color: var(--color-navy);
+      text-shadow: none;
+    }
+
+    & > .title-gap + span {
+      --r: 2.4deg;
+      background: var(--color-cream);
+    }
+  }
+}
+
+.sponsors-soon {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  margin-block: calc(110 * var(--unit)) calc(240 * var(--unit));
+  color: var(--color-cream);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.sponsor-tier {
+  --bubble: max(11rem, 280 * var(--unit));
+  --name: max(1.35rem, 40 * var(--unit));
+  display: grid;
+  justify-items: center;
+  margin-top: calc(100 * var(--unit));
+
+  &[data-size="medium"] {
+    --bubble: max(8.5rem, 216 * var(--unit));
+    --name: max(1.1rem, 32 * var(--unit));
+  }
+
+  &[data-size="small"] {
+    --bubble: max(7.5rem, 164 * var(--unit));
+    --name: max(1rem, 23 * var(--unit));
+  }
+
+  @variant tall {
+    --bubble: max(9rem, 320 * var(--unit));
+    --name: max(1.35rem, 46 * var(--unit));
+    margin-top: calc(84 * var(--unit));
+
+    &[data-size="medium"] {
+      --bubble: max(7rem, 232 * var(--unit));
+      --name: max(1.05rem, 34 * var(--unit));
+    }
+
+    &[data-size="small"] {
+      --bubble: max(6.6rem, 212 * var(--unit));
+      --name: max(1rem, 33 * var(--unit));
+    }
+  }
+
+  & h3 {
+    position: relative;
+    isolation: isolate;
+    padding: 0.16em 0.62em 0.24em;
+    color: var(--color-navy);
+    font-size: max(1.05rem, 0.84 * var(--name));
+    line-height: 1.2;
+    rotate: -1.6deg;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-cream);
+      clip-path: polygon(0 4%, 100% 0, 97% 100%, 3% 96%);
+    }
+
+    &::before {
+      background: rgb(38 44 102 / 0.34);
+      translate: 0.18em 0.24em;
+    }
+  }
+
+  &:nth-of-type(even) h3 {
+    rotate: 1.4deg;
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(40 * var(--unit)) calc(60 * var(--unit));
+    margin-top: calc(14 * var(--unit));
+
+    @variant tall {
+      gap: calc(30 * var(--unit)) calc(22 * var(--unit));
+    }
+  }
+
+  &[data-size="medium"] ul,
+  &[data-size="small"] ul {
+    column-gap: calc(92 * var(--unit));
+
+    @variant tall {
+      column-gap: calc(18 * var(--unit));
+    }
+  }
+
+  /* Phones show the smallest ones two by two. */
+  @variant tall {
+    &[data-size="small"] ul {
+      max-width: calc(2 * var(--bubble) + 140 * var(--unit));
+      column-gap: calc(100 * var(--unit));
+    }
+  }
+
+  & li {
+    animation: float 5.4s ease-in-out infinite alternate;
+  }
+
+  & li:nth-child(even) {
+    margin-top: calc(22 * var(--unit));
+    margin-bottom: calc(-22 * var(--unit));
+    animation-duration: 6.6s;
+    animation-delay: -2.9s;
+  }
+
+  & li:nth-child(3n) {
+    animation-duration: 6s;
+    animation-delay: -4.7s;
+  }
+
+  /* It settles while someone reaches for it. */
+  & li:is(:hover, :focus-within) {
+    animation-play-state: paused;
+  }
+}
+
+/* A sponsor's bubble, made like the droplets in the hero: the whole of it turns gold, and its edge cream. */
+.sponsor-bubble {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: var(--bubble);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-sun);
+  color: var(--color-navy);
+  transition: translate 0.2s ease-out;
+
+  &:not(:focus-visible) {
+    box-shadow: calc(9 * var(--unit)) calc(13 * var(--unit)) rgb(38 44 102 / 0.34);
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    clip-path: circle(46.3%);
+  }
+
+  & .bubble-shade {
+    fill: var(--color-pale-water);
+  }
+
+  & .bubble-face {
+    fill: #edf6f8;
+    transition: fill 0.2s ease-out;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-cream);
+    translate: 0 calc(-6 * var(--unit));
+
+    & .bubble-shade {
+      fill: var(--color-sun-shade);
+    }
+
+    & .bubble-face {
+      fill: var(--color-sun);
+    }
+  }
+
+  &:active {
+    translate: none;
+
+    & .bubble-face {
+      fill: var(--color-sun-shade);
+    }
+  }
+}
+
+.sponsor-name {
+  max-width: 88%;
+  font-family: var(--font-river);
+  font-size: var(--name);
+  line-height: 1.12;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+
+  &[data-long] {
+    font-size: max(1rem, 0.78 * var(--name));
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 calc(-7 * var(--unit));
+  }
+  to {
+    translate: 0 calc(7 * var(--unit));
+  }
+}
+
+/*
+ * Meet the Organizers: the river's end. --unit is one unit of the picture, which is 1920 wide, or 780 in tall windows.
+ * src/lib/meadow/layout.ts and the pictures in public/images/meadow use the same units.
+ */
+.river-end {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 1920 / 2260;
+  overflow: clip;
+  color: var(--color-navy);
+  font-weight: 500;
+
+  @variant tall {
+    aspect-ratio: 780 / 2930;
+  }
+
+  & > * {
+    --unit: calc(100cqw / 1920);
+
+    @variant tall {
+      --unit: calc(100cqw / 780);
+    }
+  }
+}
+
+.meadow-river {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-deep-water);
+
+  & img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  & canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  &:not([data-drawn]) canvas,
+  &[data-drawn] .meadow-current {
+    visibility: hidden;
+  }
+}
+
+.organizers-title {
+  position: absolute;
+  top: calc(222 * var(--unit));
+  left: 50%;
+  display: flex;
+  gap: calc(30 * var(--unit));
+  align-items: center;
+  translate: -50%;
+
+  & svg {
+    width: calc(74 * var(--unit));
+    fill: #d9836f;
+  }
+
+  & h2 {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+    padding: calc(16 * var(--unit)) calc(54 * var(--unit)) calc(18 * var(--unit));
+    color: var(--color-letter);
+    font-size: calc(92 * var(--unit));
+
+    @variant tall {
+      flex-direction: column;
+      padding-inline: calc(34 * var(--unit));
+      font-size: calc(74 * var(--unit));
+    }
+  }
+
+  /* The board, with a gold edge around it and its shadow on the sky */
+  & h2::before,
+  & h2::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-navy);
+    clip-path: polygon(0.8% 10%, 98.6% 4%, 99.2% 91%, 1.8% 95%);
+  }
+
+  & h2::before {
+    background: var(--color-sun);
+    clip-path: polygon(0 4%, 99.2% -3%, 100% 97%, 1.1% 102%);
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+  }
+
+  & .cut-out-title:first-child {
+    @variant tall {
+      font-size: 0.8em;
+    }
+
+    & span:first-child {
+      background: var(--color-cream);
+    }
+  }
+
+  & .cut-out-title span:first-child {
+    color: var(--color-navy);
+  }
+}
+
+.organizers-soon {
+  position: absolute;
+  top: calc(560 * var(--unit));
+  left: 50%;
+  padding: 0.6em 1.4em;
+  background: var(--color-cream);
+  clip-path: polygon(0 6%, 100% 0, 98.6% 95%, 1.4% 100%);
+  font-size: max(1.25rem, calc(46 * var(--unit)));
+  white-space: nowrap;
+  translate: -50%;
+}
+
+/* The names on the left, or below the card in tall windows. --gap is the way from one name to the next. */
+.reel-place {
+  --gap: calc(112 * var(--unit));
+  position: absolute;
+  top: calc(492 * var(--unit));
+  left: calc(250 * var(--unit));
+  width: calc(740 * var(--unit));
+  height: calc(5 * var(--gap));
+
+  @variant tall {
+    --gap: calc(96 * var(--unit));
+    top: calc(1196 * var(--unit));
+    left: calc(40 * var(--unit));
+    width: calc(700 * var(--unit));
+  }
+}
+
+.reel {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+
+  &[role] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  &[data-dragged] {
+    cursor: grabbing;
+  }
+}
+
+.reel-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.reel-name {
+  position: absolute;
+  inset-inline: calc(44 * var(--unit));
+  top: calc(50% - var(--gap) / 2);
+  height: var(--gap);
+  padding-inline: calc(26 * var(--unit));
+  transform-origin: 0 50%;
+  font-size: min(max(1.05rem, 46 * var(--unit)), 60 * var(--unit));
+
+  & > div {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    font-size: calc(1em * var(--fit));
+    white-space: nowrap;
+  }
+
+  & > [data-stacked] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  & span {
+    line-height: 1.3;
+  }
+}
+
+.reel-role {
+  flex-shrink: 0;
+  font-size: min(max(0.95rem, 0.76em), 1em);
+}
+
+.reel-board {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 62 * var(--unit));
+  height: calc(124 * var(--unit));
+  pointer-events: none;
+
+  @variant tall {
+    top: calc(50% - 56 * var(--unit));
+    height: calc(112 * var(--unit));
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(0 7%, 100% 0, 98.9% 95%, 1.3% 100%);
+  }
+
+  &::before {
+    background: rgb(76 44 92 / 0.26);
+    translate: calc(12 * var(--unit)) calc(15 * var(--unit));
+  }
+}
+
+.reel:focus-visible .reel-board::after {
+  background: var(--color-cream);
+}
+
+.reel-board-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-navy);
+  clip-path: polygon(1% 12.5%, 98.9% 6%, 98% 89%, 2.1% 93.5%);
+  color: var(--color-cream);
+
+  & .reel-name {
+    inset: 0 calc(26 * var(--unit));
+    height: 100%;
+    font-size: min(max(1.1rem, 50 * var(--unit)), 58 * var(--unit));
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+
+    & span {
+      rotate: none;
+      translate: none;
+    }
+
+    & span:first-child {
+      rotate: -4deg;
+      margin-right: 0.05em;
+      box-shadow: none;
+      color: var(--color-navy);
+    }
+  }
+}
+
+.reel-arrow {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  min-width: 2.75rem;
+  height: max(2.75rem, calc(56 * var(--unit)));
+  place-items: center;
+  cursor: pointer;
+  translate: -50%;
+
+  & svg {
+    width: max(1.4rem, calc(52 * var(--unit)));
+    fill: #b95f58;
+    transition: fill 0.15s;
+  }
+
+  &:is(:hover, :focus-visible) svg {
+    fill: var(--color-navy);
+  }
+}
+
+.reel-up {
+  bottom: 100%;
+}
+
+.reel-down {
+  top: 100%;
+}
+
+/* The person in the middle. They rise from behind their name plate, over the top of the card. */
+.organizer-card {
+  position: absolute;
+  top: calc(486 * var(--unit));
+  left: calc(1056 * var(--unit));
+  display: flex;
+  width: calc(560 * var(--unit));
+  min-height: calc(612 * var(--unit));
+  flex-direction: column;
+  padding-top: calc(308 * var(--unit));
+
+  @variant tall {
+    top: calc(470 * var(--unit));
+    left: calc(110 * var(--unit));
+    min-height: calc(600 * var(--unit));
+  }
+}
+
+.card-paper {
+  position: absolute;
+  inset: 0;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-8 * var(--unit));
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(0.7% 1.3%, 99% 0, 100% 98.7%, 0 100%);
+  }
+
+  &::before {
+    background: rgb(76 44 92 / 0.26);
+    translate: calc(12 * var(--unit)) calc(15 * var(--unit));
+  }
+
+  & svg {
+    width: 100%;
+    height: 100%;
+    background: var(--color-cream);
+    clip-path: polygon(0.7% 1.3%, 99% 0, 100% 98.7%, 0 100%);
+  }
+}
+
+.card-rays {
+  fill: #f9e3bf;
+  transform-origin: 0 -30px;
+  transition: rotate 0.8s ease-out;
+}
+
+.card-people {
+  position: absolute;
+  inset: calc(-140 * var(--unit)) 0 auto;
+  height: calc(500 * var(--unit));
+  overflow: hidden;
+
+  /* Whoever leaves drops first, and then the next one pops up. */
+  & > div {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    translate: 0 105%;
+    visibility: hidden;
+    transition:
+      translate 0.27s cubic-bezier(0.5, 0, 0.9, 0.5),
+      visibility 0s 0.27s;
+  }
+
+  & > [data-shown] {
+    translate: none;
+    visibility: visible;
+    transition:
+      translate 0.55s 0.2s cubic-bezier(0.3, 1.45, 0.55, 1),
+      visibility 0s 0.2s;
+  }
+}
+
+.portrait-drawing {
+  width: calc(448 * var(--unit));
+
+  /* It overshoots a little on its way up, so it goes on below the plate. */
+  margin-bottom: calc(-30 * var(--unit));
+}
+
+/* A pixel art trainer, who breathes and now and then blinks or chuckles. The frames lie next to each other. */
+.portrait-sprite {
+  overflow: hidden;
+  width: calc(384 * var(--unit));
+  aspect-ratio: 72 / 84;
+
+  /* It overshoots a little on its way up, so it goes on below the plate. */
+  margin-bottom: calc(-46 * var(--unit));
+
+  & img {
+    width: 300%;
+    max-width: none;
+    height: 100%;
+  }
+
+  [data-shown] > & img {
+    animation: sprite-idle 4s step-end infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes sprite-idle {
+  0%,
+  25%,
+  50%,
+  75%,
+  90% {
+    translate: 0;
+  }
+
+  12.5%,
+  37.5%,
+  62.5%,
+  93% {
+    translate: -33.3333%;
+  }
+
+  86% {
+    translate: -66.6667%;
+  }
+}
+
+.portrait-photo {
+  position: relative;
+  overflow: hidden;
+  width: calc(428 * var(--unit));
+  height: calc(364 * var(--unit));
+  margin-bottom: calc(-30 * var(--unit));
+  border-radius: calc(214 * var(--unit)) calc(214 * var(--unit)) 0 0;
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  /* Somebody who is cut out stands free, over the top of the card. */
+  &[data-clear] {
+    height: calc(490 * var(--unit));
+    border-radius: 0;
+
+    & > * {
+      object-fit: contain;
+      object-position: 50% 100%;
+    }
+  }
+}
+
+.card-plate {
+  position: relative;
+  isolation: isolate;
+  width: calc(100% + 46 * var(--unit));
+  display: grid;
+  align-content: center;
+  min-height: calc(98 * var(--unit));
+  margin-inline: calc(-23 * var(--unit));
+  padding: calc(17 * var(--unit)) calc(20 * var(--unit)) calc(12 * var(--unit));
+  color: var(--color-cream);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-navy);
+    clip-path: polygon(1% 14%, 98.9% 6%, 97.6% 89%, 2.4% 94%);
+  }
+
+  &::before {
+    inset: calc(-2 * var(--unit)) 0;
+    background: var(--color-sun);
+    clip-path: polygon(0 9%, 100% 0, 98.4% 95%, 1.6% 100%);
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: calc(max(1.25rem, 48 * var(--unit)) * var(--fit));
+
+    & span:first-child {
+      box-shadow: none;
+      color: var(--color-navy);
+    }
+  }
+
+  /* The role on a slip of paper that hangs over the plate's corner */
+  & p {
+    position: absolute;
+    right: calc(8 * var(--unit));
+    bottom: calc(100% - 14 * var(--unit));
+    padding: 0.1em 0.7em 0.2em;
+    background: var(--color-cream);
+    clip-path: polygon(0 8%, 100% 0, 97% 100%, 3% 95%);
+    color: var(--color-navy);
+    font-size: min(max(1.05rem, 33 * var(--unit) * var(--fit)), 48 * var(--unit));
+    rotate: -2deg;
+  }
+}
+
+.card-links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  flex-grow: 1;
+  align-content: center;
+  justify-content: center;
+  gap: calc(18 * var(--unit));
+  padding: calc(24 * var(--unit)) calc(8 * var(--unit));
+}
+
+/* A site's logo in front of a small sunrise. From one link to the next the sky gets lighter and the sun climbs. */
+.card-links li {
+  --sky: #c9a3cc;
+  --sun: 74%;
+
+  rotate: -2deg;
+
+  &:nth-child(2) {
+    --sky: #eba596;
+    --sun: 62%;
+  }
+
+  &:nth-child(n + 3) {
+    --sky: #f2b98a;
+    --sun: 50%;
+  }
+
+  &:nth-child(even) {
+    rotate: 2deg;
+  }
+}
+
+.card-link {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: max(2.75rem, calc(100 * var(--unit)));
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--color-navy);
+  transition: translate 0.2s ease-out;
+
+  /* The gold edge, and then the sky with the sun in it */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-sun);
+    clip-path: polygon(4% 7%, 97% 0, 100% 94%, 0 100%);
+  }
+
+  &::after {
+    inset: 6%;
+    background: radial-gradient(ellipse 45% 45% at 50% var(--sun), var(--color-letter) 98%, transparent) var(--sky);
+    transition: background-color 0.2s ease-out;
+  }
+
+  & svg {
+    width: 54%;
+    fill: currentColor;
+  }
+
+  &:is(:hover, :focus-visible) {
+    --sky: var(--color-sun);
+
+    translate: 0 calc(-6 * var(--unit));
+  }
+
+  &:active {
+    --sky: var(--color-sun-shade);
+  }
+}
+
+.card-star {
+  position: absolute;
+  width: calc(80 * var(--unit));
+  fill: var(--color-sun);
+  stroke: var(--color-navy);
+  stroke-width: 5;
+  paint-order: stroke;
+  overflow: visible;
+  translate: -50% -50%;
+}
+
+/*
+ * The footer. It has no background, because it's pulled up over the last stretch of the river that each page ends in:
+ * 270 of its 1920 units, or 420 of its 780. Where the words need more room, the deep water goes on below.
+ */
+.river-footer {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  container-type: inline-size;
+  margin-top: calc(-270 / 1920 * 100%);
+  color: var(--color-foam);
+  font-weight: 500;
+  pointer-events: none;
+
+  @variant tall {
+    margin-top: calc(-420 / 780 * 100%);
+  }
+
+  & > div {
+    --unit: calc(100cqw / 1920);
+    display: flex;
+    min-height: calc(270 * var(--unit));
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(60 * var(--unit));
+    padding: calc(20 * var(--unit)) calc(200 * var(--unit)) calc(40 * var(--unit)) calc(280 * var(--unit));
+    font-size: max(1.0625rem, calc(32 * var(--unit)));
+
+    @media (max-width: 64rem) {
+      padding-inline: calc(130 * var(--unit));
+    }
+
+    @variant tall {
+      --unit: calc(100cqw / 780);
+      min-height: calc(420 * var(--unit));
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: calc(16 * var(--unit));
+      padding: calc(26 * var(--unit)) calc(20 * var(--unit)) calc(80 * var(--unit));
+      text-align: center;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(270 * var(--unit)) 0 0;
+      z-index: -1;
+      background: var(--color-deep-water);
+
+      @variant tall {
+        top: calc(420 * var(--unit));
+      }
+    }
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(8 * var(--unit)) max(1rem, calc(52 * var(--unit)));
+    margin-top: calc(78 * var(--unit));
+
+    @variant tall {
+      column-gap: max(0.9rem, calc(40 * var(--unit)));
+      margin-top: 0;
+    }
+  }
+}
+
+/* Plants in the lower corners, wherever the footer ends */
+.river-footer-plants {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(200 * var(--unit));
+
+  @variant tall {
+    height: calc(150 * var(--unit));
+  }
+
+  & img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.river-footer-name {
+  flex-shrink: 0;
+
+  & > p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.34em;
+    color: var(--color-cream);
+    font-size: max(1.5rem, calc(52 * var(--unit)));
+
+    @variant tall {
+      justify-content: center;
+    }
+  }
+
+  & > p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.2em;
+
+    @variant tall {
+      justify-content: center;
+    }
+  }
+
+  & .cut-out-title {
+    margin: 0;
+    font-size: 1em;
+
+    & span {
+      rotate: none;
+      translate: none;
+    }
+
+    & span:first-child {
+      rotate: -3deg;
+      background: var(--color-cream);
+      box-shadow: 0.05em 0.06em rgb(12 16 50 / 0.5);
+      color: var(--color-navy);
+    }
+
+    &:nth-of-type(odd) span:first-child {
+      rotate: 2.5deg;
+      background: var(--color-sun);
+    }
+
+    /* A year is no name, so it keeps plain numbers. */
+    &:last-child span:first-child {
+      margin: 0;
+      padding: 0;
+      rotate: none;
+      background: none;
+      box-shadow: none;
+      color: inherit;
+    }
+  }
+}
+
+/* A link that lies on the water like a leaf, with rings around it, and rocks a little */
+.afloat {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  pointer-events: auto;
+  rotate: var(--tilt);
+  translate: 0 var(--y);
+  transition: color 0.15s;
+  animation: afloat 3.4s var(--start) ease-in-out infinite alternate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 40% -0.5em 0.12em;
+    border-bottom: max(1.5px, calc(2.6 * var(--unit))) solid var(--color-pale-water);
+    border-radius: 50%;
+    transition: border-color 0.15s;
+  }
+
+  &::after {
+    inset: 45% 0.9em -0.1em;
+    opacity: 0.55;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--color-sun);
+    animation-play-state: paused;
+
+    &::before,
+    &::after {
+      border-color: var(--color-sun);
+    }
+  }
+}
+
+@keyframes afloat {
+  from {
+    transform: translateY(-3px) rotate(-0.7deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.7deg);
   }
 }
 
@@ -181,18 +2956,21 @@ body {
   }
 }
 
-/* Sways from the riverbed, which is each strand's origin. */
-.seaweed {
-  transform-origin: 0 0;
-  animation: seaweed 5s ease-in-out infinite alternate;
+/* A vine of the clearing, hanging from its top. */
+.vine-sway {
+  transform-origin: 50% 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: vine-sway 6s ease-in-out infinite alternate;
+  }
 }
 
-@keyframes seaweed {
+@keyframes vine-sway {
   from {
-    rotate: -5deg;
+    rotate: -1.8deg;
   }
   to {
-    rotate: 6deg;
+    rotate: 1.8deg;
   }
 }
 
@@ -202,47 +2980,45 @@ body {
  */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .about-reveal {
-      animation: about-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+    /* The clearing comes in by layers: the trees and rocks, then the vines, then the stone. */
+    .clearing-trees,
+    .clearing-vine,
+    .clearing-stone {
+      animation: clearing-trees linear both;
+      animation-timeline: --clearing;
+      animation-range: entry 20% entry 50%;
     }
 
-    /* Feathers drift down from where the falcon passes. */
-    .feather-fall {
-      animation: feather-fall linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
+    .clearing-vine {
+      animation-name: clearing-vine;
+      animation-range: entry 45% entry 70%;
     }
 
-    /* The sponsors rise into focus, as if you're sinking toward them. */
-    .submerge {
-      animation: submerge linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
+    .clearing-stone {
+      animation-name: clearing-stone;
+      animation-range: entry 65% entry 95%;
     }
   }
 }
 
-@keyframes feather-fall {
+@keyframes clearing-trees {
   from {
     opacity: 0;
-    translate: 3rem -4rem;
-    rotate: 25deg;
   }
 }
 
-@keyframes submerge {
+/* The vines let themselves down from behind the moss. */
+@keyframes clearing-vine {
   from {
     opacity: 0;
-    scale: 0.8;
+    translate: 0 -25%;
   }
 }
 
-@keyframes about-reveal {
+@keyframes clearing-stone {
   from {
     opacity: 0;
-    translate: 0 3rem;
+    translate: 0 2rem;
   }
 }
 

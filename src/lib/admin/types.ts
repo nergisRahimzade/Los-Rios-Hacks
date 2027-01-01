@@ -101,7 +101,7 @@ export type DetailPage = {
   total: number;
 };
 
-/** What the admin pages need. BE-9 and BE-10 replace the mock with the API behind this same shape. */
+/** What the admin pages need. The API and the browser-only mock share this shape. */
 export type AdminService = {
   list: (query: ListQuery) => Promise<ApplicationList>;
   /** Null when there's no such application. */

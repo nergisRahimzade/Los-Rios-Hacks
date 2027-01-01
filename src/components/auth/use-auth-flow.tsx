@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { auth, type AuthErrorCode, type AuthResult } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { StepForm, type StepError, type Values } from "./step-form";
 
 export type AuthStep = "sign-up" | "sign-in" | "verify-email" | "forgot-password" | "new-password";
@@ -28,6 +29,7 @@ const problems: Record<AuthErrorCode, StepError> = {
     message: "That code isn’t right. Check the newest email and try again.",
   },
   "expired-code": { field: "code", message: "That code has expired. Send a new one below." },
+  "too-many": { message: "Too many tries in a short while. Wait a few minutes and try again." },
   unknown: { message: "Something went wrong. Please try again." },
 };
 
@@ -147,7 +149,7 @@ export function useAuthFlow(firstStep: AuthStep, onSignedIn: () => void) {
       {...waitingFor("resend")}
       onClick={() =>
         run("resend", async () => {
-          const result = await auth.resendCode(email);
+          const result = await auth.resendCode(email, step === "new-password" ? "reset" : "verify");
           if (result.status !== "code-sent") throw new Error("No code sent");
           setFlow({ ...flow, previewCode: result.previewCode });
           setCodesSent(codesSent + 1);
@@ -261,16 +263,19 @@ export function useAuthFlow(firstStep: AuthStep, onSignedIn: () => void) {
   const content = (
     <div ref={screen} className="text-lg">
       <p className="wrap-anywhere">{intros[step]}</p>
-      <p className="my-4 rounded-xl bg-butter px-4 py-2 text-base">
-        <strong>Preview:</strong> accounts are saved only in this browser and no email is sent.
-        Don’t use a real password.
-        {previewCode && (
-          <>
-            {" "}
-            Your code is <strong>{previewCode}</strong>.
-          </>
-        )}
-      </p>
+      {/* Only true of the browser-only mock, used when Supabase isn't set up. */}
+      {!isSupabaseConfigured && (
+        <p className="preview-note my-4">
+          <strong>Preview:</strong> accounts are saved only in this browser and no email is sent.
+          Don’t use a real password.
+          {previewCode && (
+            <>
+              {" "}
+              Your code is <strong>{previewCode}</strong>.
+            </>
+          )}
+        </p>
+      )}
       {screens[step]}
       <p role="status" className="mt-3 text-center font-semibold empty:hidden">
         {notice}

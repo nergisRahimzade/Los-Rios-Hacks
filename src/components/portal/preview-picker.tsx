@@ -19,7 +19,7 @@ const views: Record<string, PreviewView & { label: string }> = {
 /** Lets the team see every version of the portal. Remove it once BE-6 and BE-11 set real statuses. */
 export function PreviewPicker({ onPick }: { onPick: (view: PreviewView | undefined) => void }) {
   return (
-    <div className="mb-8 rounded-xl bg-butter px-4 py-3 text-base">
+    <div className="preview-note mb-8">
       <p className="mb-2">
         <strong>Preview:</strong> nobody reviews applications yet. Pick a status to see what hackers
         would see.

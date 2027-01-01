@@ -14,13 +14,13 @@ function ApplicationScreen() {
 
   if (session === null && period && period !== "open") {
     return (
-      <Panel title={periodTitles[period]}>
+      <Panel title={periodTitles[period]} long>
         <div className="text-lg">
           <PeriodMessage period={period} />
           {period === "closed" && (
             <>
               <p className="mt-3">Already applied? Sign in to see your status.</p>
-              <ButtonLink href="/portal" className="mt-5">
+              <ButtonLink href="/hacker-portal" className="mt-5">
                 Check my status
               </ButtonLink>
             </>
@@ -30,7 +30,7 @@ function ApplicationScreen() {
     );
   }
   return (
-    <SignedInOnly title="Your application" wide>
+    <SignedInOnly title="Your application" wide long>
       <Suspense>
         <ApplicationForm />
       </Suspense>

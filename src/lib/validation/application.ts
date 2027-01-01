@@ -124,6 +124,10 @@ export function findErrors(step: Step, answers: Answers): Errors {
   return errors;
 }
 
+/** The problems on every step together, by question id. The API sends these when submit fails. */
+export const findAllErrors = (answers: Answers): Errors =>
+  Object.assign({}, ...steps.map((step) => findErrors(step, answers)));
+
 export const isComplete = (step: Step, answers: Answers) =>
   Object.keys(findErrors(step, answers)).length === 0;
 

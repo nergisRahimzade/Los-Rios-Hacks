@@ -3,7 +3,7 @@ import { admin } from "@/lib/admin";
 import type { ApplicationList, ListQuery } from "@/lib/admin/types";
 import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
-import { readQuery, writeQuery } from "./list-query";
+import { readQuery, writeQuery } from "@/lib/admin/list-query";
 
 /**
  * Loads the list for a query, and again when the page is shown, since other admins change it too.

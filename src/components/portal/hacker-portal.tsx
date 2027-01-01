@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { event } from "../../../content/event";
 import { statusMessages } from "../../../content/portal";
 import { LoadState } from "@/components/apply/load-state";
 import { PeriodMessage, periodTitles } from "@/components/apply/period-message";
 import { ButtonLink } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { applications } from "@/lib/application";
+import { applicationDates } from "@/lib/application/dates";
 import { usePeriod } from "@/lib/application/use-period";
 import type { SavedApplication } from "@/lib/application/types";
 import { useSession } from "@/lib/auth";
 import { dateLabel, dateTimeLabel, daysBetween } from "@/lib/sacramento-time";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useLatest } from "@/lib/use-latest";
 import { useOnShow } from "@/lib/use-on-show";
 import { useToday } from "@/lib/use-today";
@@ -23,7 +24,7 @@ import { StatusTracker } from "./status-tracker";
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <h2 className="mt-4 font-display text-2xl font-black">{title}</h2>
+      <h2 className="mt-3 font-display text-3xl">{title}</h2>
       <div className="mt-2 flex flex-col gap-3">{children}</div>
     </>
   );
@@ -32,7 +33,7 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
 /** How long is left to submit. The closing day itself still counts. */
 function Deadline() {
   const date = useToday();
-  const { applicationsClose } = event;
+  const { close: applicationsClose } = applicationDates;
   if (!applicationsClose || !date) return <p>We’ll post the deadline soon.</p>;
 
   const days = daysBetween(date, applicationsClose);
@@ -88,7 +89,8 @@ function Portal({ email }: { email: string }) {
 
   return (
     <div className="text-lg">
-      <PreviewPicker onPick={setPreview} />
+      {/* For trying each status on the mock. With real data the portal shows only the real one. */}
+      {!isSupabaseConfigured && <PreviewPicker onPick={setPreview} />}
       <div aria-live="polite">
         {status === "draft" && period !== "open" ? (
           <Message title={periodTitles[period]}>
@@ -97,6 +99,14 @@ function Portal({ email }: { email: string }) {
           </Message>
         ) : (
           <>
+            {/* The falcon, the cougar and the hawk */}
+            {status === "accepted" && (
+              <div aria-hidden="true" className="party">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
             <StatusTracker status={status} />
             <div className="mt-8">
               <StatusBadge status={status} />

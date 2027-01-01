@@ -5,7 +5,7 @@ import { isUnreleased } from "@/lib/admin/decision";
 import { scoreLabel } from "@/lib/admin/score";
 import type { ApplicationRow, ListQuery } from "@/lib/admin/types";
 import { shortDateTimeLabel } from "@/lib/sacramento-time";
-import { withQuery } from "./list-query";
+import { withQuery } from "@/lib/admin/list-query";
 
 const cell = "py-3 pr-3 align-top last:pr-0";
 /** Phones show these details under the name instead. */

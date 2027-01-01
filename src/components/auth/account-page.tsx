@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { Sunrise } from "@/components/sponsor/sunrise";
+import { CutBoard, CutTitle } from "@/components/river-page/board";
+import { Dawn, FlowerField } from "@/components/river-page/scenery";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { cx } from "@/lib/cx";
 import { auth, useSession, type Session } from "@/lib/auth";
 import { useAuthFlow, type AuthStep } from "./use-auth-flow";
 import { useIsShowing } from "./use-is-showing";
@@ -31,39 +31,42 @@ export function AccountPanels({ children }: { children: ReactNode }) {
   return <PanelHeading value={heading}>{children}</PanelHeading>;
 }
 
-type PanelProps = { title: string; wide?: boolean; children: ReactNode };
+type PanelProps = {
+  title: string;
+  wide?: boolean;
+  /** For content that can get long. The flower fields go on for as long as it does. */
+  long?: boolean;
+  children: ReactNode;
+};
 
-export function Panel({ title, wide, children }: PanelProps) {
+export function Panel({ title, wide, long, children }: PanelProps) {
   return (
-    <section className="relative isolate flex-1 overflow-hidden px-5 pt-16 pb-40 sm:pt-24">
-      <Sunrise />
-      <div
-        className={cx(
-          "mx-auto rounded-3xl border-4 border-gold bg-mist p-6 text-night sm:p-8",
-          wide ? "max-w-3xl" : "max-w-xl",
-        )}
-      >
-        <h1
-          ref={use(PanelHeading)}
-          tabIndex={-1}
-          className="scroll-mt-40 font-display text-3xl font-black outline-none"
-        >
-          {title}
+    <section className={long ? "river-look dawn dawn-fields" : "river-look dawn"}>
+      {long ? <FlowerField sunrise /> : <Dawn />}
+      <CutBoard tone="paper" className={wide ? "panel-board panel-wide" : "panel-board"}>
+        <h1 ref={use(PanelHeading)} tabIndex={-1} className="panel-plate outline-none">
+          <CutTitle text={title} />
         </h1>
-        <div className="mt-3">{children}</div>
-      </div>
+        {children}
+      </CutBoard>
     </section>
   );
 }
 
-function SignedOut({ step, onSignedIn }: { step: AuthStep; onSignedIn: () => void }) {
+type SignedOutProps = { step: AuthStep; long?: boolean; onSignedIn: () => void };
+
+function SignedOut({ step, long, onSignedIn }: SignedOutProps) {
   const { title, content } = useAuthFlow(step, onSignedIn);
-  return <Panel title={title}>{content}</Panel>;
+  return (
+    <Panel title={title} long={long}>
+      {content}
+    </Panel>
+  );
 }
 
-function Loading() {
+function Loading({ long }: { long?: boolean }) {
   return (
-    <Panel title="One moment">
+    <Panel title="One moment" long={long}>
       <p role="status" className="flex items-center gap-3 text-lg">
         <Spinner /> Checking your account…
       </p>
@@ -73,7 +76,7 @@ function Loading() {
 
 function AccountNote({ session }: { session: Session }) {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t-2 border-night/20 pt-4">
+    <div className="ui-rule mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t-2 pt-4">
       <p className="wrap-anywhere">Signed in as {session.email}</p>
       <Button variant="quiet" onClick={() => auth.signOut()}>
         Sign out
@@ -88,12 +91,14 @@ function AccountScreen({ step }: { step: AuthStep }) {
   const session = useSession();
 
   if (session === undefined) return <Loading />;
-  if (session === null) return <SignedOut step={step} onSignedIn={() => isShowing.current && router.push("/apply")} />;
+  if (session === null) {
+    return <SignedOut step={step} onSignedIn={() => isShowing.current && router.push("/hacker-portal")} />;
+  }
   return (
     <Panel title="You’re signed in">
       <div className="mt-2 flex flex-wrap gap-3">
         <ButtonLink href="/apply">Go to your application</ButtonLink>
-        <ButtonLink href="/portal" variant="secondary">
+        <ButtonLink href="/hacker-portal" variant="secondary">
           Check your status
         </ButtonLink>
       </div>
@@ -116,8 +121,8 @@ type SignedInOnlyProps = PanelProps & { firstStep?: AuthStep };
 function SignedInScreen({ firstStep = "sign-up", children, ...panel }: SignedInOnlyProps) {
   const session = useSession();
 
-  if (session === undefined) return <Loading />;
-  if (session === null) return <SignedOut step={firstStep} onSignedIn={() => {}} />;
+  if (session === undefined) return <Loading long={panel.long} />;
+  if (session === null) return <SignedOut step={firstStep} long={panel.long} onSignedIn={() => {}} />;
   return (
     <Panel {...panel}>
       {children}

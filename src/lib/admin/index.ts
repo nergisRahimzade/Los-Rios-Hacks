@@ -1,5 +1,10 @@
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { apiAdmin } from "./api-admin";
 import { mockAdmin } from "./mock-admin";
 import type { AdminService } from "./types";
 
-/** The admin page only uses this service, so swapping the mock for the real API happens here. */
-export const admin: AdminService = mockAdmin;
+/**
+ * The admin pages only use this service. With Supabase set up it talks to the API; without it, the
+ * browser-only mock with made-up people, so the frontend still runs on any machine.
+ */
+export const admin: AdminService = isSupabaseConfigured ? apiAdmin : mockAdmin;

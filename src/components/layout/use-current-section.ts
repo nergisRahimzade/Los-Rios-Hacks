@@ -18,8 +18,11 @@ export function useCurrentSection(ids: string[], active: boolean) {
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const visible = ids.filter((id) => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        return box && box.top <= line && box.bottom > line;
+        const section = document.getElementById(id);
+        // The flight through the forest leaves Tracks behind while it still lies over the next section.
+        if (!section || section.hasAttribute("data-gone")) return false;
+        const box = section.getBoundingClientRect();
+        return box.top <= line && box.bottom > line;
       });
       const linked = visible.find((id) => `#${id}` === window.location.hash);
       setCurrent((atBottom ? ids.at(-1) : (linked ?? visible[0])) ?? null);
